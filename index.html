@@ -1,0 +1,759 @@
+<!DOCTYPE html><html lang="af"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Southern Tip Insider-gids | Guide – Struisbaai, L'Agulhas &amp; Suiderstrand</title>
+<meta name="description" content="Alles wat jy in Struisbaai, L'Agulhas &amp; Suiderstrand nodig het: plekke, weer, getye, gebeure en eiendomme te koop. Everything you need: places, weather, tides, events and property for sale.">
+<meta property="og:title" content="Southern Tip Insider-gids · Guide">
+<meta property="og:description" content="Plekke, weer, getye, gebeure en eiendomme te koop in Struisbaai, L'Agulhas &amp; Suiderstrand.">
+<meta property="og:image" content="hero.jpg">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062150">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Southern Tip">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--navy:#062150;--navy2:#0b3a73;--cyan:#00aeef;--cyan-d:#007fb0;--bg:#f3f7fb;--card:#fff;--line:#e1ebf3;--muted:#5b7089;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);font-size:16px;line-height:1.45;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+a{color:inherit}.hidden{display:none!important}button,select{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+h1,h2,h3{line-height:1.2}
+.top{position:sticky;top:0;z-index:1100;background:#fff;border-bottom:3px solid var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+.mark{display:flex;align-items:baseline;gap:7px;text-decoration:none;color:var(--navy);white-space:nowrap;min-width:0}
+.mark b{font-size:1.4rem;font-weight:800;letter-spacing:-.5px;position:relative}.mark b:after{content:"";position:absolute;left:0;bottom:-3px;width:.6em;height:3px;background:var(--cyan)}
+.mark span{font-size:1rem;color:var(--cyan);font-weight:600}
+.topr{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.seg{display:flex;background:#eef4f9;border-radius:20px;padding:3px}
+.seg button{border:0;background:none;color:var(--navy);font-weight:800;font-size:.85rem;padding:6px 11px;border-radius:16px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.rnd{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;text-decoration:none;font-size:1rem;border:0;cursor:pointer;padding:0}
+.rnd.alt{background:var(--cyan);color:var(--navy)}.rnd svg{width:18px;height:18px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
+.card>h2{font-size:1.15rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card>h2 small{font-size:.78rem;font-weight:600;color:var(--muted)}
+.vh{font-size:1.5rem;margin:4px 2px 12px}
+.muted{color:var(--muted)}.small{font-size:.82rem}
+.empty{padding:14px;text-align:center;color:var(--muted)}
+.more{display:inline-block;margin-top:10px;font-weight:700;color:var(--cyan-d);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+.hero{border-radius:var(--r);color:#fff;padding:20px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:14px;
+ background:linear-gradient(90deg,rgba(6,33,80,.96) 0%,rgba(6,33,80,.82) 46%,rgba(6,33,80,.05) 78%),url(hero.jpg) 78% 28%/cover no-repeat var(--navy)}
+.hero .kick{font-size:.7rem;letter-spacing:1.8px;font-weight:800;color:var(--cyan);margin-bottom:4px}
+.hero h1{font-size:clamp(1.55rem,6vw,2.2rem);margin:0 0 6px;max-width:62%}
+.hero p{margin:0;max-width:60%;font-size:.95rem;opacity:.95}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;padding:13px 16px;border:2px solid var(--line);border-radius:14px;font-size:1rem;color:var(--navy);background:#fff}
+.search input:focus{border-color:var(--cyan);outline:none}
+.search button{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;color:var(--navy);min-height:72px}
+.tile i{font-style:normal;font-size:1.5rem;line-height:1}.tile span{font-size:.8rem;font-weight:700;text-align:center}
+.tile:hover{border-color:var(--cyan)}
+.tile.red{background:#fdeeee;border-color:#f3c2c4;color:#a3121a}
+.ansbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.ansbar button{background:none;border:0;color:var(--cyan-d);font-weight:700;cursor:pointer;padding:4px 0}
+#answer .grp{margin-top:12px}
+#answer .grp>h3{font-size:.95rem;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.item .ic{flex:0 0 42px;height:42px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:1.35rem}
+.item .bd{flex:1;min-width:0}
+.item .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.item h3{margin:0;font-size:1rem}
+.item .km{font-size:.78rem;color:var(--cyan-d);font-weight:700;white-space:nowrap}
+.item .aw{font-size:.8rem;color:var(--cyan-d);font-weight:700;margin-top:2px}
+.item .ds{font-size:.88rem;margin-top:2px}
+.item .ad{font-size:.8rem;color:var(--muted);margin-top:2px}
+.note{background:#e8f6fd;border-radius:10px;padding:8px 10px;font-size:.84rem;margin-top:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts a,.acts button{font-size:.82rem;font-weight:700;text-decoration:none;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}
+.acts .pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.acts .on{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.acts .wa{background:#25d366;border-color:#25d366;color:#fff}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sos a{display:block;text-align:center;background:#fdeeee;border:1px solid #f3c2c4;color:#a3121a;border-radius:12px;padding:10px 4px;font-weight:800;text-decoration:none;font-size:1.1rem}
+.sos a small{display:block;font-weight:600;font-size:.72rem;color:#7a2a2e}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 12px;cursor:pointer;font-size:.86rem;font-weight:600}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:.85rem}
+.tools button{background:none;border:0;color:var(--cyan-d);font-weight:700;cursor:pointer;padding:0}
+.tools select{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;color:var(--navy);font-size:.85rem}
+.pq{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:1rem;margin-bottom:10px}
+/* property */
+.agent{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px}
+.agent .av{flex:0 0 46px;height:46px;border-radius:50%;background:var(--cyan);color:var(--navy);display:grid;place-items:center;font-weight:800}
+.agent div{flex:1;min-width:0}.agent b{display:block}.agent small{opacity:.85}
+.agent a{background:#25d366;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:9px 12px;font-size:.88rem;white-space:nowrap}
+.upd{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin:0 0 8px}
+.upd i{width:8px;height:8px;border-radius:50%;background:#2bb673;display:inline-block}
+.plist{display:grid;gap:12px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.prop .ph{position:relative;display:block;aspect-ratio:16/10;background:#dfe9f2 center/cover no-repeat}
+.prop .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.prop .pr{position:absolute;left:10px;bottom:10px;background:var(--navy);color:#fff;font-weight:800;border-radius:10px;padding:5px 10px;font-size:1.02rem}
+.prop .bdg{position:absolute;left:10px;top:10px;display:flex;gap:5px;flex-wrap:wrap}
+.prop .bdg span{background:#fff;color:var(--navy);font-size:.7rem;font-weight:800;border-radius:8px;padding:3px 7px;letter-spacing:.3px;text-transform:uppercase}
+.prop .bdg .uo{background:#ffc83d}.prop .bdg .nt{background:var(--cyan);color:#fff}
+.prop .pb{padding:12px}
+.prop h3{margin:0;font-size:1rem}.prop .hl{font-size:.86rem;color:var(--muted);margin-top:2px}
+.prop .loc{font-size:.82rem;color:var(--muted);margin-top:4px}
+.specs{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;font-weight:700;margin-top:8px}
+.hp{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hp::-webkit-scrollbar{display:none}
+.hp .prop{flex:0 0 220px}.hp .prop .pb{padding:9px 10px}.hp .prop h3{font-size:.88rem}
+.wxnow{display:flex;align-items:center;gap:14px}
+.wxnow .ic{font-size:2.8rem;line-height:1}.wxnow .tp{font-size:2.2rem;font-weight:800;line-height:1}.wxnow .ds{font-weight:700}.wxnow .hl{font-size:.85rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
+.stat small{display:block;font-size:.68rem;letter-spacing:.8px;color:var(--muted);font-weight:700;text-transform:uppercase}.stat b{font-size:.95rem}
+.tide{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tide .lab{font-size:.8rem;font-weight:700;color:var(--muted);margin-right:2px}
+.tide span.t{background:var(--bg);border-radius:10px;padding:5px 9px;font-size:.85rem;font-weight:700}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--cyan-d);list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:" ▾"}details[open] summary:after{content:" ▴"}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.9rem;margin-top:8px}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.day{text-align:center;background:var(--bg);border-radius:12px;padding:8px;font-size:.85rem}.day i{font-style:normal;display:block;font-size:1.4rem}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tday{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:.88rem}.tday b{display:block}.tday div{display:flex;justify-content:space-between}
+.ev{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.ev .dt{flex:0 0 56px;text-align:center;background:var(--bg);border-radius:12px;padding:6px 2px;align-self:flex-start}
+.ev .dt b{display:block;font-size:1.25rem;line-height:1.1}.ev .dt small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.8px;color:var(--muted)}
+.ev .bd{flex:1;min-width:0}.ev h3{margin:0;font-size:1rem}
+.ev .meta{font-size:.72rem;letter-spacing:.8px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.ev .when{font-weight:700;font-size:.88rem;margin-top:2px}.ev p{margin:4px 0 0;font-size:.86rem;color:var(--muted)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.mnav b{font-size:1.1rem}
+.mnav button{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:50%;width:38px;height:38px;font-size:1.2rem;font-weight:800;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);padding:2px 0}
+.cal button{aspect-ratio:1/1;border:0;background:var(--bg);border-radius:10px;cursor:pointer;font-weight:600;color:var(--navy);position:relative;padding:0;font-size:.9rem}
+.cal button.has{background:#dff3fc;font-weight:800}
+.cal button.has:after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--cyan)}
+.cal button.sel{background:var(--navy);color:#fff}.cal button.sel:after{background:#fff}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--cyan)}
+.cal .blank{visibility:hidden}
+.calfoot{display:flex;justify-content:flex-end;margin-top:6px}
+.linkbtn{background:none;border:0;color:var(--cyan-d);font-weight:700;cursor:pointer;padding:0;font-size:.9rem;text-decoration:none}
+.wk{margin:4px 2px 8px;font-size:1rem}
+.rembar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rembar span:last-child{display:flex;gap:6px}
+.rembar button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:.8rem}
+.rembar button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.prog{display:grid;grid-template-columns:56px 1fr;gap:4px 10px;font-size:.9rem}
+#map{height:calc(100vh - 250px);min-height:360px;border-radius:var(--r);border:1px solid var(--line)}
+.contact{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0}
+.contact .who{display:flex;align-items:center;gap:12px}
+.contact .av{width:48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.contact h2{margin:0;font-size:1.1rem}.contact p{margin:10px 0 0;font-size:.92rem;opacity:.92}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btns a{text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:11px 8px;font-size:.9rem}
+.btns .a1{background:var(--cyan);color:var(--navy)}.btns .a2{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.row{display:flex;align-items:center;gap:12px}
+.row .ic{font-size:1.8rem}.row>div{flex:1;min-width:0}.row b{display:block}
+.row button{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.row img{width:64px;height:64px;border-radius:8px;border:1px solid var(--line);flex:0 0 64px}
+footer{text-align:center;font-size:.8rem;color:var(--muted);padding:6px 16px 20px}
+footer a{color:var(--cyan-d);font-weight:700;text-decoration:none;margin:0 6px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(6,33,80,.06)}
+.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;text-decoration:none;color:var(--muted);font-size:.7rem;font-weight:700}
+.tabbar a i{font-style:normal;font-size:1.3rem;line-height:1;filter:grayscale(1);opacity:.75}
+.tabbar a.on{color:var(--navy)}.tabbar a.on i{filter:none;opacity:1}
+.tabbar a.on:before{content:"";position:absolute;top:0;width:32px;height:3px;background:var(--cyan);border-radius:0 0 3px 3px}
+.backdrop{position:fixed;inset:0;z-index:2900;background:rgba(6,33,80,.45)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:3000;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-width:520px;margin:auto;max-height:92vh;overflow:auto}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-6px auto 10px}
+.sheet h3{margin:0 0 4px;font-size:1.15rem;padding-right:40px}.sheet ol{padding-left:20px;line-height:1.7}
+.sheet .x{float:right;background:var(--bg);border:0;border-radius:50%;width:34px;height:34px;font-size:1.05rem;cursor:pointer;color:var(--navy)}
+.qrbox{text-align:center;margin:12px 0 6px}
+.qrbox img{width:min(250px,68vw);height:auto;border-radius:14px;border:1px solid var(--line);padding:6px;background:#fff}
+.qrbox p{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.shr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:14px}
+.shr a,.shr button{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;background:none;border:0;cursor:pointer;color:var(--navy);font-size:.76rem;font-weight:700;padding:0}
+.shr i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-style:normal;font-size:1.35rem;color:#fff;font-weight:800}
+.shr .wa i{background:#25d366}.shr .fb i{background:#1877f2;font-family:Arial,sans-serif}.shr .sms i{background:#34a853}.shr .em i{background:#5b7089}
+.shr .tg i{background:#229ed9}.shr .x2 i{background:#111}.shr .cp i{background:var(--navy)}.shr .more i{background:var(--cyan);color:var(--navy)}
+.linkrow{display:flex;gap:6px;margin-top:14px}
+.linkrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:.85rem;color:var(--navy);background:var(--bg)}
+.linkrow button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:800;cursor:pointer}
+#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:24px;display:none;z-index:4000;max-width:90vw;text-align:center;font-size:.9rem}
+@media(max-width:430px){.top{padding-left:12px;padding-right:12px;gap:6px}.mark{gap:5px}.mark b{font-size:1.15rem}.mark span{font-size:.8rem}.topr{gap:5px}.seg button{padding:5px 7px;font-size:.8rem}.rnd{width:32px;height:32px}.rnd svg{width:16px;height:16px}}
+@media(max-width:370px){.mark span{display:none}.tile span{font-size:.74rem}.tabbar a{font-size:.64rem}}
+@media(min-width:700px){.tabbar{grid-template-columns:repeat(5,minmax(0,130px));justify-content:center}.tiles{grid-template-columns:repeat(6,1fr)}.hero{min-height:240px}.list.two,.plist{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="top">
+ <a class="mark" href="https://www.harcourts.co.za/agents/deaudette-louw/94247/" target="_blank" rel="noopener" aria-label="Harcourts Cape Agulhas"><b>Harcourts</b><span>Cape Agulhas</span></a>
+ <div class="topr"><div class="seg" role="group" aria-label="Taal / Language"><button type="button" data-l="af">AF</button><button type="button" data-l="en">EN</button></div>
+ <button type="button" class="rnd alt" id="shareTop" data-a="shareLbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+ <a class="rnd" href="tel:0846083407" aria-label="Bel / Call Deaudette 084 608 3407">📞</a></div>
+</div>
+<main>
+<div id="v-home">
+ <section class="hero"><div class="kick">SOUTHERN TIP INSIDER</div><h1 data-t="h1"></h1><p data-t="tag"></p></section>
+ <section class="card" aria-labelledby="askH">
+  <h2 id="askH" data-t="askH"></h2>
+  <form class="search" id="askForm" role="search"><input id="askIn" type="search" autocomplete="off" enterkeyhint="search" data-p="askPh" aria-label="Search"><button type="submit" data-t="askGo"></button></form>
+  <div id="ansWrap" class="hidden"><div class="ansbar"><span class="small muted" id="nearTxt"></span><button type="button" id="askClear" data-t="clear"></button></div><div id="answer" aria-live="polite"></div></div>
+  <div class="tiles" id="tiles"></div>
+ </section>
+ <section class="card" aria-labelledby="wxH"><h2><span id="wxH" data-t="wxH"></span><small id="wxUpd"></small></h2><div id="wxBody" aria-live="polite"><div class="empty" data-t="wxLoad"></div></div></section>
+ <section class="card" aria-labelledby="upH"><h2 id="upH" data-t="upH"></h2><div class="list" id="homeEv"></div><a class="more" href="#gebeure" data-t="allEv"></a></section>
+ <section class="card" aria-labelledby="hpH"><h2><span id="hpH" data-t="hpH"></span><small id="hpCount"></small></h2><div class="hp" id="homeProps"></div><a class="more" href="#eiendom" data-t="allProps"></a></section>
+ <section class="card row"><img src="share-qr.png" alt="QR"><div><b data-t="shH"></b><span class="small muted" data-t="shP"></span></div><button type="button" id="shareCard" data-t="shB"></button></section>
+ <section class="card row hidden" id="installCard"><div class="ic">📲</div><div><b data-t="instH"></b><span class="small muted" data-t="instP"></span></div><button type="button" id="installBtn" data-t="instB"></button></section>
+ <section class="card contact"><div class="who"><div class="av">DL</div><div><h2>Deaudette Louw</h2><div class="small" style="opacity:.85">Harcourts Cape Agulhas</div></div></div>
+  <p data-t="pP"></p>
+  <div class="btns"><a class="a1" target="_blank" rel="noopener" id="lnkWAprop">WhatsApp</a><a class="a2" href="tel:0846083407" data-t="callD"></a><a class="a2" href="#eiendom" data-t="pProps"></a><a class="a2" target="_blank" rel="noopener" id="lnkDeaFB">Facebook</a></div></section>
+</div>
+<div id="v-places" class="hidden">
+ <h1 class="vh" data-t="nPlaces"></h1>
+ <input id="pq" class="pq" type="search" data-p="pqPh" aria-label="Search places">
+ <div class="chips" id="pchips" role="group"></div>
+ <div class="tools"><span class="muted" id="pcount"></span><button type="button" id="nearBtn" data-t="near"></button></div>
+ <div class="list two" id="plist" aria-live="polite"></div>
+</div>
+<div id="v-property" class="hidden">
+ <h1 class="vh" data-t="nProps"></h1>
+ <div class="agent"><div class="av">DL</div><div><b>Deaudette Louw</b><small data-t="agentSub"></small></div><a target="_blank" rel="noopener" id="lnkWAagent">WhatsApp</a></div>
+ <div class="upd" id="prUpd"></div>
+ <input id="prq" class="pq" type="search" data-p="prPh" aria-label="Search property">
+ <div class="chips" id="prTowns" role="group"></div>
+ <div class="chips" id="prTypes" role="group"></div>
+ <div class="tools"><span class="muted" id="prCount"></span><select id="prSort" aria-label="Sort"><option value="new" data-t="sNew"></option><option value="lo" data-t="sLo"></option><option value="hi" data-t="sHi"></option></select></div>
+ <div class="plist" id="prList" aria-live="polite"></div>
+ <p class="small muted" data-t="prSrc"></p>
+</div>
+<div id="v-events" class="hidden">
+ <h1 class="vh" data-t="nEvents"></h1>
+ <section class="card">
+  <div class="mnav"><button type="button" id="calPrev" aria-label="‹">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="›">›</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="calfoot"><button type="button" class="linkbtn" id="showAll" data-t="showAll"></button></div>
+ </section>
+ <div class="chips" id="echips" role="group"></div>
+ <div class="rembar"><span id="remTxt"></span><span><button type="button" id="remCal" data-t="remCal"></button><button type="button" class="ghost" id="remNotif" data-t="remNotif"></button></span></div>
+ <div id="elist" class="list" style="margin-top:12px" aria-live="polite"></div>
+ <section class="card" id="sdbox" style="margin-top:14px"><h2>Struisbaai Stranddienste <small>14–18 · 21–23 · 28–31 Des</small></h2>
+  <div class="prog"><b>11:00</b><span data-t="sd1"></span><b>14:00</b><span data-t="sd2"></span><b>20:00</b><span data-t="sd3"></span></div></section>
+ <section class="card" id="hostbox" style="margin-top:14px"><h2 data-t="hostH"></h2><p class="small muted" style="margin:0" data-t="hostP"></p><a class="more" target="_blank" rel="noopener" id="lnkHost" data-t="hostB"></a></section>
+ <p class="small muted" data-t="src"></p>
+</div>
+<div id="v-map" class="hidden">
+ <div class="chips" id="mchips" role="group"></div>
+ <div id="map"></div>
+ <p class="small muted" data-t="mapNote"></p>
+</div>
+</main>
+<footer><span data-t="foot"></span><br><a target="_blank" rel="noopener" id="lnkInsWeb">harcourts-deaudette.com</a>·<a target="_blank" rel="noopener" id="lnkAwards" data-t="awards"></a></footer>
+<nav class="tabbar" aria-label="Menu">
+ <a href="#tuis" data-v="home"><i>🏠</i><span data-t="tHome"></span></a>
+ <a href="#plekke" data-v="places"><i>📍</i><span data-t="tPlaces"></span></a>
+ <a href="#eiendom" data-v="property"><i>🏡</i><span data-t="tProps"></span></a>
+ <a href="#gebeure" data-v="events"><i>📅</i><span data-t="tEvents"></span></a>
+ <a href="#kaart" data-v="map"><i>🗺️</i><span data-t="tMap"></span></a>
+</nav>
+<div class="backdrop hidden" id="backdrop"></div>
+<div class="sheet hidden" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shrH">
+ <div class="grab"></div><button type="button" class="x" data-close aria-label="Close">✕</button>
+ <h3 id="shrH" data-t="shrH"></h3><div class="small muted" data-t="shrP"></div>
+ <div class="qrbox"><img src="share-qr.png" alt="QR code"><p data-t="qrP"></p></div>
+ <div class="shr" id="shrBtns"></div>
+ <div class="linkrow"><input id="shrLink" readonly aria-label="Link"><button type="button" id="shrCopy" data-t="copy"></button></div>
+</div>
+<div class="sheet hidden" id="iosSheet" role="dialog" aria-modal="true" aria-labelledby="iosH"><div class="grab"></div><button type="button" class="x" data-close aria-label="Close">✕</button><h3 id="iosH" data-t="iosH"></h3><ol><li data-t="ios1"></li><li data-t="ios2"></li><li data-t="ios3"></li></ol></div>
+<div id="toast" aria-live="polite"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const APP_URL="https://southerntipinsider-struisbaai-agulhas.netlify.app/";
+const BRANCH_URL="https://www.harcourts.co.za/results/branch/1414/";
+const LINKS={
+ deaudetteFB:"https://www.facebook.com/profile.php?id=61587463971403",
+ insiderWeb:"https://harcourts-deaudette.com/",
+ awards:"https://harcourts-deaudette.com/awards.html",
+ waAsk:"https://wa.me/27846083407?text=",
+ waProperty:"https://wa.me/27846083407?text=Hi%20Deaudette!"};
+/* ===== FINALISTS ===== */
+const FIN=[
+ {"id": "lagulhas", "name": {"en": "L'Agulhas Seafoods", "af": "L'Agulhas Seafoods"}, "cat": "Eat & Drink", "addr": "111 Main Road, L'Agulhas", "lat": -34.8261, "lng": 20.0133, "award": {"en": "Winner – Best Seafood", "af": "Wenner – Beste Seekos"}, "tags": ["eat", "seafood"]},
+ {"id": "fishmore", "name": {"en": "Fish & More", "af": "Fish & More"}, "cat": "Eat & Drink", "addr": "66 Main Road, Struisbaai", "lat": -34.79983, "lng": 20.051296, "award": {"en": "Runner-up – Best Seafood", "af": "Naaswenner – Beste Seekos"}, "tags": ["eat", "seafood", "takeaway"]},
+ {"id": "harbourcafe", "name": {"en": "Harbour Cafe", "af": "Harbour Cafe"}, "cat": "Eat & Drink", "addr": "31 Harbour Road, Struisbaai", "lat": -34.800915, "lng": 20.058, "award": {"en": "Winner – Best Place to Be Seen + 4 finalist spots", "af": "Wenner – Beste Kuierplek + 4 finalisplekke"}, "tags": ["eat", "drink", "bar", "seafood", "burger", "pizza", "family", "music"]},
+ {"id": "tmc", "name": {"en": "The Michael Collins (TMC)", "af": "The Michael Collins (TMC)"}, "cat": "Eat & Drink", "addr": "21 Malvern Drive, Struisbaai", "lat": -34.801937, "lng": 20.052053, "award": {"en": "Winner – Best Burger + 3 finalist spots", "af": "Wenner – Beste Burger + 3 finalisplekke"}, "tags": ["eat", "drink", "bar", "burger", "pizza"]},
+ {"id": "earth", "name": {"en": "Earth Restaurant", "af": "Earth Restaurant"}, "cat": "Eat & Drink", "addr": "R319, Struisbaai/L'Agulhas area", "lat": -34.77326, "lng": 20.030115, "award": {"en": "Winner – Best Family Outing; Runner-up – Best Burger", "af": "Wenner – Beste Gesinsuitstappie; Naaswenner – Beste Burger"}, "tags": ["eat", "burger", "family", "kids"]},
+ {"id": "seagulls", "name": {"en": "Seagulls", "af": "Seagulls"}, "cat": "Eat & Drink", "addr": "114 Main Road, L'Agulhas", "lat": -34.8257, "lng": 20.0132, "award": {"en": "Winner – Best Pizza", "af": "Wenner – Beste Pizza"}, "tags": ["eat", "pizza"]},
+ {"id": "plato", "name": {"en": "Platō", "af": "Platō"}, "cat": "Eat & Drink", "addr": "26 Main Road, Struisbaai", "lat": -34.7969105977199, "lng": 20.0455485389652, "award": {"en": "Winner – Best Coffee; Finalist – Best New Business", "af": "Wenner – Beste Koffie; Finalis – Beste Nuwe Besigheid"}, "tags": ["coffee", "breakfast", "eat"]},
+ {"id": "coffeeblues", "name": {"en": "Coffee & Blues", "af": "Coffee & Blues"}, "cat": "Eat & Drink", "addr": "123 Main Road, L'Agulhas", "lat": -34.829, "lng": 20.008, "award": {"en": "Runner-up – Best Coffee", "af": "Naaswenner – Beste Koffie"}, "tags": ["coffee", "breakfast"]},
+ {"id": "coffeefullstop", "name": {"en": "Coffee Full Stop", "af": "Coffee Full Stop"}, "cat": "Eat & Drink", "addr": "66 Main Road, Struisbaai", "lat": -34.79987, "lng": 20.05133, "award": {"en": "Finalist – Best Coffee", "af": "Finalis – Beste Koffie"}, "tags": ["coffee"]},
+ {"id": "bol", "name": {"en": "BŌL Café", "af": "BŌL Café"}, "cat": "Eat & Drink", "addr": "Shop 5, Struisbaai Mall, 15 Winkel Street, Struisbaai", "lat": -34.80152, "lng": 20.05164, "award": {"en": "Winner – Best New Business", "af": "Wenner – Beste Nuwe Besigheid"}, "tags": ["coffee", "breakfast", "eat"]},
+ {"id": "ynot", "name": {"en": "Y-Not Bar", "af": "Y-Not Bar"}, "cat": "Eat & Drink", "addr": "55 Main Road, Struisbaai", "lat": -34.79941, "lng": 20.0485, "award": {"en": "Finalist – Best Place to Be Seen", "af": "Finalis – Beste Kuierplek"}, "tags": ["bar", "drink", "music"]},
+ {"id": "tip", "name": {"en": "Southernmost Tip of Africa", "af": "Suidelikste Punt van Afrika"}, "cat": "Landmark", "addr": "Agulhas National Park, Cape Agulhas", "lat": -34.832778, "lng": 20.003333, "award": {"en": "Winner – Most Instagrammable Spot", "af": "Wenner – Mees Instagrammable Plek"}, "tags": ["sights"]},
+ {"id": "harbour", "name": {"en": "Struisbaai Harbour", "af": "Struisbaai Hawe"}, "cat": "Landmark", "addr": "Harbour Road, Struisbaai", "lat": -34.798801, "lng": 20.059585, "award": {"en": "Runner-up – Most Instagrammable Spot", "af": "Naaswenner – Mees Instagrammable Plek"}, "tags": ["sights"]},
+ {"id": "lighthouse", "name": {"en": "Agulhas Lighthouse", "af": "Agulhas Vuurtoring"}, "cat": "Landmark", "addr": "Lighthouse Street, L'Agulhas", "lat": -34.8294, "lng": 20.009, "award": {"en": "Finalist – Most Instagrammable Spot", "af": "Finalis – Mees Instagrammable Plek"}, "tags": ["sights", "kids"]},
+ {"id": "luv4pets", "name": {"en": "Luv 4 Pets", "af": "Luv 4 Pets"}, "cat": "Community", "addr": "6 Main Road, Struisbaai", "lat": -34.7976446548577, "lng": 20.0475365174972, "award": {"en": "Winner – Community Hero", "af": "Wenner – Gemeenskapsheld"}, "tags": ["donate", "pets"], "note": {"en": "💙 Donations can also be dropped off at the Harcourts Cape Agulhas offices (19 Duiker Street, Struisbaai).", "af": "💙 Skenkings kan ook by die Harcourts Cape Agulhas-kantore afgelaai word (Duikerstraat 19, Struisbaai)."}},
+ {"id": "nsri", "name": {"en": "NSRI Station 30", "af": "NSRI Stasie 30"}, "cat": "Community", "addr": "Struisbaai Harbour, Harbour Road, Struisbaai", "lat": -34.80224, "lng": 20.05579, "award": {"en": "Runner-up – Community Hero", "af": "Naaswenner – Gemeenskapsheld"}, "tags": ["donate"]},
+ {"id": "mealswheels", "name": {"en": "Meals on Wheels", "af": "Meals on Wheels"}, "cat": "Community", "addr": "Near Struisbaai Police Station & Struisbaai Mall", "lat": -34.8016, "lng": 20.0508, "award": {"en": "Finalist – Community Hero", "af": "Finalis – Gemeenskapsheld"}, "tags": ["donate"]},
+ {"id": "oceancharters", "name": {"en": "Ocean Charters", "af": "Ocean Charters"}, "cat": "Experience", "addr": "Ester Crescent, Struisbaai", "lat": -34.811302, "lng": 20.02758, "award": {"en": "Winner – Best Ocean Experience", "af": "Wenner – Beste Seeavontuur"}, "tags": ["activity", "boat", "fishtrip"]},
+ {"id": "yoga", "name": {"en": "Southern Tip Yoga", "af": "Southern Tip Yoga"}, "cat": "Experience", "addr": "Struisbaai Harbour, Harbour Road", "lat": -34.798801, "lng": 20.059585, "award": {"en": "Runner-up – Best Ocean Experience", "af": "Naaswenner – Beste Seeavontuur"}, "tags": ["activity", "fitness"]},
+ {"id": "robbies", "name": {"en": "Robbie's Surfing Lessons", "af": "Robbie's Surfing Lessons"}, "cat": "Experience", "addr": "69 Protea Road, Struisbaai", "lat": -34.794918, "lng": 20.047201, "award": {"en": "Finalist – Best Ocean Experience", "af": "Finalis – Beste Seeavontuur"}, "tags": ["activity", "surf", "kids"]},
+ {"id": "padel", "name": {"en": "Agulhas Padel", "af": "Agulhas Padel"}, "cat": "Experience", "addr": "609 Melkbos Street, L'Agulhas", "lat": -34.8229674000544, "lng": 20.0114754254736, "award": {"en": "Finalist – Best Family Outing", "af": "Finalis – Beste Gesinsuitstappie"}, "tags": ["activity", "sport", "kids", "family"]},
+ {"id": "victory", "name": {"en": "Victory Gym", "af": "Victory Gym"}, "cat": "Experience", "addr": "Cnr Industria Road & Main Road, Struisbaai", "lat": -34.7959, "lng": 20.0438, "award": {"en": "Runner-up – Best New Business & People's Choice", "af": "Naaswenner – Beste Nuwe Besigheid & Suidpunt Gewildheidsprys"}, "tags": ["fitness", "activity"]},
+ {"id": "potpourri", "name": {"en": "Suidpunt Potpourri", "af": "Suidpunt Potpourri"}, "cat": "Shop", "addr": "115 Main Road, L'Agulhas", "lat": -34.82756, "lng": 20.010612, "award": {"en": "Winner – People's Choice", "af": "Wenner – Suidpunt Gewildheidsprys"}, "tags": ["gifts"]},
+ {"id": "oceanhouse", "name": {"en": "Agulhas Ocean House", "af": "Agulhas Ocean House"}, "cat": "Stay", "addr": "4 Main Road, L'Agulhas", "lat": -34.81551, "lng": 20.0282, "award": {"en": "Winner – Best Guest House", "af": "Wenner – Beste Gastehuis"}, "tags": ["stay"]},
+ {"id": "chateau", "name": {"en": "Chateau de Marine", "af": "Chateau de Marine"}, "cat": "Stay", "addr": "9 Marine Drive, Struisbaai", "lat": -34.80967, "lng": 20.056025, "award": {"en": "Runner-up – Best Guest House", "af": "Naaswenner – Beste Gastehuis"}, "tags": ["stay"]},
+ {"id": "rentals", "name": {"en": "Struisbaai Rentals", "af": "Struisbaai Rentals"}, "cat": "Stay", "addr": "48 Main Road, Struisbaai", "lat": -34.7997, "lng": 20.0499, "award": {"en": "Finalist – Best Guest House", "af": "Finalis – Beste Gastehuis"}, "tags": ["stay"]}
+];
+/* ===== LOCAL PLACES ===== */
+const SERV=[
+ {"id": "okgrocer", "name": {"en": "OK Grocer Struisbaai", "af": "OK Grocer Struisbaai"}, "cat": "Shop", "addr": "Shop 1, Struisbaai Mall, cnr Main & Industria Road", "lat": -34.7957, "lng": 20.0442, "phone": "028 435 7129", "tags": ["groceries", "bakery", "butcher"], "desc": {"en": "Supermarket with bakery, fresh produce and butchery", "af": "Supermark met bakkery, vars produkte en slaghuis"}, "approx": true},
+ {"id": "pnp", "name": {"en": "Pick n Pay Struisbaai", "af": "Pick n Pay Struisbaai"}, "cat": "Shop", "addr": "Schonberg Centre, 67B Main Road (cnr Malvern Drive), Struisbaai", "lat": -34.8009, "lng": 20.0508, "phone": "065 541 7703", "tags": ["groceries", "butcher", "bakery"], "desc": {"en": "Supermarket – groceries, fresh produce, meat and bakery", "af": "Supermark – kruideniersware, vars produkte, vleis en bakkery"}, "approx": true},
+ {"id": "kafee", "name": {"en": "L'Agulhas Kafee", "af": "L'Agulhas Kafee"}, "cat": "Shop", "addr": "117 Main Road (cnr School Street), L'Agulhas", "lat": -34.8259, "lng": 20.0127, "phone": "028 435 6562", "tags": ["convenience", "groceries"], "desc": {"en": "Convenience store / superette – bread, milk, cold drinks", "af": "Kafee / superette – brood, melk, koeldrank"}, "approx": true},
+ {"id": "vleismark", "name": {"en": "Struisbaai Vleismark", "af": "Struisbaai Vleismark"}, "cat": "Shop", "addr": "19 Malvern Drive, Struisbaai", "lat": -34.8017, "lng": 20.0523, "phone": "067 646 3574", "tags": ["butcher", "groceries"], "desc": {"en": "Butcher shop and deli", "af": "Slaghuis en deli"}, "approx": true},
+ {"id": "pharmacy", "name": {"en": "Struisbaai Pharmacy / Apteek", "af": "Struisbaai Pharmacy / Apteek"}, "cat": "Services", "addr": "15 Malvern Drive, Struisbaai", "lat": -34.8014, "lng": 20.0519, "phone": "028 435 6913", "tags": ["pharmacy"], "desc": {"en": "Pharmacy – medicine, sun care and health essentials", "af": "Apteek – medisyne, sonsorg en gesondheidsprodukte"}, "approx": true},
+ {"id": "fuel", "name": {"en": "Astron Energy Struisbaai", "af": "Astron Energy Struisbaai"}, "cat": "Services", "addr": "1 Hoofweg, Struisbaai", "lat": -34.7979, "lng": 20.0481, "phone": "028 435 6700", "tags": ["fuel"], "desc": {"en": "Fuel station (listed under Caltex/Astron)", "af": "Vulstasie (gelys as Caltex/Astron)"}, "approx": true},
+ {"id": "clinic", "name": {"en": "Struisbaai Clinic", "af": "Struisbaai Clinic"}, "cat": "Services", "addr": "Deining Avenue, Struisbaai", "lat": -34.782793, "lng": 20.033176, "phone": "028 435 7548", "tags": ["medical"], "desc": {"en": "Public clinic (Western Cape Health)", "af": "Openbare kliniek (Wes-Kaapse Gesondheid)"}},
+ {"id": "drfourie", "name": {"en": "Struisbaai Mediese Praktyk (Dr Fourie & Dr De Kock)", "af": "Struisbaai Mediese Praktyk (Dr Fourie & Dr De Kock)"}, "cat": "Services", "addr": "17 Cinneraria Street, Struisbaai", "lat": -34.8023, "lng": 20.0515, "phone": "028 435 7130", "tags": ["medical"], "desc": {"en": "General practitioners", "af": "Algemene praktisyns"}},
+ {"id": "drventer", "name": {"en": "Dr Deon Venter Medical Practice", "af": "Dr Deon Venter Medical Practice"}, "cat": "Services", "addr": "Struisbaai", "lat": null, "lng": null, "phone": "087 721 5177", "tags": ["medical"], "desc": {"en": "General practitioner", "af": "Algemene praktisyn"}},
+ {"id": "saps", "name": {"en": "SAPS Struisbaai (Police)", "af": "SAPS Struisbaai (Police)"}, "cat": "Services", "addr": "Main Road, next to the Municipality, Struisbaai", "lat": -34.80059, "lng": 20.05088, "phone": "028 435 6440", "tags": ["police"], "desc": {"en": "Police station – open 24 hours", "af": "Polisiestasie – 24 uur oop"}},
+ {"id": "vet", "name": {"en": "Bredasdorp Animal Clinic", "af": "Bredasdorp Animal Clinic"}, "cat": "Services", "addr": "Bredasdorp (±30 km)", "lat": null, "lng": null, "phone": "028 424 1242", "tags": ["vet", "pets"], "desc": {"en": "Nearest vet serving Struisbaai & L'Agulhas", "af": "Naaste veearts vir Struisbaai & L’Agulhas"}},
+ {"id": "oceanaesth", "name": {"en": "Ocean Aesthetics", "af": "Ocean Aesthetics"}, "cat": "Services", "addr": "128 Main Road (Hoofweg), Struisbaai", "lat": -34.80349, "lng": 20.05763, "phone": "028 125 0141", "tags": ["spa", "beauty", "hair"], "desc": {"en": "Day spa, beauty, laser & hair salon", "af": "Dagspa, skoonheid, laser en haarsalon"}},
+ {"id": "lapetite", "name": {"en": "La Petite Southernmost Spa", "af": "La Petite Southernmost Spa"}, "cat": "Services", "addr": "103 Clingen Street, L'Agulhas", "lat": -34.8268, "lng": 20.0108, "phone": "063 616 6993", "tags": ["spa", "beauty"], "desc": {"en": "Day spa – massages, facials, nails & lashes", "af": "Dagspa – masserings, gesigbehandelings, naels en wimpers"}, "approx": true},
+ {"id": "buildit", "name": {"en": "Build it Struisbaai", "af": "Build it Struisbaai"}, "cat": "Shop", "addr": "8a Cinneraria Street, Struisbaai", "lat": -34.80113, "lng": 20.05114, "phone": "028 435 6170", "tags": ["hardware"], "desc": {"en": "Hardware and building supplies", "af": "Hardeware en boumateriaal"}},
+ {"id": "angling", "name": {"en": "Struisbaai Angling Shop", "af": "Struisbaai Angling Shop"}, "cat": "Shop", "addr": "1 Industria Road, Struisbaai", "lat": -34.794865, "lng": 20.040812, "phone": "072 559 9451", "tags": ["fishing", "beachgear"], "desc": {"en": "Fishing tackle, bait and beach gear", "af": "Visgerei, aas en strandtoerusting"}},
+ {"id": "abt", "name": {"en": "Agulhas Banks Commercial Tackle (ABT)", "af": "Agulhas Banks Commercial Tackle (ABT)"}, "cat": "Shop", "addr": "27 Main Road, Struisbaai", "lat": -34.797, "lng": 20.0458, "phone": "", "tags": ["fishing"], "desc": {"en": "Commercial fishing tackle, traces and bait", "af": "Kommersiële visgerei, toerusting en aas"}, "approx": true},
+ {"id": "nanas", "name": {"en": "Nana's Boutique", "af": "Nana's Boutique"}, "cat": "Shop", "addr": "Strandveld Langhuis, 1 Seewier Street, Struisbaai", "lat": -34.801712, "lng": 20.053535, "phone": "083 629 0703", "tags": ["clothes"], "desc": {"en": "Ladies' clothing, shoes and accessories", "af": "Damesklere, skoene en bykomstighede"}},
+ {"id": "koekeloer", "name": {"en": "Koekeloer Boutique", "af": "Koekeloer Boutique"}, "cat": "Shop", "addr": "53 Hoofweg, Struisbaai", "lat": -34.7993, "lng": 20.0483, "phone": "071 615 3941", "tags": ["clothes"], "desc": {"en": "Clothing, bags, shoes and jewellery", "af": "Klere, handsakke, skoene en juwele"}},
+ {"id": "kiras", "name": {"en": "Kira's Clothing Shop", "af": "Kira's Clothing Shop"}, "cat": "Shop", "addr": "4 Winkel Street, Struisbaai Mall", "lat": -34.8014, "lng": 20.0514, "phone": "083 262 3955", "tags": ["clothes"], "desc": {"en": "Men's, ladies' and kids' clothing", "af": "Mans-, dames- en kinderklere"}, "approx": true},
+ {"id": "felicity", "name": {"en": "Felicity Fashions", "af": "Felicity Fashions"}, "cat": "Shop", "addr": "Cnr Hoofweg & Industria Road, Struisbaai", "lat": -34.7958, "lng": 20.0444, "phone": "028 435 7873", "tags": ["clothes"], "desc": {"en": "Clothing store", "af": "Klerewinkel"}, "approx": true},
+ {"id": "surfshop", "name": {"en": "Cape Agulhas Surf Shop", "af": "Cape Agulhas Surf Shop"}, "cat": "Shop", "addr": "66 Main Road, Struisbaai", "lat": -34.79985, "lng": 20.0513, "phone": "028 435 7096", "tags": ["clothes", "beachgear", "surf"], "desc": {"en": "Surf gear, swimwear and flip-flops", "af": "Branderplankgoed, swemklere en plakkies"}, "approx": true},
+ {"id": "geelstert", "name": {"en": "Geelstert Liquor Store", "af": "Geelstert Liquor Store"}, "cat": "Shop", "addr": "13 Malvern Drive, Struisbaai", "lat": -34.8012, "lng": 20.0517, "phone": "028 435 7395", "tags": ["liquor"], "desc": {"en": "Bottle store", "af": "Drankwinkel"}, "approx": true},
+ {"id": "bluebottle", "name": {"en": "Struisbaai Blue Bottle Store", "af": "Struisbaai Blue Bottle Store"}, "cat": "Shop", "addr": "Cnr First & Deining Avenues, Struisbaai", "lat": -34.7838, "lng": 20.0342, "phone": "083 486 6849", "tags": ["liquor"], "desc": {"en": "Bottle store", "af": "Drankwinkel"}, "approx": true},
+ {"id": "pnpliquor", "name": {"en": "Pick n Pay Liquor Struisbaai", "af": "Pick n Pay Liquor Struisbaai"}, "cat": "Shop", "addr": "Cnr Main Road & Malvern Drive, Struisbaai", "lat": -34.801, "lng": 20.0509, "phone": "065 541 7703", "tags": ["liquor"], "desc": {"en": "Bottle store", "af": "Drankwinkel"}, "approx": true},
+ {"id": "stationers", "name": {"en": "Struisbaai Stationers", "af": "Struisbaai Stationers"}, "cat": "Shop", "addr": "Struisbaai Mall, Struisbaai", "lat": -34.8015, "lng": 20.0515, "phone": "028 435 7804", "tags": ["stationery", "gifts"], "desc": {"en": "Stationery, art supplies and haberdashery", "af": "Skryfbehoeftes, kunsbenodigdhede en naaldwerk"}, "approx": true},
+ {"id": "heritage", "name": {"en": "Heritage Restaurant (Heritage Hotagterklip)", "af": "Heritage Restaurant (Heritage Hotagterklip)"}, "cat": "Eat & Drink", "addr": "Hotagterklip cottages, R319, Struisbaai (parking via Argonauta Ave)", "lat": -34.7988, "lng": 20.0567, "phone": "079 246 7878", "tags": ["eat", "breakfast", "coffee", "bar", "sights"], "desc": {"en": "Restaurant, bar, museum & atelier in the old fishermen's cottages", "af": "Restaurant, kroeg, museum en atelier in die ou vissershuisies"}, "approx": true}
+];
+/* ===== EVENTS ===== */
+const EVENTS=[
+ {"start": "2026-12-04", "end": "2026-12-04", "title": "Suiderlig Dienssentrum Kersete", "town": "Struisbaai", "cat": "Community", "when": {"en": "18:30–20:00 · R180–R240", "af": "18:30–20:00 · R180–R240"}, "desc": {"en": "107 Malvern Drive. Tickets at Nanna Clothings; bring your own drinks. Confirm arrival time.", "af": "Malvernrylaan 107. Kaartjies by Nanna Clothings; bring jou eie drankies. Bevestig aankomstyd."}, "fin": ""},
+ {"start": "2026-12-07", "end": "2026-12-11", "title": "Heemhuis open week", "town": "L'Agulhas", "cat": "Heritage", "when": {"en": "10:00–13:00", "af": "10:00–13:00"}, "desc": {"en": "Heemhuis, Jim van Drutensingel. Hosted by Agulhas Heritage and Conservation.", "af": "Heemhuis, Jim van Drutensingel. Aangebied deur Agulhas Heritage and Conservation."}, "fin": ""},
+ {"start": "2026-12-13", "end": "2026-12-13", "title": "Kersfees Nostalgie | Christmas carols", "town": "Struisbaai", "cat": "Church", "when": {"en": "19:00", "af": "19:00"}, "desc": {"en": "NG Kerk Suidpunt, Main Road.", "af": "NG Kerk Suidpunt, Hoofweg."}, "fin": ""},
+ {"start": "2026-12-14", "end": "2026-12-26", "title": "Struisbaai Feesmark", "town": "Struisbaai", "cat": "Market", "when": {"en": "Mon–Fri 09:00–17:00 · Sat 09:00–16:00", "af": "Ma–Vr 09:00–17:00 · Sa 09:00–16:00"}, "desc": {"en": "Marquee at NG Kerk Suidpunt, Main Road. Check public-holiday hours before visiting.", "af": "Markeetent by NG Kerk Suidpunt, Hoofweg. Kyk na openbare-vakansiedag-ure voor jy gaan."}, "fin": ""},
+ {"start": "2026-12-14", "end": "2026-12-18", "title": "Struisbaai Stranddienste · week 1", "town": "Struisbaai & L'Agulhas", "cat": "Family", "when": {"en": "11:00 · 14:00 · 20:00", "af": "11:00 · 14:00 · 20:00"}, "desc": {"en": "Puppet theatre, beach sports and a teen coffee club.", "af": "Poppekas, strandsport en 'n tiener-koffiekroeg."}, "fin": "SD"},
+ {"start": "2026-12-16", "end": "2026-12-16", "title": "Geloftedag / Versoeningsdag services", "town": "L'Agulhas & Struisbaai", "cat": "Church", "when": {"en": "09:00 L'Agulhas · 19:00 NG Kerk Suidpunt", "af": "09:00 L'Agulhas · 19:00 NG Kerk Suidpunt"}, "desc": {"en": "Morning: NG Kerksaal, Cooper Street. Confirm the evening venue with the church.", "af": "Oggend: NG Kerksaal, Cooperstraat. Bevestig die aandlokaal met die kerk."}, "fin": ""},
+ {"start": "2026-12-16", "end": "2027-01-09", "title": "FunlandSA Pret by die See", "town": "Struisbaai", "cat": "Family", "when": {"en": "16 December – 9 January", "af": "16 Desember – 9 Januarie"}, "desc": {"en": "Check the exact venue and daily opening times with the organiser.", "af": "Bevestig die presiese lokaal en daaglikse oopmaaktye by die organiseerder."}, "fin": ""},
+ {"start": "2026-12-18", "end": "2026-12-19", "title": "Markdag at the Vaardigheidsentrum", "town": "Struisbaai Noord", "cat": "Market", "when": {"en": "08:00–14:00", "af": "08:00–14:00"}, "desc": {"en": "Corner of Deining Street and 7th Avenue. 45 stalls with local crafts, food and second-hand finds.", "af": "Hoek van Deiningstraat en 7de Laan. 45 stalletjies met plaaslike handwerk, kos en tweedehandse vondste."}, "fin": ""},
+ {"start": "2026-12-19", "end": "2026-12-19", "title": "NG Kerk Suidpunt Kerkbasaar", "town": "Struisbaai", "cat": "Market", "when": {"en": "From 08:30 · while stocks last", "af": "Vanaf 08:30 · solank voorraad hou"}, "desc": {"en": "NG Kerk Suidpunt, Main Road. Food, puddings, clothing and second-hand finds.", "af": "NG Kerk Suidpunt, Hoofweg. Kos, poedings, klere en tweedehandse vondste."}, "fin": ""},
+ {"start": "2026-12-19", "end": "2026-12-19", "title": "Erfenis Basaar", "town": "L'Agulhas", "cat": "Heritage", "when": {"en": "09:00–13:00", "af": "09:00–13:00"}, "desc": {"en": "NG Kerksaal, Cooper Street. Hosted by Agulhas Heritage and Conservation.", "af": "NG Kerksaal, Cooperstraat. Aangebied deur Agulhas Heritage and Conservation."}, "fin": ""},
+ {"start": "2026-12-19", "end": "2026-12-19", "title": "The All-Star Sessions", "town": "Struisbaai", "cat": "Live music", "when": {"en": "From 20:00 · R100 cover", "af": "Vanaf 20:00 · R100 toegang"}, "desc": {"en": "Y-Not Bar, 55 Main Road. Morné Toua, Vosloo Bekker and Steph Nortje.", "af": "Y-Not Bar, Hoofweg 55. Morné Toua, Vosloo Bekker en Steph Nortje."}, "fin": "ynot"},
+ {"start": "2026-12-21", "end": "2026-12-22", "title": "Beach Rugby Skills Bootcamp", "town": "Struisbaai", "cat": "Sport", "when": {"en": "08:00–10:30 both days · R400 per entry", "af": "08:00–10:30 albei dae · R400 per inskrywing"}, "desc": {"en": "Struisbaai Beach. Non-contact coaching for ages 9–13. Book ahead: WhatsApp 071 896 2757.", "af": "Struisbaai-strand. Nie-kontak-afrigting vir ouderdomme 9–13. Bespreek vooraf: WhatsApp 071 896 2757."}, "fin": ""},
+ {"start": "2026-12-21", "end": "2026-12-23", "title": "Struisbaai Stranddienste · week 2", "town": "Struisbaai & L'Agulhas", "cat": "Family", "when": {"en": "11:00 · 14:00 · 20:00", "af": "11:00 · 14:00 · 20:00"}, "desc": {"en": "See the Stranddienste programme.", "af": "Sien die Stranddienste-program."}, "fin": "SD"},
+ {"start": "2026-12-23", "end": "2026-12-23", "title": "Kuier saam met Kersvader | Meet Santa", "town": "Struisbaai", "cat": "Family", "when": {"en": "17:00", "af": "17:00"}, "desc": {"en": "Big white tent at Struisbaai Harbour Café. Hosted by NG Kerk Suidpunt.", "af": "Groot wit tent by Struisbaai Harbour Café. Aangebied deur NG Kerk Suidpunt."}, "fin": "harbourcafe"},
+ {"start": "2026-12-23", "end": "2026-12-23", "title": "Edian Live at the Crafty Pig", "town": "L'Agulhas", "cat": "Live music", "when": {"en": "Check showtime with the venue", "af": "Bevestig die tyd by die venue"}, "desc": {"en": "Crafty Pig, 184 Main Road.", "af": "Crafty Pig, Hoofweg 184."}, "fin": ""},
+ {"start": "2026-12-24", "end": "2026-12-24", "title": "NSRI Station 30 Santa Fun Run", "town": "Struisbaai", "cat": "Sport", "when": {"en": "08:00–11:00 · 5 km or 10 km", "af": "08:00–11:00 · 5 km of 10 km"}, "desc": {"en": "Struisbaai Beach. Enter in advance and check arrival instructions on Entry Ninja.", "af": "Struisbaai-strand. Skryf vooraf in en kyk na aankomsinstruksies op Entry Ninja."}, "fin": "nsri"},
+ {"start": "2026-12-25", "end": "2026-12-25", "title": "Kersdag | Christmas Day services", "town": "L'Agulhas & Struisbaai", "cat": "Church", "when": {"en": "07:00 · 08:00 · 09:00 · extra 10:00 in Struisbaai", "af": "07:00 · 08:00 · 09:00 · ekstra 10:00 in Struisbaai"}, "desc": {"en": "NG Kerk Suidpunt. Ask the church which venue hosts the earlier service you'd like to attend.", "af": "NG Kerk Suidpunt. Vra die kerk watter lokaal die vroeër diens aanbied wat jy wil bywoon."}, "fin": ""},
+ {"start": "2026-12-26", "end": "2026-12-31", "title": "Harbour Café Beach Bar December line-up", "town": "Struisbaai", "cat": "Live music", "when": {"en": "26 Millennium (R150) · 28 Gerhard Steyn & Liezel Pieters (R350) · 30 Juan Boucher (R350) · 31 New Year's Party with Pieter Smith (R650)", "af": "26 Millennium (R150) · 28 Gerhard Steyn & Liezel Pieters (R350) · 30 Juan Boucher (R350) · 31 Oujaarspartytjie met Pieter Smith (R650)"}, "desc": {"en": "Check individual times and tickets with the venue.", "af": "Bevestig tye en kaartjies by die venue."}, "fin": "harbourcafe"},
+ {"start": "2026-12-27", "end": "2026-12-29", "title": "ALUBLACK Summer Extreme Festival", "town": "Struisbaai", "cat": "On the water", "when": {"en": "27–29 December · check race times", "af": "27–29 Desember · kyk na wedrentye"}, "desc": {"en": "Powerboat racing off Struisbaai. Check the programme and spectator details before heading out.", "af": "Kragbootrenne voor Struisbaai. Kyk na die program en toeskouerinligting voor jy gaan."}, "fin": ""},
+ {"start": "2026-12-27", "end": "2026-12-30", "title": "Yellowtail Derby", "town": "Struisbaai", "cat": "On the water", "when": {"en": "Struisbaai Harbour · Struisbaai Angling Club", "af": "Struisbaai Hawe · Struisbaai Hengelklub"}, "desc": {"en": "Entries: 23, 24 & 26 Dec, 15:30–17:30. Skippers' briefing on 26 Dec: arrive 18:30 for 19:00.", "af": "Inskrywings: 23, 24 & 26 Des, 15:30–17:30. Skippersinligting op 26 Des: 18:30 vir 19:00."}, "fin": ""},
+ {"start": "2026-12-28", "end": "2026-12-31", "title": "Struisbaai Stranddienste · week 3", "town": "Struisbaai & L'Agulhas", "cat": "Family", "when": {"en": "11:00 · 14:00 · 20:00", "af": "11:00 · 14:00 · 20:00"}, "desc": {"en": "See the Stranddienste programme.", "af": "Sien die Stranddienste-program."}, "fin": "SD"},
+ {"start": "2026-12-29", "end": "2026-12-29", "title": "Harcourts Sandcastle Competition", "town": "Struisbaai", "cat": "Family", "when": {"en": "10:00–14:00 · R200 per team · max. 5", "af": "10:00–14:00 · R200 per span · maks. 5"}, "desc": {"en": "Main Beach, in front of the caravan park. Bring buckets and spades. Entries: 071 676 5489.", "af": "Hoofstrand, voor die karavaanpark. Bring emmers en grawe. Inskrywings: 071 676 5489."}, "fin": ""}
+];
+const T={
+af:{h1:'Southern Tip Insider-gids',tag:'Alles wat jy in Struisbaai, L’Agulhas &amp; Suiderstrand nodig het.',
+tHome:'Tuis',tPlaces:'Plekke',tProps:'Eiendom',tEvents:'Gebeure',tMap:'Kaart',nPlaces:'Plekke',nEvents:'Gebeure',nProps:'Eiendomme te koop',
+askH:'Waarmee kan ons help?',askPh:'bv. petrol, apteek, huis te koop…',askGo:'Soek',clear:'✕ Maak skoon',
+near:'📍 Naaste eerste',nearOn:'📍 Gesorteer volgens afstand',nearNo:'Kon nie jou ligging kry nie.',
+aEv:'Gebeure',aWx:'Weer vandag',aTide:'Getye',aSos:'Noodnommers',aProps:'Eiendomme te koop',aNone:'Ons het nie iets gekry nie. Probeer ’n ander woord — of vra Deaudette.',aAskDea:'💬 Vra Deaudette',aNoEv:'niks op daardie dag nie — wat volgende kom:',aSwim:'Swem net waar lewensredders aan diens is en let op die vlae.',
+call:'Bel',dir:'Aanwysings',onMap:'Kaart',km:d=>`${d} km`,places:n=>`${n} plek${n===1?'':'ke'}`,
+sos1:'Polisie',sos2:'Ambulans',sos3:'Selfoon-nood',
+wxH:'Vandag by die Suidpunt',wxLoad:'Laai die weer…',wxErr:'Kon nie die weer laai nie.',wxOld:'· laaste bekende data',wxUpd:x=>`Bygewerk ${x}`,wxMore:'Meer weer &amp; getye',wxSrc:'Open-Meteo-voorspelling vir Struisbaai, ververs elke oggend. Getye is benaderd — nie vir navigasie nie.',
+wxFeels:'Voel soos',wxWind:'Wind',wxGust:'Rukwinde',wxRain:'Reën',wxUV:'UV',wxSunr:'Sonop',wxSuns:'Sononder',wxSea:'See',wxWave:'Golwe',wxTides:'Getye',hi:'Hoog',lo:'Laag',today:'Vandag',tom:'Môre',wdays:['So','Ma','Di','Wo','Do','Vr','Sa'],
+upH:'Wat gebeur',allEv:'Alle gebeure ›',noUp:'Nog niks gelys nie.',
+hpH:'Nuut op die mark',allProps:'Alle eiendomme ›',
+pqPh:'Soek ’n plek…',evAt:n=>`📅 ${n} gebeure`,none:'Niks gevind nie.',mapNote:'Sommige spelde is benaderd — “Aanwysings” gee altyd die regte roete.',
+monF:['Januarie','Februarie','Maart','April','Mei','Junie','Julie','Augustus','September','Oktober','November','Desember'],noMonth:'Nog geen gebeure vir hierdie maand nie.',nextEv:m=>`Volgende: ${m} ›`,showAll:'Terug na vandag',
+dow:['Ma','Di','Wo','Do','Vr','Sa','So'],mon:['Jan','Feb','Mrt','Apr','Mei','Jun','Jul','Aug','Sep','Okt','Nov','Des'],wd:['SO','MA','DI','WO','DO','VR','SA'],
+ics:'📆 Kalender',sdLink:'Program',
+remOff:'🔔 Herinner my',remOn:'🔔 Aan ✓',remCal:'📆 Na my kalender',remNotif:'🔔 Kennisgewings',
+remCount:n=>n?`🔔 ${n} herinnering${n>1?'e':''} · 08:00 op die dag`:'🔔 Tik “Herinner my” by ’n gebeurtenis',
+remAdded:x=>`Herinnering gestel: ${x}`,remRemoved:'Herinnering verwyder',notifOn:'Kennisgewings is aan ✓',notifDenied:'Kennisgewings is geblokkeer — skakel dit aan in jou foon se instellings.',notifTitle:'Vandag: ',installed:'Gestoor op jou foon ✓',
+instH:'Stoor op jou foon',instP:'Maak dit soos ’n app oop — werk selfs sonder sein.',instB:'Stoor',
+iosH:'📲 Stoor op jou iPhone',ios1:'Tik op die Deel-knoppie (vierkant met ’n pyl) onderaan Safari.',ios2:'Kies “Voeg by tuisskerm”.',ios3:'Tik “Voeg by”.',
+shareLbl:'Deel die gids',shH:'Deel die gids',shP:'Stuur dit op WhatsApp, of laat iemand die QR-kode skandeer.',shB:'Deel',
+shrH:'Deel die Southern Tip Insider-gids',shrP:'Wys hierdie QR-kode vir iemand, of stuur die skakel.',qrP:'Skandeer met die foon se kamera om die gids oop te maak',
+copy:'Kopieer',copied:'Skakel gekopieer ✓',more:'Meer…',email:'E-pos',
+shareText:'🌊 Southern Tip Insider-gids – waar om te eet, kruideniersware, petrol, apteek, weer, getye, gebeure en eiendomme te koop in Struisbaai, L’Agulhas & Suiderstrand:',
+sd1:'Poppekas · Kerksaal · Gr 2 &amp; jonger',sd2:'Strandsport · Hoofstrand · Gr 1–7',sd3:'Koffiekroeg · L’Agulhas Kerksaal · Gr 7–12',
+hostH:'Bied jy ’n gebeurtenis aan?',hostP:'Stuur vir ons die datum, plek, tyd en skakel.',hostB:'Stuur ’n boodskap ›',
+src:'Bevestig tye by die organiseerders voor jy ry.',
+pP:'Jou eiendomspraktisyn by die Suidpunt — dink jy aan koop of verkoop? Kom gesels.',callD:'📞 Bel',pProps:'🏡 Eiendomme',
+agentSub:'Jou kontak vir al hierdie eiendomme · 084 608 3407',
+prPh:'Soek bv. Langevlei, see-uitsig, 3 slaapkamers…',prUpd:(d,n)=>`Bygewerk ${d} · ${n} eiendomme · ververs elke aand`,prNone:'Die eiendomslys word vanaand vir die eerste keer gelaai.',prOpen:'Sien alle Harcourts Cape Agulhas-eiendomme ›',
+prCount:n=>`${n} eiendom${n===1?'':'me'}`,sNew:'Nuutste eerste',sLo:'Prys: laag–hoog',sHi:'Prys: hoog–laag',
+prWA:'💬 WhatsApp Deaudette',prView:'Sien op Harcourts ›',poa:'Prys op aanvraag',uo:'Onder aanbod',ntd:'Geen oordragkoste',onShow:'Op skou',newDev:'Nuwe ontwikkeling',
+prMsg:(p)=>`Hi Deaudette, ek stel belang in hierdie eiendom: ${p}`,
+prSrc:'Alle Harcourts Cape Agulhas-eiendomme te koop, elke aand outomaties bygewerk. Tik op ’n foto of WhatsApp vir meer inligting. Pryse en beskikbaarheid kan verander — bevestig met Deaudette.',
+types:{"All":"Alle tipes","house":"Huise","vacant-land":"Erwe","apartment":"Woonstelle","townhouse":"Meenthuise","farm":"Plase","other":"Ander"},allTowns:'Alle dorpe',
+foot:'Southern Tip Insider · aangebied deur Deaudette @ Harcourts Cape Agulhas',awards:'Insider-toekennings',
+cats:{"All":"Alles","Fin":"🏆 Finaliste","Eat & Drink":"Eet & drink","Shop":"Winkels","Services":"Dienste","Landmark":"Bakens","Community":"Gemeenskap","Experience":"Doen","Stay":"Oorbly"},
+ecats:{"All":"Alles","Community":"Gemeenskap","Heritage":"Erfenis","Church":"Kerk","Market":"Mark","Family":"Gesin","Live music":"Musiek","Sport":"Sport","On the water":"Op die water"}},
+en:{h1:'Southern Tip Insider Guide',tag:'Everything you need in Struisbaai, L’Agulhas &amp; Suiderstrand.',
+tHome:'Home',tPlaces:'Places',tProps:'Property',tEvents:'Events',tMap:'Map',nPlaces:'Places',nEvents:'Events',nProps:'Property for sale',
+askH:'What are you looking for?',askPh:'e.g. fuel, pharmacy, house for sale…',askGo:'Search',clear:'✕ Clear',
+near:'📍 Nearest first',nearOn:'📍 Sorted by distance',nearNo:'Couldn’t get your location.',
+aEv:'Events',aWx:'Weather today',aTide:'Tides',aSos:'Emergency numbers',aProps:'Property for sale',aNone:'We couldn’t find that. Try another word — or ask Deaudette.',aAskDea:'💬 Ask Deaudette',aNoEv:'nothing on that day — coming up next:',aSwim:'Only swim where lifeguards are on duty and watch the flags.',
+call:'Call',dir:'Directions',onMap:'Map',km:d=>`${d} km`,places:n=>`${n} place${n===1?'':'s'}`,
+sos1:'Police',sos2:'Ambulance',sos3:'Cellphone',
+wxH:'Today at the southern tip',wxLoad:'Loading weather…',wxErr:'Couldn’t load the weather.',wxOld:'· last known data',wxUpd:x=>`Updated ${x}`,wxMore:'More weather &amp; tides',wxSrc:'Open-Meteo forecast for Struisbaai, refreshed every morning. Tides are approximate — not for navigation.',
+wxFeels:'Feels like',wxWind:'Wind',wxGust:'Gusts',wxRain:'Rain',wxUV:'UV',wxSunr:'Sunrise',wxSuns:'Sunset',wxSea:'Sea',wxWave:'Waves',wxTides:'Tides',hi:'High',lo:'Low',today:'Today',tom:'Tomorrow',wdays:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+upH:'What’s on',allEv:'All events ›',noUp:'Nothing listed yet.',
+hpH:'New on the market',allProps:'All property ›',
+pqPh:'Search a place…',evAt:n=>`📅 ${n} event${n>1?'s':''}`,none:'Nothing found.',mapNote:'Some pins are approximate — “Directions” always gives the right route.',
+monF:['January','February','March','April','May','June','July','August','September','October','November','December'],noMonth:'No events listed for this month yet.',nextEv:m=>`Next: ${m} ›`,showAll:'Back to today',
+dow:['Mo','Tu','We','Th','Fr','Sa','Su'],mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],wd:['SUN','MON','TUE','WED','THU','FRI','SAT'],
+ics:'📆 Calendar',sdLink:'Programme',
+remOff:'🔔 Remind me',remOn:'🔔 On ✓',remCal:'📆 To my calendar',remNotif:'🔔 Notifications',
+remCount:n=>n?`🔔 ${n} reminder${n>1?'s':''} · 08:00 on the day`:'🔔 Tap “Remind me” on an event',
+remAdded:x=>`Reminder set: ${x}`,remRemoved:'Reminder removed',notifOn:'Notifications are on ✓',notifDenied:'Notifications are blocked — turn them on in your phone settings.',notifTitle:'Today: ',installed:'Saved to your phone ✓',
+instH:'Save to your phone',instP:'Opens like an app — even works without signal.',instB:'Save',
+iosH:'📲 Save to your iPhone',ios1:'Tap the Share button (square with an arrow) at the bottom of Safari.',ios2:'Choose “Add to Home Screen”.',ios3:'Tap “Add”.',
+shareLbl:'Share the guide',shH:'Share the guide',shP:'Send it on WhatsApp, or let someone scan the QR code.',shB:'Share',
+shrH:'Share the Southern Tip Insider Guide',shrP:'Show this QR code to someone, or send the link.',qrP:'Scan with your phone camera to open the guide',
+copy:'Copy',copied:'Link copied ✓',more:'More…',email:'Email',
+shareText:'🌊 Southern Tip Insider Guide – where to eat, groceries, fuel, pharmacy, weather, tides, events and property for sale in Struisbaai, L’Agulhas & Suiderstrand:',
+sd1:'Puppet show · Church hall · Gr 2 &amp; under',sd2:'Beach sports · Main Beach · Gr 1–7',sd3:'Coffee club · L’Agulhas Church Hall · Gr 7–12',
+hostH:'Hosting an event?',hostP:'Send us the date, venue, time and link.',hostB:'Send a message ›',
+src:'Check times with organisers before travelling.',
+pP:'Your property practitioner at the southern tip — thinking of buying or selling? Let’s chat.',callD:'📞 Call',pProps:'🏡 Property',
+agentSub:'Your contact for all of these properties · 084 608 3407',
+prPh:'Search e.g. Langevlei, sea view, 3 bedrooms…',prUpd:(d,n)=>`Updated ${d} · ${n} properties · refreshed every evening`,prNone:'The property list loads for the first time tonight.',prOpen:'See all Harcourts Cape Agulhas listings ›',
+prCount:n=>`${n} propert${n===1?'y':'ies'}`,sNew:'Newest first',sLo:'Price: low–high',sHi:'Price: high–low',
+prWA:'💬 WhatsApp Deaudette',prView:'View on Harcourts ›',poa:'Price on application',uo:'Under offer',ntd:'No transfer duty',onShow:'On show',newDev:'New development',
+prMsg:(p)=>`Hi Deaudette, I'm interested in this property: ${p}`,
+prSrc:'Every Harcourts Cape Agulhas property for sale, updated automatically every evening. Tap a photo or WhatsApp for more details. Prices and availability can change — confirm with Deaudette.',
+types:{"All":"All types","house":"Houses","vacant-land":"Plots","apartment":"Apartments","townhouse":"Townhouses","farm":"Farms","other":"Other"},allTowns:'All towns',
+foot:'Southern Tip Insider · presented by Deaudette @ Harcourts Cape Agulhas',awards:'Insider Awards',
+cats:{"All":"All","Fin":"🏆 Finalists","Eat & Drink":"Eat & drink","Shop":"Shops","Services":"Services","Landmark":"Landmarks","Community":"Community","Experience":"Things to do","Stay":"Stay"},
+ecats:{"All":"All","Community":"Community","Heritage":"Heritage","Church":"Church","Market":"Market","Family":"Family","Live music":"Music","Sport":"Sport","On the water":"On the water"}}};
+const ICON={"All":"🗺️","Fin":"🏆","Eat & Drink":"🍽️","Shop":"🛒","Services":"🧭","Landmark":"🏞️","Community":"💙","Experience":"🌊","Stay":"🏡"};
+const TAGICON={spa:"💆",convenience:"🏪",groceries:"🛒",butcher:"🥩",pharmacy:"💊",fuel:"⛽",medical:"🩺",police:"🚓",vet:"🐾",hardware:"🔨",fishing:"🎣",clothes:"👕",liquor:"🍷",stationery:"✏️",coffee:"☕",pizza:"🍕",burger:"🍔",seafood:"🐟",bar:"🍹"};
+const EICON={"All":"📅","Community":"🤝","Heritage":"🏛️","Church":"⛪","Market":"🛍️","Family":"👨‍👩‍👧","Live music":"🎶","Sport":"🏃","On the water":"🚤"};
+const TILES=[["🍽️","Eet","Eat","waar eet ons"],["☕","Koffie","Coffee","koffie"],["🛒","Kruideniers","Groceries","kruideniersware"],["⛽","Petrol","Fuel","petrol"],["💊","Apteek","Pharmacy","apteek"],["🩺","Dokter","Doctor","dokter"],["👕","Klere","Clothes","klere"],["💆","Spa","Spa","spa"],["🎣","Visvang","Fishing","visvang"],["🏡","Huise te koop","Homes for sale","huis te koop"],["🍷","Drank","Liquor","drankwinkel"],["🚨","Nood","Emergency","nood"]];
+let L_=localStorage.getItem("sti_lang")||"af",pCat="All",mCat="All",eCat="All",selDay=null,ME=null,lastAsk="",pq="";
+const $=i=>document.getElementById(i),t=()=>T[L_];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+const p2=n=>String(n).padStart(2,"0");
+function toast(m){const el=$("toast");el.textContent=m;el.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display="none",3000)}
+EVENTS.forEach((e,i)=>{e.i=i;e.s=pd(e.start);e.e=pd(e.end)});
+const DIR=[...FIN.map(f=>({...f,isFin:true})),...SERV.map(s=>({...s,isFin:false}))];
+const BYID=Object.fromEntries(DIR.map(d=>[d.id,d]));
+const dname=d=>d.name[L_]||d.name.en;
+const hasPin=d=>d.lat!=null&&d.lng!=null;
+const dirURL=d=>"https://www.google.com/maps/dir/?api=1&destination="+(hasPin(d)&&!d.approx?d.lat+","+d.lng:encodeURIComponent(dname(d)+", "+d.addr+", South Africa"));
+const dIcon=d=>{for(const tg of d.tags)if(TAGICON[tg])return TAGICON[tg];return ICON[d.cat]};
+function chips(el,list,cur,lab,ic){el.innerHTML=list.map(c=>`<button type="button" class="${c===cur?"on":""}" data-c="${esc(c)}" aria-pressed="${c===cur}">${c==="Fin"?"":((ic&&ic[c])||"")+" "}${esc((lab&&lab[c])||c)}</button>`).join("")}
+
+/* ===== VIEWS ===== */
+const ROUTES={home:["tuis","home",""],places:["plekke","places"],property:["eiendom","property","eiendomme"],events:["gebeure","events"],map:["kaart","map"]};
+let mapReady=false;
+function show(v){Object.keys(ROUTES).forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
+ document.querySelectorAll(".tabbar a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);a.setAttribute("aria-current",on?"page":"false")});
+ document.querySelector("footer").classList.toggle("hidden",v==="map");
+ if(v==="property"&&!PROPS)loadProps();
+ if(v==="map"&&map)setTimeout(()=>{map.invalidateSize();if(!mapReady&&markers.length){map.fitBounds(L.featureGroup(markers).getBounds().pad(.06));mapReady=true}},60)}
+function route(){const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();const v=Object.keys(ROUTES).find(k=>ROUTES[k].includes(h));if(!v)return;show(v);window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+function go(v){const h="#"+ROUTES[v][0];if(location.hash!==h)location.hash=h;else route()}
+
+/* ===== MAP ===== */
+const HASL=!!window.L;let map=null;
+if(HASL){map=L.map("map",{scrollWheelZoom:false}).setView([-34.812,20.03],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map)}
+const popup=d=>`<b>${esc(dname(d))}</b><br>${d.isFin?`<small>🏆 ${esc(d.award[L_])}</small><br>`:d.desc?`<small>${esc(d.desc[L_])}</small><br>`:""}<small>${esc(d.addr)}</small><br>${d.phone?`<a href="tel:${d.phone.replace(/\s/g,"")}">📞 ${esc(d.phone)}</a> · `:""}<a target="_blank" rel="noopener" href="${dirURL(d)}">${t().dir} ›</a>`;
+const markers=!HASL?[]:DIR.filter(hasPin).map(d=>{const m=L.marker([d.lat,d.lng],{icon:L.divIcon({html:`<div style="font-size:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))">${dIcon(d)}</div>`,className:"",iconSize:[28,28]})}).addTo(map).bindPopup(popup(d));m.d=d;return m});
+function showOnMap(id){const m=markers.find(x=>x.d.id===id);if(!m)return;go("map");setTimeout(()=>{mapReady=true;if(!map.hasLayer(m))m.addTo(map);map.setView(m.getLatLng(),16);m.openPopup()},160)}
+const MAPCATS=["All","Eat & Drink","Shop","Services","Experience","Stay","Landmark","Community"];
+function renderMapChips(){chips($("mchips"),MAPCATS,mCat,t().cats,ICON)}
+$("mchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mCat=b.dataset.c;renderMapChips();markers.forEach(m=>(mCat==="All"||m.d.cat===mCat)?m.addTo(map):m.remove())});
+
+/* ===== CARDS ===== */
+const distKm=d=>{if(!ME||!hasPin(d))return null;const R=6371,r=x=>x*Math.PI/180,a=Math.sin(r(d.lat-ME[0])/2)**2+Math.cos(r(ME[0]))*Math.cos(r(d.lat))*Math.sin(r(d.lng-ME[1])/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
+function riHTML(d){const k=distKm(d),n=d.isFin?EVENTS.filter(e=>e.fin===d.id).length:0;
+ return `<article class="item"><div class="ic" aria-hidden="true">${dIcon(d)}</div><div class="bd"><div class="r1"><h3>${esc(dname(d))}</h3>${k!=null?`<span class="km">${t().km(k<10?k.toFixed(1):Math.round(k))}</span>`:""}</div>${d.isFin?`<div class="aw">🏆 ${esc(d.award[L_])}</div>`:d.desc?`<div class="ds">${esc(d.desc[L_])}</div>`:""}<div class="ad">${esc(d.addr)}</div>${d.note?`<div class="note">${esc(d.note[L_])}</div>`:""}<div class="acts">${d.phone?`<a class="pri" href="tel:${d.phone.replace(/\s/g,"")}">📞 ${t().call}</a>`:""}<a target="_blank" rel="noopener" href="${dirURL(d)}">🚗 ${t().dir}</a>${hasPin(d)&&HASL?`<button type="button" data-map="${d.id}">📍 ${t().onMap}</button>`:""}${n?`<button type="button" data-ev="${d.id}">${t().evAt(n)}</button>`:""}</div></div></article>`}
+function dtBox(e){const T_=t();return `<div class="dt"><b>${e.s.getDate()}</b><small>${T_.mon[e.s.getMonth()].toUpperCase()}</small>${+e.s!==+e.e?`<small>– ${e.e.getDate()} ${T_.mon[e.e.getMonth()].toUpperCase()}</small>`:`<small>${T_.wd[e.s.getDay()]}</small>`}</div>`}
+function evCard(e,full){const f=e.fin&&BYID[e.fin];
+ return `<article class="ev">${dtBox(e)}<div class="bd"><div class="meta">${EICON[e.cat]} ${t().ecats[e.cat]} · ${esc(e.town)}</div><h3>${esc(e.title)}</h3><div class="when">${esc(e.when[L_])}</div>${full?`<p>${esc(e.desc[L_])}</p>`:""}<div class="acts"><button type="button" class="${isRem(e)?"on":""}" data-rem="${e.i}" aria-pressed="${isRem(e)}">${isRem(e)?t().remOn:t().remOff}</button>${full?`<button type="button" data-ics="${e.i}">${t().ics}</button>`:""}${f?`<button type="button" data-map="${f.id}">📍 ${esc(dname(f))}</button>`:""}${full&&e.fin==="SD"?`<a href="#sdbox">${t().sdLink}</a>`:""}</div></div></article>`}
+
+/* ===== PROPERTY (Harcourts Cape Agulhas, refreshed nightly into listings.json) ===== */
+let PROPS=null,prTown="All",prType="All",prSort="new",prQ="",propsLoading=false;
+const TYPEMAP=s=>{s=(s||"").toLowerCase();if(s.includes("land")||s.includes("plot")||s.includes("stand"))return"vacant-land";if(s.includes("apartment")||s.includes("flat"))return"apartment";if(s.includes("townhouse")||s.includes("cluster")||s.includes("duplex"))return"townhouse";if(s.includes("farm")||s.includes("small-holding")||s.includes("smallholding"))return"farm";if(s.includes("house"))return"house";return"other"};
+const fmtR=n=>"R "+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const prPrice=p=>p.price?fmtR(p.price):t().poa;
+async function loadProps(){if(propsLoading)return;propsLoading=true;
+ try{const r=await fetch("listings.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.listings))throw 0;PROPS=j;try{localStorage.setItem("sti_props",JSON.stringify(j))}catch(_){}}
+ catch(_){const c=localStorage.getItem("sti_props");PROPS=c?JSON.parse(c):{updatedAt:null,listings:[]}}
+ PROPS.listings.forEach(p=>{p.kind=TYPEMAP(p.type);p.town=p.suburb||""});
+ propsLoading=false;renderProps();renderHomeProps();if(lastAsk)ask(lastAsk)}
+function propCard(p,small){const fl=p.flags||[];const specs=[p.beds?`🛏 ${p.beds}`:"",p.baths?`🛁 ${p.baths}`:"",p.garages?`🚗 ${p.garages}`:"",p.floor?`🏠 ${p.floor} m²`:"",p.land?`📐 ${p.land} m²`:""].filter(Boolean).join("</span><span>");
+ const msg=encodeURIComponent(t().prMsg(`${p.title} – ${prPrice(p)} (${p.town})${p.ref?" · Ref "+p.ref:""} ${p.url}`));
+ return `<article class="prop"><a class="ph" href="https://wa.me/27846083407?text=${msg}" target="_blank" rel="noopener" aria-label="${esc(t().prWA)}">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.title)}">`:""}<span class="pr">${esc(prPrice(p))}</span><span class="bdg">${fl.includes("under-offer")?`<span class="uo">${t().uo}</span>`:""}${fl.includes("no-transfer-duty")?`<span class="nt">${t().ntd}</span>`:""}${!small&&fl.includes("on-show")?`<span>${t().onShow}</span>`:""}</span></a>
+ <div class="pb"><h3>${esc(p.title)}</h3>${!small&&p.headline?`<div class="hl">${esc(p.headline)}</div>`:""}<div class="loc">📍 ${esc(p.town)}${p.ref&&!small?` · Ref ${esc(p.ref)}`:""}</div>${specs?`<div class="specs"><span>${specs}</span></div>`:""}
+ ${small?"":`<div class="acts"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/27846083407?text=${msg}">${t().prWA}</a><a class="pri" href="tel:0846083407">📞 ${t().call} Deaudette</a></div>`}</div></article>`}
+function prFiltered(){if(!PROPS)return[];const w=norm(prQ).trim().split(" ").filter(Boolean);
+ let l=PROPS.listings.filter(p=>(prTown==="All"||p.town===prTown)&&(prType==="All"||p.kind===prType)&&(!w.length||w.every(x=>norm([p.title,p.headline,p.town,p.ref,p.beds?p.beds+" bedroom slaapkamer":""].join(" ")).includes(x))));
+ if(prSort==="lo")l.sort((a,b)=>(a.price||9e12)-(b.price||9e12));else if(prSort==="hi")l.sort((a,b)=>(b.price||0)-(a.price||0));else l.sort((a,b)=>(b.listed||"").localeCompare(a.listed||""));return l}
+function renderProps(){if(!PROPS){$("prList").innerHTML=`<div class="empty">…</div>`;return}
+ const towns={};PROPS.listings.forEach(p=>towns[p.town]=(towns[p.town]||0)+1);
+ const tl=["All",...Object.keys(towns).sort((a,b)=>towns[b]-towns[a])];const lab={"All":t().allTowns};
+ chips($("prTowns"),tl,prTown,lab,{});
+ const ty=["All",...["house","vacant-land","apartment","townhouse","farm","other"].filter(k=>PROPS.listings.some(p=>p.kind===k))];chips($("prTypes"),ty,prType,t().types,{});
+ $("prSort").value=prSort;
+ const d=PROPS.updatedAt?new Date(PROPS.updatedAt):null;
+ $("prUpd").innerHTML=d?`<i></i>${esc(t().prUpd(`${d.getDate()} ${t().mon[d.getMonth()]} ${p2(d.getHours())}:${p2(d.getMinutes())}`,PROPS.listings.length))}`:"";
+ if(!PROPS.listings.length){$("prCount").textContent="";$("prList").innerHTML=`<div class="empty">${t().prNone}<br><a class="more" target="_blank" rel="noopener" href="${LINKS.waProperty}">${t().prWA}</a></div>`;return}
+ const l=prFiltered();$("prCount").textContent=t().prCount(l.length);
+ $("prList").innerHTML=l.length?l.map(p=>propCard(p,false)).join(""):`<div class="empty">${t().none}</div>`}
+function renderHomeProps(){const sec=$("homeProps").closest("section");if(!PROPS||!PROPS.listings.length){sec.classList.add("hidden");return}
+ sec.classList.remove("hidden");const l=[...PROPS.listings].sort((a,b)=>(b.listed||"").localeCompare(a.listed||"")).slice(0,6);
+ $("hpCount").textContent=t().prCount(PROPS.listings.length);$("homeProps").innerHTML=l.map(p=>propCard(p,true)).join("")}
+$("prTowns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;prTown=b.dataset.c;renderProps()});
+$("prTypes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;prType=b.dataset.c;renderProps()});
+$("prSort").addEventListener("change",e=>{prSort=e.target.value;renderProps()});
+$("prq").addEventListener("input",e=>{prQ=e.target.value;renderProps()});
+
+/* ===== ASK ===== */
+const norm=s=>" "+String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`]/g,"").replace(/[^a-z0-9& ]+/g," ").replace(/\s+/g," ").trim()+" ";
+function has(n,list){return list.some(k=>{const w=norm(k).trim();return w&&n.includes(" "+w+" ")})}
+const INTENTS=[
+ {tags:["eat"],kw:["eet","eetplek","eetplekke","kos","restaurant","restaurants","restaurante","ete","aandete","middagete","honger","uiteet","eat","eating","food","dinner","lunch","hungry","takeaway","takeaways","wegneem"]},
+ {tags:["seafood"],kw:["seafood","seekos","vis","fish","vis en tjips","fish and chips","calamari","kalamari"]},
+ {tags:["pizza"],kw:["pizza","pizzas"]},{tags:["burger"],kw:["burger","burgers"]},
+ {tags:["breakfast","coffee"],kw:["ontbyt","breakfast","brunch"]},
+ {tags:["coffee"],kw:["koffie","coffee","cafe","koek","cake","latte","cappuccino"]},
+ {tags:["bar","drink"],kw:["kroeg","bar","pub","sundowner","sononder","kuier","drinks","drankie","cocktail","bier","beer"]},
+ {tags:["liquor"],kw:["drank","drankwinkel","bottle store","bottlestore","liquor","wyn","wine","alkohol"]},
+ {tags:["groceries"],kw:["kruideniers","kruideniersware","supermark","grocer","grocery","groceries","brood","bread","melk","milk","eiers","eggs","inkopies","shopping","bakkery","bakery","pick n pay","ok grocer"]},
+ {tags:["butcher"],kw:["slagter","slaghuis","vleis","braaivleis","braai","butcher","meat","wors","boerewors","tjops","chops"]},
+ {tags:["convenience"],kw:["kafee","convenience","superette","koeldrank","cold drink","ys","ice","airtime","lugtyd"]},
+ {tags:["pharmacy"],kw:["apteek","apteker","pharmacy","chemist","medisyne","medicine","pille","pills","sonroom","sunscreen","sunblock","pleister","plasters"]},
+ {tags:["medical"],kw:["dokter","doctor","dr","kliniek","clinic","siek","sick","koors","fever","gp","medies","medical","hospitaal","hospital"]},
+ {tags:["fuel"],kw:["petrol","brandstof","diesel","garage","vulstasie","fuel","gas station","filling station","service station"]},
+ {tags:["clothes"],kw:["klere","klerewinkel","clothes","clothing","boetiek","boutique","rok","dress","swembroek","swimwear","costume","bikini","plakkies","flip flops","hoed","hat","skoene","shoes","fashion"]},
+ {tags:["spa","beauty"],kw:["spa","dagspa","day spa","massering","massage","naels","nails","manicure","pedicure","gesig","facial","facials","wimpers","lashes","skoonheid","beauty","laser","pamper","bederf","ontspan","relax","wellness"]},
+ {tags:["hair"],kw:["hare","haarsalon","haarkapper","hair","hairdresser","salon","kapper"]},
+ {tags:["hardware"],kw:["hardeware","hardware","gereedskap","tools","verf","paint","skroewe","screws","gasbottel","gas bottle"]},
+ {tags:["fishing","fishtrip"],kw:["hengel","visvang","vis vang","aas","bait","tackle","fishing","angling","visgerei","hoeke","hooks","geelstert","yellowtail"]},
+ {tags:["beachgear","surf"],kw:["strand","beach","surf","branderplank","surfboard","boogie"]},
+ {tags:["stay"],kw:["slaap","oorbly","verblyf","akkommodasie","accommodation","stay","gastehuis","guest house","guesthouse","b&b","bnb","selfsorg","self catering"]},
+ {tags:["kids","family"],kw:["kinders","kind","kids","kid","children","family","gesin","kleintjies","speel","play"]},
+ {tags:["activity","sport","fitness","surf"],kw:["doen","aktiwiteit","aktiwiteite","things to do","activity","activities","avontuur","adventure","oefen","gym","exercise","padel","joga","yoga","sport","boot","boat","charter"]},
+ {tags:["sights"],kw:["besienswaardig","sights","sightseeing","foto","photo","uitsig","view","vuurtoring","lighthouse","suidpunt","southernmost","toeris","tourist"]},
+ {tags:["donate"],kw:["skenk","skenking","donate","donation","charity","liefdadigheid","vrywillig","volunteer"]},
+ {tags:["vet","pets"],kw:["veearts","vet","vets","dierekliniek","hond","honde","dog","dogs","kat","katte","cat","cats","troeteldier","troeteldiere","pet","pets"]},
+ {tags:["police"],kw:["polisie","police","saps","gesteel","stolen","misdaad","crime"]},
+ {tags:["gifts","stationery"],kw:["geskenk","geskenke","present","gift","gifts","souvenir","curio","skryfbehoeftes","stationery"]}];
+const PROP_KW=["huis","huise","huis te koop","eiendom","eiendomme","te koop","for sale","property","properties","house","houses","home","homes","erf","erwe","plot","plots","stand","grond","land","woonstel","woonstelle","apartment","flat","meenthuis","townhouse","plaas","farm","koop","buy","verkoop","sell","harcourts","makelaar","agent","deaudette","langevlei"];
+const SOS_KW=["nood","noodgeval","emergency","ambulans","ambulance","ongeluk","accident","10111","112"];
+const WX_KW=["weer","weather","swem","swim","swemweer","reen","rain","wind","son","sun","sonnig","sunny","warm","koud","cold","temperatuur","temperature","uv","golwe","waves","seewater"];
+const TIDE_KW=["gety","getye","tide","tides","laagwater","hoogwater","low tide","high tide","eb","vloed"];
+const EV_KW=["gebeur","gebeure","events","event","whats on","what s on","wat gaan aan","vanaand","tonight","vandag","today","naweek","weekend","tomorrow","program","programme","fees","party","musiek","music","live","mark","market","kerk","church","diens","kersvader","santa","kers","christmas","oujaar","new year","konsert","concert","show","derby","basaar","bazaar"];
+const EVCAT=[["Live music",["musiek","music","live","konsert","concert","band"]],["Market",["mark","market","basaar","bazaar"]],["Church",["kerk","church","diens","carols"]],["Family",["kinders","kids","family","gesin","kersvader","santa"]],["Sport",["sport","run","hardloop","rugby","race"]],["On the water",["boot","boat","derby","kragboot","geelstert","yellowtail"]]];
+function timeRange(raw,n){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(has(n,["vanaand","tonight","vandag","today","nou","now"]))return[d0,d0];
+ if(/m[oô]re\b/i.test(raw)||has(n,["tomorrow"])){const d=new Date(d0);d.setDate(d.getDate()+1);return[d,d]}
+ if(has(n,["naweek","weekend"])){const wd=d0.getDay();const s=new Date(d0);if(wd!==0&&wd!==6)s.setDate(d0.getDate()+(5-wd+7)%7);const e=new Date(s);e.setDate(s.getDate()+(s.getDay()===5?2:s.getDay()===6?1:0));return[s,e]}
+ const MM={jan:0,feb:1,mar:2,mrt:2,apr:3,mei:4,may:4,jun:5,jul:6,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};const m=raw.toLowerCase().match(/\b([0-9]{1,2})\s*(jan|feb|mrt|mar|apr|mei|may|jun|jul|aug|sep|okt|oct|nov|des|dec)/);
+ if(m){let y=now.getFullYear();const mo=MM[m[2]];if(mo<now.getMonth()-1)y++;const d=new Date(y,mo,+m[1]);return[d,d]}
+ return null}
+function ask(raw){lastAsk=raw;const n=norm(raw);if(!n.trim()){$("answer").innerHTML="";return}
+ let out="";const tags=new Set();INTENTS.forEach(it=>{if(has(n,it.kw))it.tags.forEach(x=>tags.add(x))});
+ const wantSOS=has(n,SOS_KW),wantWx=has(n,WX_KW),wantTide=has(n,TIDE_KW),wantProp=has(n,PROP_KW),tr=timeRange(raw,n);
+ const wantEv=has(n,EV_KW)||(tr&&!tags.size&&!wantProp);const evCats=EVCAT.filter(([c,k])=>has(n,k)).map(x=>x[0]);
+ if(wantSOS)out+=`<div class="grp"><h3>${t().aSos}</h3><div class="sos"><a href="tel:10111">10111<small>${t().sos1}</small></a><a href="tel:10177">10177<small>${t().sos2}</small></a><a href="tel:112">112<small>${t().sos3}</small></a></div></div>`;
+ if(wantProp){if(!PROPS)loadProps();const l=PROPS&&PROPS.listings.length?[...PROPS.listings].sort((a,b)=>(b.listed||"").localeCompare(a.listed||"")).slice(0,4):[];
+  out+=`<div class="grp"><h3>🏡 ${t().aProps}${PROPS&&PROPS.listings.length?" · "+t().prCount(PROPS.listings.length):""}</h3>${l.length?`<div class="hp">${l.map(p=>propCard(p,true)).join("")}</div>`:""}<div class="acts"><a class="pri" href="#eiendom">${t().allProps}</a><a class="wa" target="_blank" rel="noopener" href="${LINKS.waProperty}">${t().prWA}</a></div></div>`}
+ if(wantWx)out+=`<div class="grp"><h3>${t().aWx}</h3>${wxMini()}${has(n,["swem","swim","swemweer"])?`<div class="note">🏊 ${t().aSwim}</div>`:""}</div>`;
+ if(wantTide||tags.has("fishing"))out+=`<div class="grp"><h3>${t().aTide}</h3>${tideMini()}</div>`;
+ let places=[];if(tags.size)places=DIR.filter(d=>d.tags.some(x=>tags.has(x)));
+ let evOut="";
+ if(wantEv||evCats.length){let list=EVENTS.filter(e=>!evCats.length||evCats.includes(e.cat));let hdr=t().aEv;const now=new Date();now.setHours(0,0,0,0);
+  if(tr){const inR=list.filter(e=>e.e>=tr[0]&&e.s<=tr[1]);if(inR.length)list=inR;else{list=list.filter(e=>e.e>=now).sort((a,b)=>a.s-b.s).slice(0,4);hdr+=` · <span style="text-transform:none;letter-spacing:0;font-weight:400">${t().aNoEv}</span>`}}
+  else{const up=list.filter(e=>e.e>=now).sort((a,b)=>a.s-b.s);list=(up.length?up:list).slice(0,6)}
+  if(list.length)evOut=`<div class="grp"><h3>${hdr}</h3><div class="list">${list.map(e=>evCard(e,false)).join("")}</div></div>`}
+ if(!places.length&&!out&&!evOut){const words=n.trim().split(" ").filter(w=>w.length>2);
+  places=DIR.filter(d=>{const h=norm(dname(d)+" "+d.addr+" "+(d.desc?d.desc.en+" "+d.desc.af:"")+" "+(d.award?d.award.en+" "+d.award.af:""));return words.some(w=>h.includes(w))})}
+ if(places.length){places=places.map(d=>({d,k:distKm(d)}));places.sort((a,b)=>ME?((a.k??1e9)-(b.k??1e9)):(b.d.isFin-a.d.isFin));
+  out+=`<div class="grp"><h3>${t().places(places.length)}</h3><div class="list">${places.slice(0,12).map(x=>riHTML(x.d)).join("")}</div></div>`}
+ out+=evOut;
+ if(!out)out=`<div class="grp"><p>${t().aNone}</p><div class="acts"><a class="pri" target="_blank" rel="noopener" href="${LINKS.waAsk+encodeURIComponent((L_==="af"?"Hi Deaudette, ek soek: ":"Hi Deaudette, I'm looking for: ")+raw)}">${t().aAskDea}</a></div></div>`;
+ $("answer").innerHTML=out}
+let askT;
+function doAsk(v){clearTimeout(askT);ask(v);const h=!!$("answer").innerHTML.trim();$("ansWrap").classList.toggle("hidden",!h);$("tiles").classList.toggle("hidden",h)}
+function renderTiles(){$("tiles").innerHTML=TILES.map(x=>`<button type="button" class="tile${x[3]==="nood"?" red":""}" data-q="${esc(x[3])}" data-l="${esc(L_==="af"?x[1]:x[2])}"><i aria-hidden="true">${x[0]}</i><span>${esc(L_==="af"?x[1]:x[2])}</span></button>`).join("")}
+$("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;$("askIn").value=b.dataset.l;doAsk(b.dataset.q)});
+$("askForm").addEventListener("submit",e=>{e.preventDefault();$("askIn").blur();doAsk($("askIn").value)});
+$("askIn").addEventListener("input",e=>{clearTimeout(askT);const v=e.target.value.trim();askT=setTimeout(()=>{if(v.length>2)doAsk(v);else if(!v)clearAsk()},400)});
+function clearAsk(){clearTimeout(askT);lastAsk="";$("askIn").value="";$("answer").innerHTML="";$("ansWrap").classList.add("hidden");$("tiles").classList.remove("hidden")}
+$("askClear").addEventListener("click",clearAsk);
+function itemClicks(e){const b=e.target.closest("[data-map],[data-rem],[data-ev],[data-ics],[data-goto]");if(!b)return;
+ if(b.dataset.goto){const[y,m]=b.dataset.goto.split("-").map(Number);VY=y;VM=m;selDay=null;renderEvents();return}
+ if(b.dataset.map){showOnMap(b.dataset.map);return}
+ if(b.dataset.ev){eCat="All";selDay=null;renderEvents(b.dataset.ev);go("events");return}
+ if(b.dataset.ics!==undefined){const ev=EVENTS[+b.dataset.ics];saveICS([ev],ev.title.replace(/[^\w]+/g,"-").slice(0,40));return}
+ if(b.dataset.rem!==undefined)toggleRem(EVENTS[+b.dataset.rem])}
+["answer","homeEv","plist","elist"].forEach(id=>$(id).addEventListener("click",itemClicks));
+
+/* ===== PLACES ===== */
+const PCATS=["All","Fin","Eat & Drink","Shop","Services","Experience","Stay","Landmark","Community"];
+function renderPlaces(){chips($("pchips"),PCATS,pCat,t().cats,ICON);
+ const qq=norm(pq).trim(),words=qq?qq.split(" "):[];
+ let list=DIR.filter(d=>pCat==="All"||(pCat==="Fin"?d.isFin:d.cat===pCat));
+ if(words.length)list=list.filter(d=>{const h=norm(dname(d)+" "+d.addr+" "+(d.desc?d.desc.en+" "+d.desc.af:"")+" "+(d.award?d.award.en+" "+d.award.af:"")+" "+d.tags.join(" "));return words.every(w=>h.includes(w))});
+ list=list.map(d=>({d,k:distKm(d)}));list.sort((a,b)=>ME?((a.k??1e9)-(b.k??1e9)):dname(a.d).localeCompare(dname(b.d)));
+ $("pcount").textContent=ME?t().nearOn:t().places(list.length);
+ $("plist").innerHTML=list.length?list.map(x=>riHTML(x.d)).join(""):`<div class="empty">${t().none}</div>`}
+$("pchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pCat=b.dataset.c;renderPlaces()});
+$("pq").addEventListener("input",e=>{pq=e.target.value;renderPlaces()});
+$("nearBtn").addEventListener("click",()=>{if(!navigator.geolocation){toast(t().nearNo);return}
+ navigator.geolocation.getCurrentPosition(p=>{ME=[p.coords.latitude,p.coords.longitude];$("nearTxt").textContent=t().nearOn;renderPlaces();if(lastAsk)doAsk(lastAsk)},()=>toast(t().nearNo),{enableHighAccuracy:true,timeout:10000})});
+function renderHomeEv(){const now=new Date();now.setHours(0,0,0,0);const up=EVENTS.filter(e=>e.e>=now).sort((a,b)=>a.s-b.s).slice(0,3);
+ $("homeEv").innerHTML=up.length?up.map(e=>evCard(e,false)).join(""):`<div class="empty">${t().noUp}</div>`}
+
+/* ===== CALENDAR ===== */
+let VY,VM;{const n=new Date();VY=n.getFullYear();VM=n.getMonth()}
+const onDate=(e,x)=>x>=e.s&&x<=e.e;
+const inMonth=(e,y,m)=>e.s<=new Date(y,m+1,0)&&e.e>=new Date(y,m,1);
+const monName=(y,m)=>t().monF[m]+" "+y;
+function renderCal(){$("calTitle").textContent=monName(VY,VM);
+ let h=t().dow.map(d=>`<div class="dow">${d}</div>`).join("");
+ const first=(new Date(VY,VM,1).getDay()+6)%7,dim=new Date(VY,VM+1,0).getDate();for(let i=0;i<first;i++)h+=`<div class="blank"></div>`;
+ const now=new Date();
+ for(let d=1;d<=dim;d++){const x=new Date(VY,VM,d),n=EVENTS.filter(e=>(eCat==="All"||e.cat===eCat)&&onDate(e,x)).length;
+  const td=now.getFullYear()===VY&&now.getMonth()===VM&&now.getDate()===d;
+  h+=`<button type="button" data-d="${d}" class="${n?"has":""} ${selDay===d?"sel":""} ${td?"today":""}" aria-label="${d} ${t().monF[VM]}: ${n}">${d}</button>`}
+ $("cal").innerHTML=h;
+ $("sdbox").classList.toggle("hidden",!EVENTS.some(e=>e.fin==="SD"&&inMonth(e,VY,VM)))}
+$("cal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=+b.dataset.d;selDay=selDay===d?null:d;renderEvents()});
+function shiftMonth(k){VM+=k;if(VM<0){VM=11;VY--}if(VM>11){VM=0;VY++}selDay=null;renderEvents()}
+$("calPrev").addEventListener("click",()=>shiftMonth(-1));$("calNext").addEventListener("click",()=>shiftMonth(1));
+$("showAll").addEventListener("click",()=>{selDay=null;eCat="All";const n=new Date();VY=n.getFullYear();VM=n.getMonth();renderEvents()});
+$("echips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eCat=b.dataset.c;renderEvents()});
+function renderEvents(finFilter){chips($("echips"),["All",...new Set(EVENTS.map(e=>e.cat))],eCat,t().ecats,EICON);renderCal();
+ let list=EVENTS.filter(e=>eCat==="All"||e.cat===eCat),h="";
+ if(finFilter){list=list.filter(e=>e.fin===finFilter);h=`<h2 class="wk">🏆 ${esc(dname(BYID[finFilter]))}</h2>`+(list.length?list.map(e=>evCard(e,true)).join(""):`<div class="empty">${t().none}</div>`)}
+ else if(selDay){const x=new Date(VY,VM,selDay);list=list.filter(e=>onDate(e,x));h=`<h2 class="wk">${selDay} ${t().monF[VM]}</h2>`+(list.length?list.map(e=>evCard(e,true)).join(""):`<div class="empty">${t().none}</div>`)}
+ else{list=list.filter(e=>inMonth(e,VY,VM)).sort((a,b)=>a.s-b.s);
+  if(list.length)h=list.map(e=>evCard(e,true)).join("");
+  else{const now=new Date();now.setHours(0,0,0,0);const nx=EVENTS.filter(e=>(eCat==="All"||e.cat===eCat)&&e.e>=now&&e.s>new Date(VY,VM+1,0)).sort((a,b)=>a.s-b.s)[0];
+   h=`<div class="empty">${t().noMonth}${nx?`<br><button type="button" class="linkbtn" data-goto="${nx.s.getFullYear()}-${nx.s.getMonth()}">${t().nextEv(monName(nx.s.getFullYear(),nx.s.getMonth()))}</button>`:""}</div>`}}
+ $("elist").innerHTML=h}
+
+/* ===== REMINDERS & CALENDAR FILES ===== */
+function vevent(e){const end=new Date(e.e);end.setDate(end.getDate()+1);const x=s=>String(s).replace(/[\\,;]/g,m=>"\\"+m);
+ return ["BEGIN:VEVENT",`UID:sti-${e.i}-${ymd(e.s)}@southerntipinsider`,`DTSTAMP:${ymd(new Date())}T000000Z`,`DTSTART;VALUE=DATE:${ymd(e.s)}`,`DTEND;VALUE=DATE:${ymd(end)}`,`SUMMARY:${x(e.title)}`,`LOCATION:${x(e.town)}`,`DESCRIPTION:${x(e.when[L_]+" — "+e.desc[L_])}`,"BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${x(e.title)}`,"TRIGGER;RELATED=START:PT8H","END:VALARM","END:VEVENT"]}
+function saveICS(list,name){const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Southern Tip Insider//EN","CALSCALE:GREGORIAN",...list.flatMap(vevent),"END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=name+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const key=e=>e.start+"|"+e.title;
+let REM=new Set(JSON.parse(localStorage.getItem("sti_rem")||"[]"));
+const isRem=e=>REM.has(key(e));const remList=()=>EVENTS.filter(isRem);
+async function syncRem(){localStorage.setItem("sti_rem",JSON.stringify([...REM]));
+ try{if("caches"in window){const c=await caches.open("sti-data");await c.put("/__reminders",new Response(JSON.stringify({lang:L_,events:remList().map(e=>({k:key(e),title:e.title,start:e.start,end:e.end,when:e.when[L_],town:e.town}))})))}}catch(_){}}
+function renderRemBar(){const n=REM.size;$("remTxt").textContent=t().remCount(n);$("remCal").disabled=!n;$("remCal").style.opacity=n?1:.5;
+ const perm=("Notification"in window)?Notification.permission:"unsupported";$("remNotif").classList.toggle("hidden",perm==="granted"||perm==="unsupported")}
+async function askNotif(){if(!("Notification"in window))return false;if(Notification.permission==="granted")return true;
+ if(Notification.permission==="denied"){toast(t().notifDenied);return false}
+ const p=await Notification.requestPermission();renderRemBar();if(p==="granted"){await regPeriodic();return true}return false}
+async function toggleRem(e){const k=key(e);if(REM.has(k)){REM.delete(k);toast(t().remRemoved)}else{REM.add(k);toast(t().remAdded(e.title));askNotif()}
+ await syncRem();renderEvents();renderRemBar();renderHomeEv();if(lastAsk)ask(lastAsk);checkToday()}
+$("remCal").addEventListener("click",()=>{const l=remList();if(l.length)saveICS(l,"Southern-Tip-reminders")});
+$("remNotif").addEventListener("click",()=>askNotif().then(ok=>{if(ok){toast(t().notifOn);checkToday()}}));
+async function regPeriodic(){try{const r=await navigator.serviceWorker.ready;if("periodicSync"in r){const st=await navigator.permissions.query({name:"periodic-background-sync"});if(st.state==="granted")await r.periodicSync.register("sti-daily",{minInterval:12*60*60*1000})}}catch(_){}}
+async function checkToday(){if(!("Notification"in window)||Notification.permission!=="granted"||!("serviceWorker"in navigator))return;
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),tk=ymd(today);
+ const done=JSON.parse(localStorage.getItem("sti_notified")||"{}");const due=remList().filter(e=>today>=e.s&&today<=e.e&&!done[key(e)+tk]);if(!due.length)return;
+ try{const r=await navigator.serviceWorker.ready;for(const e of due){await r.showNotification(t().notifTitle+e.title,{body:e.when[L_]+" · "+e.town,icon:"icon-192.png",badge:"icon-192.png",tag:key(e)+tk,data:{url:"./#gebeure"}});done[key(e)+tk]=1}
+  localStorage.setItem("sti_notified",JSON.stringify(done))}catch(_){}}
+
+/* ===== WEATHER & TIDES ===== */
+const WX_LAT=-34.80,WX_LNG=20.05;
+const WMO={0:["☀️","Sonnig","Clear"],1:["🌤️","Meestal sonnig","Mostly clear"],2:["⛅","Gedeeltelik bewolk","Partly cloudy"],3:["☁️","Bewolk","Overcast"],45:["🌫️","Mis","Fog"],48:["🌫️","Mis","Fog"],51:["🌦️","Ligte motreën","Light drizzle"],53:["🌦️","Motreën","Drizzle"],55:["🌦️","Sware motreën","Heavy drizzle"],61:["🌧️","Ligte reën","Light rain"],63:["🌧️","Reën","Rain"],65:["🌧️","Swaar reën","Heavy rain"],80:["🌦️","Buie","Showers"],81:["🌧️","Reënbuie","Rain showers"],82:["⛈️","Swaar buie","Heavy showers"],95:["⛈️","Donderstorms","Thunderstorms"],96:["⛈️","Donderstorms","Thunderstorms"],99:["⛈️","Donderstorms","Thunderstorms"]};
+const wmo=c=>WMO[c]||WMO[Math.floor(c/10)*10]||["🌡️","—","—"];
+const COMP_AF=["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSW","SW","WSW","W","WNW","NW","NNW"],COMP_EN=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const comp=d=>(L_==="af"?COMP_AF:COMP_EN)[Math.round(d/22.5)%16];
+const hm=s=>s?s.slice(11,16):"–";
+let WX=JSON.parse(localStorage.getItem("sti_wx")||"null");
+async function getWx(force){const fresh=WX&&WX.day===ymd(new Date())&&(Date.now()-WX.at)<3*3600e3;if(fresh&&!force){renderWx();return}
+ try{const f="https://api.open-meteo.com/v1/forecast?latitude="+WX_LAT+"&longitude="+WX_LNG+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&wind_speed_unit=kmh&timezone=Africa%2FJohannesburg&forecast_days=3";
+  const m="https://marine-api.open-meteo.com/v1/marine?latitude="+WX_LAT+"&longitude="+WX_LNG+"&hourly=sea_level_height_msl&daily=wave_height_max&current=sea_surface_temperature&timezone=Africa%2FJohannesburg&forecast_days=3";
+  const [a,b]=await Promise.all([fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch(m).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  WX={day:ymd(new Date()),at:Date.now(),w:a,m:b};localStorage.setItem("sti_wx",JSON.stringify(WX));WX.old=false}
+ catch(_){if(WX)WX.old=true}
+ renderWx();if(lastAsk)ask(lastAsk)}
+function tideTurns(m){if(!m||!m.hourly||!m.hourly.sea_level_height_msl)return[];const tm=m.hourly.time,h=m.hourly.sea_level_height_msl,out=[];
+ for(let i=1;i<h.length-1;i++){if(h[i]==null||h[i-1]==null||h[i+1]==null)continue;const hi=h[i]>=h[i-1]&&h[i]>h[i+1],lo=h[i]<=h[i-1]&&h[i]<h[i+1];if(!hi&&!lo)continue;
+  const den=h[i-1]-2*h[i]+h[i+1];const off=den?Math.max(-.5,Math.min(.5,.5*(h[i-1]-h[i+1])/den)):0;
+  const base=new Date(tm[i].replace("T"," ").replace(/-/g,"/"));base.setMinutes(base.getMinutes()+Math.round(off*60));out.push({hi,d:base})}return out}
+function tideDays(){const turns=tideTurns(WX&&WX.m);const td=new Date();td.setHours(0,0,0,0);
+ return[0,1].map(k=>{const s=new Date(td);s.setDate(s.getDate()+k);const e=new Date(s);e.setDate(e.getDate()+1);return{k,list:turns.filter(x=>x.d>=s&&x.d<e)}}).filter(x=>x.list.length)}
+const tdayHTML=x=>`<div class="tday"><b>${x.k?t().tom:t().today}</b>`+x.list.map(z=>`<div><span>${z.hi?"⬆ "+t().hi:"⬇ "+t().lo}</span><span>${p2(z.d.getHours())}:${p2(z.d.getMinutes())}</span></div>`).join("")+`</div>`;
+function wxMini(){if(!WX||!WX.w)return `<p class="muted">${t().wxLoad}</p>`;const c=WX.w.current,d=WX.w.daily,w=wmo(c.weather_code),m=WX.m;
+ const sst=m&&m.current?m.current.sea_surface_temperature:null;
+ return `<div class="stats"><div class="stat"><small>${w[L_==="af"?1:2]}</small><b>${w[0]} ${Math.round(c.temperature_2m)}°</b></div><div class="stat"><small>${t().wxWind}</small><b>${comp(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)}</b></div><div class="stat"><small>${t().wxSea}</small><b>${sst!=null?Math.round(sst)+"°":"–"}</b></div><div class="stat"><small>${t().wxUV}</small><b>${d.uv_index_max[0]!=null?Math.round(d.uv_index_max[0]):"–"}</b></div></div>`}
+function tideMini(){const ds=tideDays();return ds.length?`<div class="trow">${ds.map(tdayHTML).join("")}</div>`:`<p class="muted">${t().wxLoad}</p>`}
+function renderWx(){const el=$("wxBody");if(!WX||!WX.w){el.innerHTML=`<div class="empty">${t().wxErr}</div>`;$("wxUpd").textContent="";return}
+ const c=WX.w.current,d=WX.w.daily,w=wmo(c.weather_code),m=WX.m;
+ const at=new Date(WX.at);$("wxUpd").textContent=t().wxUpd(p2(at.getHours())+":"+p2(at.getMinutes()))+(WX.old?" "+t().wxOld:"");
+ const sst=m&&m.current?m.current.sea_surface_temperature:null,wav=m&&m.daily&&m.daily.wave_height_max?m.daily.wave_height_max[0]:null;
+ const ds=tideDays(),td=ds.find(x=>x.k===0);const tt=z=>`${z.hi?"⬆":"⬇"} ${p2(z.d.getHours())}:${p2(z.d.getMinutes())}`;
+ let h=`<div class="wxnow"><div class="ic" aria-hidden="true">${w[0]}</div><div><div class="tp">${Math.round(c.temperature_2m)}°</div><div class="ds">${w[L_==="af"?1:2]}</div><div class="hl">↑${Math.round(d.temperature_2m_max[0])}° ↓${Math.round(d.temperature_2m_min[0])}° · ${t().wxFeels} ${Math.round(c.apparent_temperature)}°</div></div></div>
+ <div class="stats"><div class="stat"><small>${t().wxWind}</small><b>${comp(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)}</b></div><div class="stat"><small>${t().wxSea}</small><b>${sst!=null?Math.round(sst)+"°":"–"}</b></div><div class="stat"><small>${t().wxUV}</small><b>${d.uv_index_max[0]!=null?Math.round(d.uv_index_max[0]):"–"}</b></div><div class="stat"><small>${t().wxRain}</small><b>${d.precipitation_probability_max[0]??"–"}%</b></div></div>`;
+ if(td)h+=`<div class="tide"><span class="lab">🌊 ${t().wxTides}</span>${td.list.map(z=>`<span class="t">${tt(z)}</span>`).join("")}</div>`;
+ h+=`<details><summary>${t().wxMore}</summary><div class="kv"><span>${t().wxGust}</span><b>${Math.round(c.wind_gusts_10m)} km/h</b>${wav!=null?`<span>${t().wxWave}</span><b>${wav.toFixed(1)} m</b>`:""}<span>${t().wxSunr} / ${t().wxSuns}</span><b>${hm(d.sunrise[0])} / ${hm(d.sunset[0])}</b></div>`;
+ if(ds.length)h+=`<div class="trow">${ds.map(tdayHTML).join("")}</div>`;
+ h+=`<div class="days">`+d.time.map((s,i)=>{const dt=pd(s);return `<div class="day"><b>${i?t().wdays[dt.getDay()]:t().today}</b><i>${wmo(d.weather_code[i])[0]}</i>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</div>`}).join("")+`</div><p class="small muted" style="margin:10px 0 0">${t().wxSrc}</p></details>`;
+ el.innerHTML=h}
+function scheduleMorning(){const n=new Date(),next=new Date(n);next.setHours(6,0,0,0);if(next<=n)next.setDate(next.getDate()+1);setTimeout(()=>{getWx(true);scheduleMorning()},Math.min(next-n,2147483000))}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){getWx(false);checkToday();if(PROPS&&PROPS.updatedAt&&Date.now()-new Date(PROPS.updatedAt)>20*3600e3)loadProps()}});
+
+/* ===== SHEETS ===== */
+let openSheet=null;
+function sheet(id){closeSheet();openSheet=$(id);openSheet.classList.remove("hidden");$("backdrop").classList.remove("hidden");const x=openSheet.querySelector("[data-close]");if(x)x.focus()}
+function closeSheet(){if(!openSheet)return;openSheet.classList.add("hidden");$("backdrop").classList.add("hidden");openSheet=null}
+$("backdrop").addEventListener("click",closeSheet);
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheet));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+/* ===== SHARE ===== */
+const shareURL=()=>/\.netlify\.app$/.test(location.hostname)?location.origin+"/":APP_URL;
+function renderShare(){const u=shareURL(),txt=t().shareText,enc=encodeURIComponent,msg=enc(txt+" "+u);
+ const ic=(c,i,l,href)=>href?`<a class="${c}" href="${href}" target="_blank" rel="noopener"><i aria-hidden="true">${i}</i>${l}</a>`:`<button type="button" class="${c}" id="sh_${c}"><i aria-hidden="true">${i}</i>${l}</button>`;
+ $("shrBtns").innerHTML=ic("wa","💬","WhatsApp","https://wa.me/?text="+msg)+ic("fb","f","Facebook","https://www.facebook.com/sharer/sharer.php?u="+enc(u))+ic("sms","💬","SMS","sms:?&body="+msg)+ic("em","✉️",t().email,"mailto:?subject="+enc(t().h1)+"&body="+msg)+ic("tg","✈️","Telegram","https://t.me/share/url?url="+enc(u)+"&text="+enc(txt))+ic("x2","𝕏","X","https://twitter.com/intent/tweet?text="+enc(txt)+"&url="+enc(u))+ic("cp","🔗",t().copy,"")+(navigator.share?ic("more","⋯",t().more,""):"");
+ $("shrLink").value=u;
+ const cp=$("sh_cp");if(cp)cp.addEventListener("click",copyLink);
+ const mo=$("sh_more");if(mo)mo.addEventListener("click",()=>navigator.share({title:t().h1,text:txt,url:u}).catch(()=>{}))}
+async function copyLink(){const u=shareURL();try{await navigator.clipboard.writeText(u)}catch(_){const i=$("shrLink");i.select();document.execCommand("copy")}toast(t().copied)}
+$("shrCopy").addEventListener("click",copyLink);
+function openShare(){renderShare();sheet("shareSheet")}
+$("shareTop").addEventListener("click",openShare);$("shareCard").addEventListener("click",openShare);
+
+/* ===== INSTALL ===== */
+let deferred=null;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installCard").classList.remove("hidden")});
+if(isIOS&&!standalone)$("installCard").classList.remove("hidden");
+$("installBtn").addEventListener("click",async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("installCard").classList.add("hidden")}else if(isIOS)sheet("iosSheet")});
+window.addEventListener("appinstalled",()=>{$("installCard").classList.add("hidden");toast(t().installed)});
+if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").then(()=>{syncRem();checkToday()}).catch(()=>{});
+
+/* ===== LANGUAGE & START ===== */
+function setLang(l){L_=l;localStorage.setItem("sti_lang",l);document.documentElement.lang=l;
+ document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=t()[e.dataset.t]);
+ document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t()[e.dataset.p]);
+ document.querySelectorAll("[data-a]").forEach(e=>{e.setAttribute("aria-label",t()[e.dataset.a]);e.title=t()[e.dataset.a]});
+ document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+ if(ME)$("nearTxt").textContent=t().nearOn;
+ renderTiles();renderPlaces();renderMapChips();renderEvents();renderRemBar();renderHomeEv();renderProps();renderHomeProps();syncRem();if(WX)renderWx();if(lastAsk)doAsk(lastAsk);if(openSheet&&openSheet.id==="shareSheet")renderShare();
+ markers.forEach(m=>m.setPopupContent(popup(m.d)))}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+[["lnkHost","deaudetteFB"],["lnkDeaFB","deaudetteFB"],["lnkInsWeb","insiderWeb"],["lnkAwards","awards"],["lnkWAprop","waProperty"],["lnkWAagent","waProperty"]].forEach(([i,k])=>$(i).href=LINKS[k]);
+const qs=new URLSearchParams(location.search),ql=qs.get("lang");if(ql==="en"||ql==="af")L_=ql;
+setLang(L_);route();getWx(false);scheduleMorning();loadProps();
+const qa=qs.get("q");if(qa){$("askIn").value=qa;doAsk(qa)}
+if(qs.has("share"))openShare();
+</script></body></html>
