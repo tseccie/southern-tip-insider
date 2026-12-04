@@ -1,0 +1,27 @@
+name: Refresh Harcourts listings (nightly)
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scrape Harcourts Cape Agulhas listings
+        run: node scripts/scrape-listings.mjs
+      - name: Save listings.json
+        run: |
+          git config user.name  "listings-bot"
+          git config user.email "listings-bot@users.noreply.github.com"
+          git add listings.json
+          git diff --cached --quiet && echo "No changes tonight" || (git commit -m "Nightly listings refresh $(date -u +%F)" && git push)
