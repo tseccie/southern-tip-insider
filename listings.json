@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-05T00:49:08.905Z",
+ "updatedAt": "2026-12-05T23:56:15.220Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 56,
+ "count": 55,
  "listings": [
   {
    "id": "3575646",
@@ -90,6 +90,28 @@
     "new-development"
    ],
    "listed": "2026-11-30"
+  },
+  {
+   "id": "3558092",
+   "ref": "RL75758",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/house/3558092/",
+   "title": "2 Bedroom House For Sale in Suiderstrand",
+   "headline": "Features Location Finance Sea Views & Coastal Living in Suiderstrand",
+   "suburb": "Suiderstrand",
+   "type": "house",
+   "price": 2795000,
+   "poa": false,
+   "beds": 2,
+   "baths": 2,
+   "garages": null,
+   "land": 750,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_0a799a00aabb40cea2fda472c1170276_t_c_w_1280_h_720.jpg",
+   "flags": [
+    "on-show",
+    "new-development"
+   ],
+   "listed": "2026-11-20"
   },
   {
    "id": "3549866",
@@ -1158,6 +1180,29 @@
    "listed": "2021-09-17"
   },
   {
+   "id": "854864",
+   "ref": "WCA4682",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/854864/",
+   "title": "1,540m² Vacant Land For Sale in Suiderstrand",
+   "headline": "Features Location Finance Under Offer",
+   "suburb": "Suiderstrand",
+   "type": "vacant-land",
+   "price": 1000000,
+   "poa": false,
+   "beds": null,
+   "baths": null,
+   "garages": null,
+   "land": 1540,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2023/3/20_652eccc7d37144c6bd32e32e04bd780b_t_c_w_1280_h_720.jpg",
+   "flags": [
+    "under-offer",
+    "on-show",
+    "new-development"
+   ],
+   "listed": "2021-04-22"
+  },
+  {
    "id": "327317",
    "ref": "WCA4667",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/327317/",
@@ -1178,71 +1223,6 @@
     "new-development"
    ],
    "listed": "2021-04-20"
-  },
-  {
-   "id": "3331887",
-   "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/3331887/",
-   "title": "30 Residential Vacant Land Properties For Sale in Struisbaai, Struisbaai, Western Cape",
-   "headline": "",
-   "suburb": "Struisbaai",
-   "type": "vacant-land",
-   "price": 1795000892,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
-   "flags": [
-    "no-transfer-duty",
-    "on-show",
-    "new-development"
-   ],
-   "listed": null
-  },
-  {
-   "id": "3522646",
-   "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3522646/",
-   "title": "43 Residential Houses For Sale in Struisbaai, Struisbaai, Western Cape",
-   "headline": "",
-   "suburb": "Struisbaai",
-   "type": "house",
-   "price": 3995000,
-   "poa": false,
-   "beds": 7,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
-   "flags": [
-    "no-transfer-duty",
-    "on-show",
-    "new-development"
-   ],
-   "listed": null
-  },
-  {
-   "id": "854864",
-   "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/854864/",
-   "title": "1,540m² Vacant Land For Sale in Suiderstrand",
-   "headline": "",
-   "suburb": "Suiderstrand",
-   "type": "vacant-land",
-   "price": null,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2023/3/20_652eccc7d37144c6bd32e32e04bd780b_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": null
   }
  ]
 }
