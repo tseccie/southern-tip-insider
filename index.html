@@ -7,25 +7,26 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062150">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Southern Tip">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Southern Tip">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--navy:#062150;--navy2:#0b3a73;--cyan:#00aeef;--cyan-d:#007fb0;--bg:#f3f7fb;--card:#fff;--line:#e1ebf3;--muted:#5b7089;--r:16px}
+:root{--bg:#062150;--card:#0b2c60;--card2:#103877;--deep:#041838;--cyan:#00aeef;--cyan2:#5fd3ff;--line:rgba(255,255,255,.13);--muted:#a8c3e2;--text:#fff;--r:16px}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);font-size:16px;line-height:1.45;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-a{color:inherit}.hidden{display:none!important}button,select{font:inherit}
+html{background:var(--bg)}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+a{color:inherit}.hidden{display:none!important}button,select,input{font:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 h1,h2,h3{line-height:1.2}
-.top{position:sticky;top:0;z-index:1100;background:#fff;border-bottom:3px solid var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
-.mark{display:flex;align-items:baseline;gap:7px;text-decoration:none;color:var(--navy);white-space:nowrap;min-width:0}
+.top{position:sticky;top:0;z-index:1100;background:var(--deep);border-bottom:3px solid var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+.mark{display:flex;align-items:baseline;gap:7px;text-decoration:none;color:#fff;white-space:nowrap;min-width:0}
 .mark b{font-size:1.4rem;font-weight:800;letter-spacing:-.5px;position:relative}.mark b:after{content:"";position:absolute;left:0;bottom:-3px;width:.6em;height:3px;background:var(--cyan)}
 .mark span{font-size:1rem;color:var(--cyan);font-weight:600}
 .topr{display:flex;align-items:center;gap:7px;flex:0 0 auto}
-.seg{display:flex;background:#eef4f9;border-radius:20px;padding:3px}
-.seg button{border:0;background:none;color:var(--navy);font-weight:800;font-size:.85rem;padding:6px 11px;border-radius:16px;cursor:pointer}
-.seg button.on{background:var(--navy);color:#fff}
-.rnd{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;text-decoration:none;font-size:1rem;border:0;cursor:pointer;padding:0}
-.rnd.alt{background:var(--cyan);color:var(--navy)}.rnd svg{width:18px;height:18px}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:20px;padding:3px}
+.seg button{border:0;background:none;color:#fff;font-weight:800;font-size:.85rem;padding:6px 11px;border-radius:16px;cursor:pointer}
+.seg button.on{background:var(--cyan);color:var(--bg)}
+.rnd{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:1rem;border:0;cursor:pointer;padding:0}
+.rnd.alt{background:var(--cyan);color:var(--bg)}.rnd svg{width:18px;height:18px}
 main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
 .card>h2{font-size:1.15rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -33,67 +34,69 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
 .vh{font-size:1.5rem;margin:4px 2px 12px}
 .muted{color:var(--muted)}.small{font-size:.82rem}
 .empty{padding:14px;text-align:center;color:var(--muted)}
-.more{display:inline-block;margin-top:10px;font-weight:700;color:var(--cyan-d);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
-.hero{border-radius:var(--r);color:#fff;padding:20px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:14px;
- background:linear-gradient(90deg,rgba(6,33,80,.96) 0%,rgba(6,33,80,.82) 46%,rgba(6,33,80,.05) 78%),url(hero.jpg) 78% 28%/cover no-repeat var(--navy)}
+.more{display:inline-block;margin-top:10px;font-weight:700;color:var(--cyan);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+.hero{border-radius:var(--r);color:#fff;padding:20px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:14px;border:1px solid var(--line);
+ background:linear-gradient(90deg,rgba(6,33,80,.97) 0%,rgba(6,33,80,.82) 46%,rgba(6,33,80,.05) 78%),url(hero.jpg) 78% 28%/cover no-repeat var(--bg)}
 .hero .kick{font-size:.7rem;letter-spacing:1.8px;font-weight:800;color:var(--cyan);margin-bottom:4px}
 .hero h1{font-size:clamp(1.55rem,6vw,2.2rem);margin:0 0 6px;max-width:62%}
 .hero p{margin:0;max-width:60%;font-size:.95rem;opacity:.95}
+input[type=search],.pq,select{background:var(--deep);color:#fff;border:2px solid var(--line);border-radius:14px}
+input::placeholder{color:#7f9cc2}
 .search{display:flex;gap:8px}
-.search input{flex:1;min-width:0;padding:13px 16px;border:2px solid var(--line);border-radius:14px;font-size:1rem;color:var(--navy);background:#fff}
-.search input:focus{border-color:var(--cyan);outline:none}
-.search button{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer}
+.search input{flex:1;min-width:0;padding:13px 16px;font-size:1rem}
+.search input:focus,.pq:focus{border-color:var(--cyan);outline:none}
+.search button{background:var(--cyan);color:var(--bg);border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;color:var(--navy);min-height:72px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;color:#fff;min-height:72px}
 .tile i{font-style:normal;font-size:1.5rem;line-height:1}.tile span{font-size:.8rem;font-weight:700;text-align:center}
 .tile:hover{border-color:var(--cyan)}
-.tile.red{background:#fdeeee;border-color:#f3c2c4;color:#a3121a}
+.tile.red{background:#4a1630;border-color:#8e2b4c;color:#ffd1dc}
 .ansbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-.ansbar button{background:none;border:0;color:var(--cyan-d);font-weight:700;cursor:pointer;padding:4px 0}
+.ansbar button{background:none;border:0;color:var(--cyan);font-weight:700;cursor:pointer;padding:4px 0}
 #answer .grp{margin-top:12px}
-#answer .grp>h3{font-size:.95rem;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+#answer .grp>h3{font-size:.85rem;margin:0 0 8px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
 .list{display:grid;gap:10px}
-.item{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
-.item .ic{flex:0 0 42px;height:42px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:1.35rem}
+.item,.ev,.prop{background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.item{display:flex;gap:12px;padding:12px}
+.item .ic{flex:0 0 42px;height:42px;border-radius:12px;background:var(--deep);display:grid;place-items:center;font-size:1.35rem}
 .item .bd{flex:1;min-width:0}
 .item .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .item h3{margin:0;font-size:1rem}
-.item .km{font-size:.78rem;color:var(--cyan-d);font-weight:700;white-space:nowrap}
-.item .aw{font-size:.8rem;color:var(--cyan-d);font-weight:700;margin-top:2px}
+.item .km{font-size:.78rem;color:var(--cyan);font-weight:700;white-space:nowrap}
+.item .aw{font-size:.8rem;color:var(--cyan2);font-weight:700;margin-top:2px}
 .item .ds{font-size:.88rem;margin-top:2px}
 .item .ad{font-size:.8rem;color:var(--muted);margin-top:2px}
-.note{background:#e8f6fd;border-radius:10px;padding:8px 10px;font-size:.84rem;margin-top:6px}
+.note{background:rgba(0,174,239,.14);border-left:3px solid var(--cyan);border-radius:10px;padding:8px 10px;font-size:.84rem;margin-top:6px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.acts a,.acts button{font-size:.82rem;font-weight:700;text-decoration:none;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}
-.acts .pri{background:var(--navy);border-color:var(--navy);color:#fff}
-.acts .on{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.acts a,.acts button{font-size:.82rem;font-weight:700;text-decoration:none;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.acts .pri{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.acts .on{background:#fff;border-color:#fff;color:var(--bg)}
 .acts .wa{background:#25d366;border-color:#25d366;color:#fff}
 .sos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sos a{display:block;text-align:center;background:#fdeeee;border:1px solid #f3c2c4;color:#a3121a;border-radius:12px;padding:10px 4px;font-weight:800;text-decoration:none;font-size:1.1rem}
-.sos a small{display:block;font-weight:600;font-size:.72rem;color:#7a2a2e}
+.sos a{display:block;text-align:center;background:#4a1630;border:1px solid #8e2b4c;color:#ffd1dc;border-radius:12px;padding:10px 4px;font-weight:800;text-decoration:none;font-size:1.1rem}
+.sos a small{display:block;font-weight:600;font-size:.72rem;opacity:.85}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 12px;cursor:pointer;font-size:.86rem;font-weight:600}
-.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips button{flex:0 0 auto;border:1.5px solid var(--line);background:transparent;color:#fff;border-radius:20px;padding:7px 12px;cursor:pointer;font-size:.86rem;font-weight:600}
+.chips button.on{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:.85rem}
-.tools button{background:none;border:0;color:var(--cyan-d);font-weight:700;cursor:pointer;padding:0}
-.tools select{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;color:var(--navy);font-size:.85rem}
-.pq{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:1rem;margin-bottom:10px}
-/* property */
-.agent{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px}
-.agent .av{flex:0 0 46px;height:46px;border-radius:50%;background:var(--cyan);color:var(--navy);display:grid;place-items:center;font-weight:800}
-.agent div{flex:1;min-width:0}.agent b{display:block}.agent small{opacity:.85}
+.tools button{background:none;border:0;color:var(--cyan);font-weight:700;cursor:pointer;padding:0}
+.tools select{border-radius:10px;padding:6px 8px;font-size:.85rem}
+.pq{width:100%;padding:11px 14px;font-size:1rem;margin-bottom:10px}
+.agent{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--card2),#0b4a85);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.agent .av{flex:0 0 46px;height:46px;border-radius:50%;background:var(--cyan);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.agent div{flex:1;min-width:0}.agent b{display:block}.agent small{color:var(--muted)}
 .agent a{background:#25d366;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:9px 12px;font-size:.88rem;white-space:nowrap}
 .upd{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin:0 0 8px}
-.upd i{width:8px;height:8px;border-radius:50%;background:#2bb673;display:inline-block}
+.upd i{width:8px;height:8px;border-radius:50%;background:#2bd67b;display:inline-block}
 .plist{display:grid;gap:12px}
-.prop{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.prop .ph{position:relative;display:block;aspect-ratio:16/10;background:#dfe9f2 center/cover no-repeat}
+.prop{overflow:hidden}
+.prop .ph{position:relative;display:block;aspect-ratio:16/10;background:var(--deep)}
 .prop .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.prop .pr{position:absolute;left:10px;bottom:10px;background:var(--navy);color:#fff;font-weight:800;border-radius:10px;padding:5px 10px;font-size:1.02rem}
+.prop .pr{position:absolute;left:10px;bottom:10px;background:var(--bg);color:#fff;font-weight:800;border-radius:10px;padding:5px 10px;font-size:1.02rem;border:1px solid var(--cyan)}
 .prop .bdg{position:absolute;left:10px;top:10px;display:flex;gap:5px;flex-wrap:wrap}
-.prop .bdg span{background:#fff;color:var(--navy);font-size:.7rem;font-weight:800;border-radius:8px;padding:3px 7px;letter-spacing:.3px;text-transform:uppercase}
-.prop .bdg .uo{background:#ffc83d}.prop .bdg .nt{background:var(--cyan);color:#fff}
+.prop .bdg span{font-size:.7rem;font-weight:800;border-radius:8px;padding:3px 7px;letter-spacing:.3px;text-transform:uppercase}
+.prop .bdg .uo{background:#ffc83d;color:var(--bg)}.prop .bdg .nt{background:var(--cyan);color:var(--bg)}
 .prop .pb{padding:12px}
 .prop h3{margin:0;font-size:1rem}.prop .hl{font-size:.86rem;color:var(--muted);margin-top:2px}
 .prop .loc{font-size:.82rem;color:var(--muted);margin-top:4px}
@@ -103,84 +106,85 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
 .wxnow{display:flex;align-items:center;gap:14px}
 .wxnow .ic{font-size:2.8rem;line-height:1}.wxnow .tp{font-size:2.2rem;font-weight:800;line-height:1}.wxnow .ds{font-weight:700}.wxnow .hl{font-size:.85rem;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.stat{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
-.stat small{display:block;font-size:.68rem;letter-spacing:.8px;color:var(--muted);font-weight:700;text-transform:uppercase}.stat b{font-size:.95rem}
+.stat{background:var(--deep);border-radius:12px;padding:8px;text-align:center}
+.stat small{display:block;font-size:.68rem;letter-spacing:.8px;color:var(--cyan);font-weight:700;text-transform:uppercase}.stat b{font-size:.95rem}
 .tide{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .tide .lab{font-size:.8rem;font-weight:700;color:var(--muted);margin-right:2px}
-.tide span.t{background:var(--bg);border-radius:10px;padding:5px 9px;font-size:.85rem;font-weight:700}
+.tide span.t{background:var(--deep);border-radius:10px;padding:5px 9px;font-size:.85rem;font-weight:700}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-summary{cursor:pointer;font-weight:700;color:var(--cyan-d);list-style:none}summary::-webkit-details-marker{display:none}
+summary{cursor:pointer;font-weight:700;color:var(--cyan);list-style:none}summary::-webkit-details-marker{display:none}
 summary:after{content:" ▾"}details[open] summary:after{content:" ▴"}
 .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.9rem;margin-top:8px}
-.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.day{text-align:center;background:var(--bg);border-radius:12px;padding:8px;font-size:.85rem}.day i{font-style:normal;display:block;font-size:1.4rem}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.day{text-align:center;background:var(--deep);border-radius:12px;padding:8px;font-size:.85rem}.day i{font-style:normal;display:block;font-size:1.4rem}
 .trow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.tday{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:.88rem}.tday b{display:block}.tday div{display:flex;justify-content:space-between}
-.ev{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
-.ev .dt{flex:0 0 56px;text-align:center;background:var(--bg);border-radius:12px;padding:6px 2px;align-self:flex-start}
-.ev .dt b{display:block;font-size:1.25rem;line-height:1.1}.ev .dt small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.8px;color:var(--muted)}
+.tday{background:var(--deep);border-radius:12px;padding:8px 10px;font-size:.88rem}.tday b{display:block;color:var(--cyan)}.tday div{display:flex;justify-content:space-between}
+.ev{display:flex;gap:12px;padding:12px}
+.ev .dt{flex:0 0 56px;text-align:center;background:var(--deep);border-radius:12px;padding:6px 2px;align-self:flex-start}
+.ev .dt b{display:block;font-size:1.25rem;line-height:1.1;color:var(--cyan)}.ev .dt small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.8px;color:var(--muted)}
 .ev .bd{flex:1;min-width:0}.ev h3{margin:0;font-size:1rem}
-.ev .meta{font-size:.72rem;letter-spacing:.8px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.ev .meta{font-size:.72rem;letter-spacing:.8px;color:var(--cyan2);font-weight:700;text-transform:uppercase}
 .ev .when{font-weight:700;font-size:.88rem;margin-top:2px}.ev p{margin:4px 0 0;font-size:.86rem;color:var(--muted)}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.mnav b{font-size:1.1rem}
-.mnav button{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:50%;width:38px;height:38px;font-size:1.2rem;font-weight:800;cursor:pointer}
+.mnav button{border:1.5px solid var(--line);background:transparent;color:#fff;border-radius:50%;width:38px;height:38px;font-size:1.2rem;font-weight:800;cursor:pointer}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .dow{text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);padding:2px 0}
-.cal button{aspect-ratio:1/1;border:0;background:var(--bg);border-radius:10px;cursor:pointer;font-weight:600;color:var(--navy);position:relative;padding:0;font-size:.9rem}
-.cal button.has{background:#dff3fc;font-weight:800}
+.cal button{aspect-ratio:1/1;border:0;background:var(--deep);border-radius:10px;cursor:pointer;font-weight:600;color:#fff;position:relative;padding:0;font-size:.9rem}
+.cal button.has{background:#0d4a8a;font-weight:800}
 .cal button.has:after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--cyan)}
-.cal button.sel{background:var(--navy);color:#fff}.cal button.sel:after{background:#fff}
+.cal button.sel{background:var(--cyan);color:var(--bg)}.cal button.sel:after{background:var(--bg)}
 .cal button.today{box-shadow:inset 0 0 0 2px var(--cyan)}
 .cal .blank{visibility:hidden}
 .calfoot{display:flex;justify-content:flex-end;margin-top:6px}
-.linkbtn{background:none;border:0;color:var(--cyan-d);font-weight:700;cursor:pointer;padding:0;font-size:.9rem;text-decoration:none}
+.linkbtn{background:none;border:0;color:var(--cyan);font-weight:700;cursor:pointer;padding:0;font-size:.9rem;text-decoration:none}
 .wk{margin:4px 2px 8px;font-size:1rem}
-.rembar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rembar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .rembar span:last-child{display:flex;gap:6px}
-.rembar button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:.8rem}
-.rembar button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
-.prog{display:grid;grid-template-columns:56px 1fr;gap:4px 10px;font-size:.9rem}
+.rembar button{background:var(--cyan);color:var(--bg);border:0;border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:.8rem}
+.rembar button.ghost{background:transparent;color:#fff;border:1.5px solid var(--line)}
+.prog{display:grid;grid-template-columns:56px 1fr;gap:4px 10px;font-size:.9rem}.prog b{color:var(--cyan)}
 #map{height:calc(100vh - 250px);min-height:360px;border-radius:var(--r);border:1px solid var(--line)}
-.contact{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:#fff}.leaflet-container a{color:var(--cyan)}.leaflet-popup-content small{color:var(--muted)}
+.contact{background:linear-gradient(135deg,#0b4a85,var(--card2))}
 .contact .who{display:flex;align-items:center;gap:12px}
-.contact .av{width:48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.contact .av{width:48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
 .contact h2{margin:0;font-size:1.1rem}.contact p{margin:10px 0 0;font-size:.92rem;opacity:.92}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .btns a{text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:11px 8px;font-size:.9rem}
-.btns .a1{background:var(--cyan);color:var(--navy)}.btns .a2{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btns .a1{background:var(--cyan);color:var(--bg)}.btns .a2{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:12px}
 .row .ic{font-size:1.8rem}.row>div{flex:1;min-width:0}.row b{display:block}
-.row button{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}
-.row img{width:64px;height:64px;border-radius:8px;border:1px solid var(--line);flex:0 0 64px}
+.row button{background:var(--cyan);color:var(--bg);border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.row img{width:64px;height:64px;border-radius:8px;background:#fff;padding:3px;flex:0 0 64px}
 footer{text-align:center;font-size:.8rem;color:var(--muted);padding:6px 16px 20px}
-footer a{color:var(--cyan-d);font-weight:700;text-decoration:none;margin:0 6px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(6,33,80,.06)}
+footer a{color:var(--cyan);font-weight:700;text-decoration:none;margin:0 6px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:var(--deep);border-top:2px solid var(--cyan);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;text-decoration:none;color:var(--muted);font-size:.7rem;font-weight:700}
-.tabbar a i{font-style:normal;font-size:1.3rem;line-height:1;filter:grayscale(1);opacity:.75}
-.tabbar a.on{color:var(--navy)}.tabbar a.on i{filter:none;opacity:1}
+.tabbar a i{font-style:normal;font-size:1.3rem;line-height:1;filter:grayscale(1);opacity:.7}
+.tabbar a.on{color:#fff}.tabbar a.on i{filter:none;opacity:1}
 .tabbar a.on:before{content:"";position:absolute;top:0;width:32px;height:3px;background:var(--cyan);border-radius:0 0 3px 3px}
-.backdrop{position:fixed;inset:0;z-index:2900;background:rgba(6,33,80,.45)}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:3000;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-width:520px;margin:auto;max-height:92vh;overflow:auto}
+.backdrop{position:fixed;inset:0;z-index:2900;background:rgba(2,10,25,.6)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:3000;background:var(--card);color:#fff;border-top:3px solid var(--cyan);border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-width:520px;margin:auto;max-height:92vh;overflow:auto}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-6px auto 10px}
 .sheet h3{margin:0 0 4px;font-size:1.15rem;padding-right:40px}.sheet ol{padding-left:20px;line-height:1.7}
-.sheet .x{float:right;background:var(--bg);border:0;border-radius:50%;width:34px;height:34px;font-size:1.05rem;cursor:pointer;color:var(--navy)}
+.sheet .x{float:right;background:rgba(255,255,255,.1);border:0;border-radius:50%;width:34px;height:34px;font-size:1.05rem;cursor:pointer;color:#fff}
 .qrbox{text-align:center;margin:12px 0 6px}
-.qrbox img{width:min(250px,68vw);height:auto;border-radius:14px;border:1px solid var(--line);padding:6px;background:#fff}
+.qrbox img{width:min(250px,68vw);height:auto;border-radius:14px;padding:8px;background:#fff}
 .qrbox p{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
 .shr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:14px}
-.shr a,.shr button{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;background:none;border:0;cursor:pointer;color:var(--navy);font-size:.76rem;font-weight:700;padding:0}
+.shr a,.shr button{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;background:none;border:0;cursor:pointer;color:#fff;font-size:.76rem;font-weight:700;padding:0}
 .shr i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-style:normal;font-size:1.35rem;color:#fff;font-weight:800}
 .shr .wa i{background:#25d366}.shr .fb i{background:#1877f2;font-family:Arial,sans-serif}.shr .sms i{background:#34a853}.shr .em i{background:#5b7089}
-.shr .tg i{background:#229ed9}.shr .x2 i{background:#111}.shr .cp i{background:var(--navy)}.shr .more i{background:var(--cyan);color:var(--navy)}
+.shr .tg i{background:#229ed9}.shr .x2 i{background:#000;border:1px solid var(--line)}.shr .cp i{background:var(--card2);border:1px solid var(--line)}.shr .more i{background:var(--cyan);color:var(--bg)}
 .linkrow{display:flex;gap:6px;margin-top:14px}
-.linkrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:.85rem;color:var(--navy);background:var(--bg)}
-.linkrow button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:800;cursor:pointer}
-#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:24px;display:none;z-index:4000;max-width:90vw;text-align:center;font-size:.9rem}
+.linkrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:.85rem;color:#fff;background:var(--deep)}
+.linkrow button{background:var(--cyan);color:var(--bg);border:0;border-radius:10px;padding:0 14px;font-weight:800;cursor:pointer}
+#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--cyan);color:var(--bg);font-weight:700;padding:11px 18px;border-radius:24px;display:none;z-index:4000;max-width:90vw;text-align:center;font-size:.9rem}
 @media(max-width:430px){.top{padding-left:12px;padding-right:12px;gap:6px}.mark{gap:5px}.mark b{font-size:1.15rem}.mark span{font-size:.8rem}.topr{gap:5px}.seg button{padding:5px 7px;font-size:.8rem}.rnd{width:32px;height:32px}.rnd svg{width:16px;height:16px}}
 @media(max-width:370px){.mark span{display:none}.tile span{font-size:.74rem}.tabbar a{font-size:.64rem}}
 @media(min-width:700px){.tabbar{grid-template-columns:repeat(5,minmax(0,130px));justify-content:center}.tiles{grid-template-columns:repeat(6,1fr)}.hero{min-height:240px}.list.two,.plist{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div class="top">
- <a class="mark" href="https://www.harcourts.co.za/agents/deaudette-louw/94247/" target="_blank" rel="noopener" aria-label="Harcourts Cape Agulhas"><b>Harcourts</b><span>Cape Agulhas</span></a>
+ <a class="mark" href="#tuis" aria-label="Harcourts Cape Agulhas"><b>Harcourts</b><span>Cape Agulhas</span></a>
  <div class="topr"><div class="seg" role="group" aria-label="Taal / Language"><button type="button" data-l="af">AF</button><button type="button" data-l="en">EN</button></div>
  <button type="button" class="rnd alt" id="shareTop" data-a="shareLbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
  <a class="rnd" href="tel:0846083407" aria-label="Bel / Call Deaudette 084 608 3407">📞</a></div>
@@ -263,7 +267,7 @@ footer a{color:var(--cyan-d);font-weight:700;text-decoration:none;margin:0 6px}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const APP_URL="https://southerntipinsider-struisbaai-agulhas.netlify.app/";
-const BRANCH_URL="https://www.harcourts.co.za/results/branch/1414/";
+const PROP_TOWNS=/struisbaai|agulhas|suiderstrand|oceanview|langezandt/i;
 const LINKS={
  deaudetteFB:"https://www.facebook.com/profile.php?id=61587463971403",
  insiderWeb:"https://harcourts-deaudette.com/",
@@ -299,7 +303,7 @@ const FIN=[
  {"id": "chateau", "name": {"en": "Chateau de Marine", "af": "Chateau de Marine"}, "cat": "Stay", "addr": "9 Marine Drive, Struisbaai", "lat": -34.80967, "lng": 20.056025, "award": {"en": "Runner-up – Best Guest House", "af": "Naaswenner – Beste Gastehuis"}, "tags": ["stay"]},
  {"id": "rentals", "name": {"en": "Struisbaai Rentals", "af": "Struisbaai Rentals"}, "cat": "Stay", "addr": "48 Main Road, Struisbaai", "lat": -34.7997, "lng": 20.0499, "award": {"en": "Finalist – Best Guest House", "af": "Finalis – Beste Gastehuis"}, "tags": ["stay"]}
 ];
-/* ===== LOCAL PLACES ===== */
+/* ===== LOCAL PLACES – add/edit here ===== */
 const SERV=[
  {"id": "okgrocer", "name": {"en": "OK Grocer Struisbaai", "af": "OK Grocer Struisbaai"}, "cat": "Shop", "addr": "Shop 1, Struisbaai Mall, cnr Main & Industria Road", "lat": -34.7957, "lng": 20.0442, "phone": "028 435 7129", "tags": ["groceries", "bakery", "butcher"], "desc": {"en": "Supermarket with bakery, fresh produce and butchery", "af": "Supermark met bakkery, vars produkte en slaghuis"}, "approx": true},
  {"id": "pnp", "name": {"en": "Pick n Pay Struisbaai", "af": "Pick n Pay Struisbaai"}, "cat": "Shop", "addr": "Schonberg Centre, 67B Main Road (cnr Malvern Drive), Struisbaai", "lat": -34.8009, "lng": 20.0508, "phone": "065 541 7703", "tags": ["groceries", "butcher", "bakery"], "desc": {"en": "Supermarket – groceries, fresh produce, meat and bakery", "af": "Supermark – kruideniersware, vars produkte, vleis en bakkery"}, "approx": true},
@@ -312,6 +316,8 @@ const SERV=[
  {"id": "drventer", "name": {"en": "Dr Deon Venter Medical Practice", "af": "Dr Deon Venter Medical Practice"}, "cat": "Services", "addr": "Struisbaai", "lat": null, "lng": null, "phone": "087 721 5177", "tags": ["medical"], "desc": {"en": "General practitioner", "af": "Algemene praktisyn"}},
  {"id": "saps", "name": {"en": "SAPS Struisbaai (Police)", "af": "SAPS Struisbaai (Police)"}, "cat": "Services", "addr": "Main Road, next to the Municipality, Struisbaai", "lat": -34.80059, "lng": 20.05088, "phone": "028 435 6440", "tags": ["police"], "desc": {"en": "Police station – open 24 hours", "af": "Polisiestasie – 24 uur oop"}},
  {"id": "vet", "name": {"en": "Bredasdorp Animal Clinic", "af": "Bredasdorp Animal Clinic"}, "cat": "Services", "addr": "Bredasdorp (±30 km)", "lat": null, "lng": null, "phone": "028 424 1242", "tags": ["vet", "pets"], "desc": {"en": "Nearest vet serving Struisbaai & L'Agulhas", "af": "Naaste veearts vir Struisbaai & L’Agulhas"}},
+ {"id": "petsit", "name": {"en": "Petsitters – Johan & Charlotte", "af": "Petsitters – Johan & Charlotte"}, "cat": "Services", "addr": "Struisbaai & L'Agulhas (at your home)", "lat": null, "lng": null, "phone": "072 620 5067", "tags": ["pets", "petsit", "vet"], "desc": {"en": "Pet sitting at your home – feeding & fresh water, walks & playtime", "af": "Troeteldieroppas by jou huis – kos en vars water, stap en speel"}},
+ {"id": "loungers", "name": {"en": "Sun Lounger & Umbrella Rental", "af": "Sun Lounger & Umbrella Rental"}, "cat": "Experience", "addr": "Main Beach (campsite side), Struisbaai", "lat": -34.8045, "lng": 20.0575, "phone": "", "tags": ["beachgear", "beach", "family"], "desc": {"en": "Sun umbrellas & comfortable loungers on the beach · 15 Dec – 10 Jan", "af": "Sambrele en gemaklike strandstoele op die strand · 15 Des – 10 Jan"}, "approx": true},
  {"id": "oceanaesth", "name": {"en": "Ocean Aesthetics", "af": "Ocean Aesthetics"}, "cat": "Services", "addr": "128 Main Road (Hoofweg), Struisbaai", "lat": -34.80349, "lng": 20.05763, "phone": "028 125 0141", "tags": ["spa", "beauty", "hair"], "desc": {"en": "Day spa, beauty, laser & hair salon", "af": "Dagspa, skoonheid, laser en haarsalon"}},
  {"id": "lapetite", "name": {"en": "La Petite Southernmost Spa", "af": "La Petite Southernmost Spa"}, "cat": "Services", "addr": "103 Clingen Street, L'Agulhas", "lat": -34.8268, "lng": 20.0108, "phone": "063 616 6993", "tags": ["spa", "beauty"], "desc": {"en": "Day spa – massages, facials, nails & lashes", "af": "Dagspa – masserings, gesigbehandelings, naels en wimpers"}, "approx": true},
  {"id": "buildit", "name": {"en": "Build it Struisbaai", "af": "Build it Struisbaai"}, "cat": "Shop", "addr": "8a Cinneraria Street, Struisbaai", "lat": -34.80113, "lng": 20.05114, "phone": "028 435 6170", "tags": ["hardware"], "desc": {"en": "Hardware and building supplies", "af": "Hardeware en boumateriaal"}},
@@ -328,16 +334,19 @@ const SERV=[
  {"id": "stationers", "name": {"en": "Struisbaai Stationers", "af": "Struisbaai Stationers"}, "cat": "Shop", "addr": "Struisbaai Mall, Struisbaai", "lat": -34.8015, "lng": 20.0515, "phone": "028 435 7804", "tags": ["stationery", "gifts"], "desc": {"en": "Stationery, art supplies and haberdashery", "af": "Skryfbehoeftes, kunsbenodigdhede en naaldwerk"}, "approx": true},
  {"id": "heritage", "name": {"en": "Heritage Restaurant (Heritage Hotagterklip)", "af": "Heritage Restaurant (Heritage Hotagterklip)"}, "cat": "Eat & Drink", "addr": "Hotagterklip cottages, R319, Struisbaai (parking via Argonauta Ave)", "lat": -34.7988, "lng": 20.0567, "phone": "079 246 7878", "tags": ["eat", "breakfast", "coffee", "bar", "sights"], "desc": {"en": "Restaurant, bar, museum & atelier in the old fishermen's cottages", "af": "Restaurant, kroeg, museum en atelier in die ou vissershuisies"}, "approx": true}
 ];
-/* ===== EVENTS ===== */
+/* ===== EVENTS (start/end as YYYY-MM-DD) – add/edit here ===== */
 const EVENTS=[
- {"start": "2026-12-06", "end": "2026-12-06", "title": "Kerkdiens met Nagmaal | Communion service", "town": "Struisbaai", "cat": "Church", "when": {"en": "Sunday 10:30", "af": "Sondag 10:30"}, "desc": {"en": "Preacher: Ds Cornie v d Merwe. Suiderlig Dienssentrum, Malvern Drive. Everyone welcome.", "af": "Prediker: Ds Cornie v d Merwe. Suiderlig Dienssentrum, Malvernrylaan. Almal is welkom."}, "fin": ""}, {"start": "2026-12-16", "end": "2026-12-16", "title": "Spit Braai at Soaring Eagles Lodge & Spa", "town": "Napier", "cat": "Live music", "when": {"en": "R220 per person · live music", "af": "R220 per persoon · lewende musiek"}, "desc": {"en": "Elim Road, Napier. Book on WhatsApp: 079 267 2860.", "af": "Elimweg, Napier. Bespreek op WhatsApp: 079 267 2860."}, "fin": ""}, {"start": "2026-12-18", "end": "2026-12-18", "title": "Heritage Christmas Night Market", "town": "Struisbaai", "cat": "Market", "when": {"en": "17:00–20:00", "af": "17:00–20:00"}, "desc": {"en": "Heritage Hotagterklip. Local stalls, wine, oysters, local goodies and live music.", "af": "Heritage Hotagterklip. Plaaslike stalletjies, wyn, oesters, lekkernye en lewende musiek."}, "fin": "heritage"},
  {"start": "2026-12-04", "end": "2026-12-04", "title": "Suiderlig Dienssentrum Kersete", "town": "Struisbaai", "cat": "Community", "when": {"en": "18:30–20:00 · R180–R240", "af": "18:30–20:00 · R180–R240"}, "desc": {"en": "107 Malvern Drive. Tickets at Nanna Clothings; bring your own drinks. Confirm arrival time.", "af": "Malvernrylaan 107. Kaartjies by Nanna Clothings; bring jou eie drankies. Bevestig aankomstyd."}, "fin": ""},
+ {"start": "2026-12-06", "end": "2026-12-06", "title": "Kerkdiens met Nagmaal | Communion service", "town": "Struisbaai", "cat": "Church", "when": {"en": "Sunday 10:30", "af": "Sondag 10:30"}, "desc": {"en": "Preacher: Ds Cornie v d Merwe. Suiderlig Dienssentrum, Malvern Drive. Everyone welcome.", "af": "Prediker: Ds Cornie v d Merwe. Suiderlig Dienssentrum, Malvernrylaan. Almal is welkom."}, "fin": ""},
  {"start": "2026-12-07", "end": "2026-12-11", "title": "Heemhuis open week", "town": "L'Agulhas", "cat": "Heritage", "when": {"en": "10:00–13:00", "af": "10:00–13:00"}, "desc": {"en": "Heemhuis, Jim van Drutensingel. Hosted by Agulhas Heritage and Conservation.", "af": "Heemhuis, Jim van Drutensingel. Aangebied deur Agulhas Heritage and Conservation."}, "fin": ""},
  {"start": "2026-12-13", "end": "2026-12-13", "title": "Kersfees Nostalgie | Christmas carols", "town": "Struisbaai", "cat": "Church", "when": {"en": "19:00", "af": "19:00"}, "desc": {"en": "NG Kerk Suidpunt, Main Road.", "af": "NG Kerk Suidpunt, Hoofweg."}, "fin": ""},
  {"start": "2026-12-14", "end": "2026-12-26", "title": "Struisbaai Feesmark", "town": "Struisbaai", "cat": "Market", "when": {"en": "Mon–Fri 09:00–17:00 · Sat 09:00–16:00", "af": "Ma–Vr 09:00–17:00 · Sa 09:00–16:00"}, "desc": {"en": "Marquee at NG Kerk Suidpunt, Main Road. Check public-holiday hours before visiting.", "af": "Markeetent by NG Kerk Suidpunt, Hoofweg. Kyk na openbare-vakansiedag-ure voor jy gaan."}, "fin": ""},
  {"start": "2026-12-14", "end": "2026-12-18", "title": "Struisbaai Stranddienste · week 1", "town": "Struisbaai & L'Agulhas", "cat": "Family", "when": {"en": "11:00 · 14:00 · 20:00", "af": "11:00 · 14:00 · 20:00"}, "desc": {"en": "Puppet theatre, beach sports and a teen coffee club.", "af": "Poppekas, strandsport en 'n tiener-koffiekroeg."}, "fin": "SD"},
- {"start": "2026-12-16", "end": "2026-12-16", "title": "Geloftedag / Versoeningsdag services", "town": "L'Agulhas & Struisbaai", "cat": "Church", "when": {"en": "09:00 L'Agulhas · 19:00 NG Kerk Suidpunt", "af": "09:00 L'Agulhas · 19:00 NG Kerk Suidpunt"}, "desc": {"en": "Morning: NG Kerksaal, Cooper Street. Confirm the evening venue with the church.", "af": "Oggend: NG Kerksaal, Cooperstraat. Bevestig die aandlokaal met die kerk."}, "fin": ""},
+ {"start": "2026-12-15", "end": "2027-01-10", "title": "Sun Lounger & Umbrella Rental", "town": "Struisbaai", "cat": "Family", "when": {"en": "Daily · 15 Dec – 10 Jan", "af": "Daagliks · 15 Des – 10 Jan"}, "desc": {"en": "Main Beach, campsite side. Sun umbrellas and comfortable sun loungers – relax, unwind, enjoy.", "af": "Hoofstrand, by die kampterrein. Sambrele en gemaklike strandstoele – ontspan en geniet."}, "fin": "loungers"},
+ {"start": "2026-12-16", "end": "2026-12-16", "title": "Gelofte- / Versoeningsdagdiens", "town": "L'Agulhas & Struisbaai", "cat": "Church", "when": {"en": "09:00 L'Agulhas · 19:00 NG Kerk Suidpunt", "af": "09:00 L'Agulhas · 19:00 NG Kerk Suidpunt"}, "desc": {"en": "Morning service with Ds Kobus Pretorius at the NG Kerksaal, Cooper Street, L'Agulhas. Confirm the evening venue with the church.", "af": "Oggenddiens met Ds Kobus Pretorius in die NG Kerksaal, Cooperstraat, L'Agulhas. Bevestig die aandlokaal met die kerk."}, "fin": ""},
+ {"start": "2026-12-16", "end": "2026-12-16", "title": "Spit Braai at Soaring Eagles Lodge & Spa", "town": "Napier", "cat": "Live music", "when": {"en": "R220 per person · live music", "af": "R220 per persoon · lewende musiek"}, "desc": {"en": "Elim Road, Napier. Book on WhatsApp: 079 267 2860.", "af": "Elimweg, Napier. Bespreek op WhatsApp: 079 267 2860."}, "fin": ""},
  {"start": "2026-12-16", "end": "2027-01-09", "title": "FunlandSA Pret by die See", "town": "Struisbaai", "cat": "Family", "when": {"en": "16 December – 9 January", "af": "16 Desember – 9 Januarie"}, "desc": {"en": "Check the exact venue and daily opening times with the organiser.", "af": "Bevestig die presiese lokaal en daaglikse oopmaaktye by die organiseerder."}, "fin": ""},
+ {"start": "2026-12-18", "end": "2026-12-18", "title": "Heritage Christmas Night Market", "town": "Struisbaai", "cat": "Market", "when": {"en": "17:00–20:00", "af": "17:00–20:00"}, "desc": {"en": "Heritage Hotagterklip. Local stalls, wine, oysters, local goodies and live music.", "af": "Heritage Hotagterklip. Plaaslike stalletjies, wyn, oesters, lekkernye en lewende musiek."}, "fin": "heritage"},
  {"start": "2026-12-18", "end": "2026-12-19", "title": "Markdag at the Vaardigheidsentrum", "town": "Struisbaai Noord", "cat": "Market", "when": {"en": "08:00–14:00", "af": "08:00–14:00"}, "desc": {"en": "Corner of Deining Street and 7th Avenue. 45 stalls with local crafts, food and second-hand finds.", "af": "Hoek van Deiningstraat en 7de Laan. 45 stalletjies met plaaslike handwerk, kos en tweedehandse vondste."}, "fin": ""},
  {"start": "2026-12-19", "end": "2026-12-19", "title": "NG Kerk Suidpunt Kerkbasaar", "town": "Struisbaai", "cat": "Market", "when": {"en": "From 08:30 · while stocks last", "af": "Vanaf 08:30 · solank voorraad hou"}, "desc": {"en": "NG Kerk Suidpunt, Main Road. Food, puddings, clothing and second-hand finds.", "af": "NG Kerk Suidpunt, Hoofweg. Kos, poedings, klere en tweedehandse vondste."}, "fin": ""},
  {"start": "2026-12-19", "end": "2026-12-19", "title": "Erfenis Basaar", "town": "L'Agulhas", "cat": "Heritage", "when": {"en": "09:00–13:00", "af": "09:00–13:00"}, "desc": {"en": "NG Kerksaal, Cooper Street. Hosted by Agulhas Heritage and Conservation.", "af": "NG Kerksaal, Cooperstraat. Aangebied deur Agulhas Heritage and Conservation."}, "fin": ""},
@@ -384,11 +393,11 @@ hostH:'Bied jy ’n gebeurtenis aan?',hostP:'Stuur vir ons die datum, plek, tyd 
 src:'Bevestig tye by die organiseerders voor jy ry.',
 pP:'Jou eiendomspraktisyn by die Suidpunt — dink jy aan koop of verkoop? Kom gesels.',callD:'📞 Bel',pProps:'🏡 Eiendomme',
 agentSub:'Jou kontak vir al hierdie eiendomme · 084 608 3407',
-prPh:'Soek bv. Langevlei, see-uitsig, 3 slaapkamers…',prUpd:(d,n)=>`Bygewerk ${d} · ${n} eiendomme · ververs elke aand`,prNone:'Die eiendomslys word vanaand vir die eerste keer gelaai.',prOpen:'Sien alle Harcourts Cape Agulhas-eiendomme ›',
+prPh:'Soek bv. see-uitsig, 3 slaapkamers…',prUpd:(d,n)=>`Bygewerk ${d} · ${n} eiendomme · ververs elke aand`,prNone:'Die eiendomslys word vanaand vir die eerste keer gelaai.',
 prCount:n=>`${n} eiendom${n===1?'':'me'}`,sNew:'Nuutste eerste',sLo:'Prys: laag–hoog',sHi:'Prys: hoog–laag',
-prWA:'💬 WhatsApp Deaudette',prView:'Sien op Harcourts ›',poa:'Prys op aanvraag',uo:'Onder aanbod',ntd:'Geen oordragkoste',onShow:'Op skou',newDev:'Nuwe ontwikkeling',
+prWA:'💬 WhatsApp Deaudette',poa:'Prys op aanvraag',uo:'Onder aanbod',ntd:'Geen oordragkoste',
 prMsg:(p)=>`Hi Deaudette, ek stel belang in hierdie eiendom: ${p}`,
-prSrc:'Alle Harcourts Cape Agulhas-eiendomme te koop, elke aand outomaties bygewerk. Tik op ’n foto of WhatsApp vir meer inligting. Pryse en beskikbaarheid kan verander — bevestig met Deaudette.',
+prSrc:'Harcourts Cape Agulhas-eiendomme te koop in Struisbaai, L’Agulhas en Suiderstrand, elke aand outomaties bygewerk. Tik op ’n foto of WhatsApp vir meer inligting. Pryse en beskikbaarheid kan verander — bevestig met Deaudette.',
 types:{"All":"Alle tipes","house":"Huise","vacant-land":"Erwe","apartment":"Woonstelle","townhouse":"Meenthuise","farm":"Plase","other":"Ander"},allTowns:'Alle dorpe',
 foot:'Southern Tip Insider · aangebied deur Deaudette @ Harcourts Cape Agulhas',awards:'Insider-toekennings',
 cats:{"All":"Alles","Fin":"🏆 Finaliste","Eat & Drink":"Eet & drink","Shop":"Winkels","Services":"Dienste","Landmark":"Bakens","Community":"Gemeenskap","Experience":"Doen","Stay":"Oorbly"},
@@ -422,19 +431,19 @@ hostH:'Hosting an event?',hostP:'Send us the date, venue, time and link.',hostB:
 src:'Check times with organisers before travelling.',
 pP:'Your property practitioner at the southern tip — thinking of buying or selling? Let’s chat.',callD:'📞 Call',pProps:'🏡 Property',
 agentSub:'Your contact for all of these properties · 084 608 3407',
-prPh:'Search e.g. Langevlei, sea view, 3 bedrooms…',prUpd:(d,n)=>`Updated ${d} · ${n} properties · refreshed every evening`,prNone:'The property list loads for the first time tonight.',prOpen:'See all Harcourts Cape Agulhas listings ›',
+prPh:'Search e.g. sea view, 3 bedrooms…',prUpd:(d,n)=>`Updated ${d} · ${n} properties · refreshed every evening`,prNone:'The property list loads for the first time tonight.',
 prCount:n=>`${n} propert${n===1?'y':'ies'}`,sNew:'Newest first',sLo:'Price: low–high',sHi:'Price: high–low',
-prWA:'💬 WhatsApp Deaudette',prView:'View on Harcourts ›',poa:'Price on application',uo:'Under offer',ntd:'No transfer duty',onShow:'On show',newDev:'New development',
+prWA:'💬 WhatsApp Deaudette',poa:'Price on application',uo:'Under offer',ntd:'No transfer duty',
 prMsg:(p)=>`Hi Deaudette, I'm interested in this property: ${p}`,
-prSrc:'Every Harcourts Cape Agulhas property for sale, updated automatically every evening. Tap a photo or WhatsApp for more details. Prices and availability can change — confirm with Deaudette.',
+prSrc:'Harcourts Cape Agulhas properties for sale in Struisbaai, L’Agulhas and Suiderstrand, updated automatically every evening. Tap a photo or WhatsApp for more details. Prices and availability can change — confirm with Deaudette.',
 types:{"All":"All types","house":"Houses","vacant-land":"Plots","apartment":"Apartments","townhouse":"Townhouses","farm":"Farms","other":"Other"},allTowns:'All towns',
 foot:'Southern Tip Insider · presented by Deaudette @ Harcourts Cape Agulhas',awards:'Insider Awards',
 cats:{"All":"All","Fin":"🏆 Finalists","Eat & Drink":"Eat & drink","Shop":"Shops","Services":"Services","Landmark":"Landmarks","Community":"Community","Experience":"Things to do","Stay":"Stay"},
 ecats:{"All":"All","Community":"Community","Heritage":"Heritage","Church":"Church","Market":"Market","Family":"Family","Live music":"Music","Sport":"Sport","On the water":"On the water"}}};
 const ICON={"All":"🗺️","Fin":"🏆","Eat & Drink":"🍽️","Shop":"🛒","Services":"🧭","Landmark":"🏞️","Community":"💙","Experience":"🌊","Stay":"🏡"};
-const TAGICON={spa:"💆",convenience:"🏪",groceries:"🛒",butcher:"🥩",pharmacy:"💊",fuel:"⛽",medical:"🩺",police:"🚓",vet:"🐾",hardware:"🔨",fishing:"🎣",clothes:"👕",liquor:"🍷",stationery:"✏️",coffee:"☕",pizza:"🍕",burger:"🍔",seafood:"🐟",bar:"🍹"};
+const TAGICON={petsit:"🐕",spa:"💆",convenience:"🏪",groceries:"🛒",butcher:"🥩",pharmacy:"💊",fuel:"⛽",medical:"🩺",police:"🚓",vet:"🐾",hardware:"🔨",fishing:"🎣",clothes:"👕",liquor:"🍷",stationery:"✏️",coffee:"☕",pizza:"🍕",burger:"🍔",seafood:"🐟",bar:"🍹",beach:"⛱️"};
 const EICON={"All":"📅","Community":"🤝","Heritage":"🏛️","Church":"⛪","Market":"🛍️","Family":"👨‍👩‍👧","Live music":"🎶","Sport":"🏃","On the water":"🚤"};
-const TILES=[["🍽️","Eet","Eat","waar eet ons"],["☕","Koffie","Coffee","koffie"],["🛒","Kruideniers","Groceries","kruideniersware"],["⛽","Petrol","Fuel","petrol"],["💊","Apteek","Pharmacy","apteek"],["🩺","Dokter","Doctor","dokter"],["👕","Klere","Clothes","klere"],["💆","Spa","Spa","spa"],["🎣","Visvang","Fishing","visvang"],["🏡","Huise te koop","Homes for sale","huis te koop"],["🍷","Drank","Liquor","drankwinkel"],["🚨","Nood","Emergency","nood"]];
+const TILES=[["🍽️","Eet","Eat","waar eet ons"],["☕","Koffie","Coffee","koffie"],["🛒","Kruideniers","Groceries","kruideniersware"],["⛽","Petrol","Fuel","petrol"],["💊","Apteek","Pharmacy","apteek"],["🩺","Dokter","Doctor","dokter"],["👕","Klere","Clothes","klere"],["💆","Spa","Spa","spa"],["🎣","Visvang","Fishing","visvang"],["🏡","Huise te koop","Homes for sale","huis te koop"],["🐾","Troeteldiere","Pets","troeteldiere"],["🚨","Nood","Emergency","nood"]];
 let L_=localStorage.getItem("sti_lang")||"af",pCat="All",mCat="All",eCat="All",selDay=null,ME=null,lastAsk="",pq="";
 const $=i=>document.getElementById(i),t=()=>T[L_];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -467,7 +476,7 @@ function go(v){const h="#"+ROUTES[v][0];if(location.hash!==h)location.hash=h;els
 const HASL=!!window.L;let map=null;
 if(HASL){map=L.map("map",{scrollWheelZoom:false}).setView([-34.812,20.03],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map)}
 const popup=d=>`<b>${esc(dname(d))}</b><br>${d.isFin?`<small>🏆 ${esc(d.award[L_])}</small><br>`:d.desc?`<small>${esc(d.desc[L_])}</small><br>`:""}<small>${esc(d.addr)}</small><br>${d.phone?`<a href="tel:${d.phone.replace(/\s/g,"")}">📞 ${esc(d.phone)}</a> · `:""}<a target="_blank" rel="noopener" href="${dirURL(d)}">${t().dir} ›</a>`;
-const markers=!HASL?[]:DIR.filter(hasPin).map(d=>{const m=L.marker([d.lat,d.lng],{icon:L.divIcon({html:`<div style="font-size:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))">${dIcon(d)}</div>`,className:"",iconSize:[28,28]})}).addTo(map).bindPopup(popup(d));m.d=d;return m});
+const markers=!HASL?[]:DIR.filter(hasPin).map(d=>{const m=L.marker([d.lat,d.lng],{icon:L.divIcon({html:`<div style="font-size:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))">${dIcon(d)}</div>`,className:"",iconSize:[28,28]})}).addTo(map).bindPopup(popup(d));m.d=d;return m});
 function showOnMap(id){const m=markers.find(x=>x.d.id===id);if(!m)return;go("map");setTimeout(()=>{mapReady=true;if(!map.hasLayer(m))m.addTo(map);map.setView(m.getLatLng(),16);m.openPopup()},160)}
 const MAPCATS=["All","Eat & Drink","Shop","Services","Experience","Stay","Landmark","Community"];
 function renderMapChips(){chips($("mchips"),MAPCATS,mCat,t().cats,ICON)}
@@ -475,25 +484,26 @@ $("mchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 
 /* ===== CARDS ===== */
 const distKm=d=>{if(!ME||!hasPin(d))return null;const R=6371,r=x=>x*Math.PI/180,a=Math.sin(r(d.lat-ME[0])/2)**2+Math.cos(r(ME[0]))*Math.cos(r(d.lat))*Math.sin(r(d.lng-ME[1])/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
-function riHTML(d){const k=distKm(d),n=d.isFin?EVENTS.filter(e=>e.fin===d.id).length:0;
+function riHTML(d){const k=distKm(d),n=EVENTS.filter(e=>e.fin===d.id).length;
  return `<article class="item"><div class="ic" aria-hidden="true">${dIcon(d)}</div><div class="bd"><div class="r1"><h3>${esc(dname(d))}</h3>${k!=null?`<span class="km">${t().km(k<10?k.toFixed(1):Math.round(k))}</span>`:""}</div>${d.isFin?`<div class="aw">🏆 ${esc(d.award[L_])}</div>`:d.desc?`<div class="ds">${esc(d.desc[L_])}</div>`:""}<div class="ad">${esc(d.addr)}</div>${d.note?`<div class="note">${esc(d.note[L_])}</div>`:""}<div class="acts">${d.phone?`<a class="pri" href="tel:${d.phone.replace(/\s/g,"")}">📞 ${t().call}</a>`:""}<a target="_blank" rel="noopener" href="${dirURL(d)}">🚗 ${t().dir}</a>${hasPin(d)&&HASL?`<button type="button" data-map="${d.id}">📍 ${t().onMap}</button>`:""}${n?`<button type="button" data-ev="${d.id}">${t().evAt(n)}</button>`:""}</div></div></article>`}
 function dtBox(e){const T_=t();return `<div class="dt"><b>${e.s.getDate()}</b><small>${T_.mon[e.s.getMonth()].toUpperCase()}</small>${+e.s!==+e.e?`<small>– ${e.e.getDate()} ${T_.mon[e.e.getMonth()].toUpperCase()}</small>`:`<small>${T_.wd[e.s.getDay()]}</small>`}</div>`}
 function evCard(e,full){const f=e.fin&&BYID[e.fin];
- return `<article class="ev">${dtBox(e)}<div class="bd"><div class="meta">${EICON[e.cat]} ${t().ecats[e.cat]} · ${esc(e.town)}</div><h3>${esc(e.title)}</h3><div class="when">${esc(e.when[L_])}</div>${full?`<p>${esc(e.desc[L_])}</p>`:""}<div class="acts"><button type="button" class="${isRem(e)?"on":""}" data-rem="${e.i}" aria-pressed="${isRem(e)}">${isRem(e)?t().remOn:t().remOff}</button>${full?`<button type="button" data-ics="${e.i}">${t().ics}</button>`:""}${f?`<button type="button" data-map="${f.id}">📍 ${esc(dname(f))}</button>`:""}${full&&e.fin==="SD"?`<a href="#sdbox">${t().sdLink}</a>`:""}</div></div></article>`}
+ return `<article class="ev">${dtBox(e)}<div class="bd"><div class="meta">${EICON[e.cat]} ${t().ecats[e.cat]} · ${esc(e.town)}</div><h3>${esc(e.title)}</h3><div class="when">${esc(e.when[L_])}</div>${full?`<p>${esc(e.desc[L_])}</p>`:""}<div class="acts"><button type="button" class="${isRem(e)?"on":""}" data-rem="${e.i}" aria-pressed="${isRem(e)}">${isRem(e)?t().remOn:t().remOff}</button>${full?`<button type="button" data-ics="${e.i}">${t().ics}</button>`:""}${f&&hasPin(f)?`<button type="button" data-map="${f.id}">📍 ${esc(dname(f))}</button>`:""}${full&&e.fin==="SD"?`<a href="#sdbox">${t().sdLink}</a>`:""}</div></div></article>`}
 
-/* ===== PROPERTY (Harcourts Cape Agulhas, refreshed nightly into listings.json) ===== */
+/* ===== PROPERTY (listings.json refreshed every evening) ===== */
 let PROPS=null,prTown="All",prType="All",prSort="new",prQ="",propsLoading=false;
-const TYPEMAP=s=>{s=(s||"").toLowerCase();if(s.includes("land")||s.includes("plot")||s.includes("stand"))return"vacant-land";if(s.includes("apartment")||s.includes("flat"))return"apartment";if(s.includes("townhouse")||s.includes("cluster")||s.includes("duplex"))return"townhouse";if(s.includes("farm")||s.includes("small-holding")||s.includes("smallholding"))return"farm";if(s.includes("house"))return"house";return"other"};
+const TYPEMAP=s=>{s=(s||"").toLowerCase();if(s.includes("land")||s.includes("plot")||s.includes("stand"))return"vacant-land";if(s.includes("apartment")||s.includes("flat"))return"apartment";if(s.includes("townhouse")||s.includes("cluster")||s.includes("duplex"))return"townhouse";if(s.includes("farm")||s.includes("holding"))return"farm";if(s.includes("house"))return"house";return"other"};
 const fmtR=n=>"R "+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const prPrice=p=>p.price?fmtR(p.price):t().poa;
 async function loadProps(){if(propsLoading)return;propsLoading=true;
  try{const r=await fetch("listings.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.listings))throw 0;PROPS=j;try{localStorage.setItem("sti_props",JSON.stringify(j))}catch(_){}}
  catch(_){const c=localStorage.getItem("sti_props");PROPS=c?JSON.parse(c):{updatedAt:null,listings:[]}}
- PROPS.listings.forEach(p=>{p.kind=TYPEMAP(p.type);p.town=p.suburb||""});
+ PROPS.listings=PROPS.listings.filter(p=>PROP_TOWNS.test(p.suburb||"")||PROP_TOWNS.test(p.url||""));
+ PROPS.listings.forEach(p=>{p.kind=TYPEMAP(p.type);p.town=/agulhas/i.test(p.suburb)?"L'Agulhas":/suiderstrand/i.test(p.suburb)?"Suiderstrand":"Struisbaai"});
  propsLoading=false;renderProps();renderHomeProps();if(lastAsk)ask(lastAsk)}
 function propCard(p,small){const fl=p.flags||[];const specs=[p.beds?`🛏 ${p.beds}`:"",p.baths?`🛁 ${p.baths}`:"",p.garages?`🚗 ${p.garages}`:"",p.floor?`🏠 ${p.floor} m²`:"",p.land?`📐 ${p.land} m²`:""].filter(Boolean).join("</span><span>");
  const msg=encodeURIComponent(t().prMsg(`${p.title} – ${prPrice(p)} (${p.town})${p.ref?" · Ref "+p.ref:""} ${p.url}`));
- return `<article class="prop"><a class="ph" href="https://wa.me/27846083407?text=${msg}" target="_blank" rel="noopener" aria-label="${esc(t().prWA)}">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.title)}">`:""}<span class="pr">${esc(prPrice(p))}</span><span class="bdg">${fl.includes("under-offer")?`<span class="uo">${t().uo}</span>`:""}${fl.includes("no-transfer-duty")?`<span class="nt">${t().ntd}</span>`:""}${!small&&fl.includes("on-show")?`<span>${t().onShow}</span>`:""}</span></a>
+ return `<article class="prop"><a class="ph" href="https://wa.me/27846083407?text=${msg}" target="_blank" rel="noopener" aria-label="${esc(t().prWA)}">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.title)}">`:""}<span class="pr">${esc(prPrice(p))}</span><span class="bdg">${fl.includes("under-offer")?`<span class="uo">${t().uo}</span>`:""}${fl.includes("no-transfer-duty")?`<span class="nt">${t().ntd}</span>`:""}</span></a>
  <div class="pb"><h3>${esc(p.title)}</h3>${!small&&p.headline?`<div class="hl">${esc(p.headline)}</div>`:""}<div class="loc">📍 ${esc(p.town)}${p.ref&&!small?` · Ref ${esc(p.ref)}`:""}</div>${specs?`<div class="specs"><span>${specs}</span></div>`:""}
  ${small?"":`<div class="acts"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/27846083407?text=${msg}">${t().prWA}</a><a class="pri" href="tel:0846083407">📞 ${t().call} Deaudette</a></div>`}</div></article>`}
 function prFiltered(){if(!PROPS)return[];const w=norm(prQ).trim().split(" ").filter(Boolean);
@@ -501,8 +511,7 @@ function prFiltered(){if(!PROPS)return[];const w=norm(prQ).trim().split(" ").fil
  if(prSort==="lo")l.sort((a,b)=>(a.price||9e12)-(b.price||9e12));else if(prSort==="hi")l.sort((a,b)=>(b.price||0)-(a.price||0));else l.sort((a,b)=>(b.listed||"").localeCompare(a.listed||""));return l}
 function renderProps(){if(!PROPS){$("prList").innerHTML=`<div class="empty">…</div>`;return}
  const towns={};PROPS.listings.forEach(p=>towns[p.town]=(towns[p.town]||0)+1);
- const tl=["All",...Object.keys(towns).sort((a,b)=>towns[b]-towns[a])];const lab={"All":t().allTowns};
- chips($("prTowns"),tl,prTown,lab,{});
+ chips($("prTowns"),["All",...Object.keys(towns).sort((a,b)=>towns[b]-towns[a])],prTown,{"All":t().allTowns},{});
  const ty=["All",...["house","vacant-land","apartment","townhouse","farm","other"].filter(k=>PROPS.listings.some(p=>p.kind===k))];chips($("prTypes"),ty,prType,t().types,{});
  $("prSort").value=prSort;
  const d=PROPS.updatedAt?new Date(PROPS.updatedAt):null;
@@ -523,7 +532,7 @@ const norm=s=>" "+String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 function has(n,list){return list.some(k=>{const w=norm(k).trim();return w&&n.includes(" "+w+" ")})}
 const INTENTS=[
  {tags:["eat"],kw:["eet","eetplek","eetplekke","kos","restaurant","restaurants","restaurante","ete","aandete","middagete","honger","uiteet","eat","eating","food","dinner","lunch","hungry","takeaway","takeaways","wegneem"]},
- {tags:["seafood"],kw:["seafood","seekos","vis","fish","vis en tjips","fish and chips","calamari","kalamari"]},
+ {tags:["seafood"],kw:["seafood","seekos","vis","fish","vis en tjips","fish and chips","calamari","kalamari","oesters","oysters"]},
  {tags:["pizza"],kw:["pizza","pizzas"]},{tags:["burger"],kw:["burger","burgers"]},
  {tags:["breakfast","coffee"],kw:["ontbyt","breakfast","brunch"]},
  {tags:["coffee"],kw:["koffie","coffee","cafe","koek","cake","latte","cappuccino"]},
@@ -540,21 +549,21 @@ const INTENTS=[
  {tags:["hair"],kw:["hare","haarsalon","haarkapper","hair","hairdresser","salon","kapper"]},
  {tags:["hardware"],kw:["hardeware","hardware","gereedskap","tools","verf","paint","skroewe","screws","gasbottel","gas bottle"]},
  {tags:["fishing","fishtrip"],kw:["hengel","visvang","vis vang","aas","bait","tackle","fishing","angling","visgerei","hoeke","hooks","geelstert","yellowtail"]},
- {tags:["beachgear","surf"],kw:["strand","beach","surf","branderplank","surfboard","boogie"]},
- {tags:["stay"],kw:["slaap","oorbly","verblyf","akkommodasie","accommodation","stay","gastehuis","guest house","guesthouse","b&b","bnb","selfsorg","self catering"]},
+ {tags:["beachgear","surf","beach"],kw:["strand","beach","surf","branderplank","surfboard","boogie","sambreel","sambrele","umbrella","umbrellas","strandstoel","strandstoele","lounger","loungers","sun lounger"]},
+ {tags:["stay"],kw:["slaap","oorbly","verblyf","akkommodasie","accommodation","stay","gastehuis","guest house","guesthouse","bnb","selfsorg","self catering"]},
  {tags:["kids","family"],kw:["kinders","kind","kids","kid","children","family","gesin","kleintjies","speel","play"]},
  {tags:["activity","sport","fitness","surf"],kw:["doen","aktiwiteit","aktiwiteite","things to do","activity","activities","avontuur","adventure","oefen","gym","exercise","padel","joga","yoga","sport","boot","boat","charter"]},
  {tags:["sights"],kw:["besienswaardig","sights","sightseeing","foto","photo","uitsig","view","vuurtoring","lighthouse","suidpunt","southernmost","toeris","tourist"]},
  {tags:["donate"],kw:["skenk","skenking","donate","donation","charity","liefdadigheid","vrywillig","volunteer"]},
- {tags:["vet","pets"],kw:["veearts","vet","vets","dierekliniek","hond","honde","dog","dogs","kat","katte","cat","cats","troeteldier","troeteldiere","pet","pets"]},
+ {tags:["pets","petsit","vet"],kw:["veearts","vet","vets","dierekliniek","hond","honde","dog","dogs","kat","katte","cat","cats","troeteldier","troeteldiere","pet","pets","oppas","oppasser","petsitter","petsitters","pet sitter","pet sitting","dog sitter","hondeoppas"]},
  {tags:["police"],kw:["polisie","police","saps","gesteel","stolen","misdaad","crime"]},
  {tags:["gifts","stationery"],kw:["geskenk","geskenke","present","gift","gifts","souvenir","curio","skryfbehoeftes","stationery"]}];
-const PROP_KW=["huis","huise","huis te koop","eiendom","eiendomme","te koop","for sale","property","properties","house","houses","home","homes","erf","erwe","plot","plots","stand","grond","land","woonstel","woonstelle","apartment","flat","meenthuis","townhouse","plaas","farm","koop","buy","verkoop","sell","harcourts","makelaar","agent","deaudette","langevlei"];
+const PROP_KW=["huis","huise","huis te koop","eiendom","eiendomme","te koop","for sale","property","properties","house","houses","home","homes","erf","erwe","plot","plots","stand","grond","woonstel","woonstelle","apartment","flat","meenthuis","townhouse","koop","buy","verkoop","sell","harcourts","makelaar","agent","deaudette"];
 const SOS_KW=["nood","noodgeval","emergency","ambulans","ambulance","ongeluk","accident","10111","112"];
 const WX_KW=["weer","weather","swem","swim","swemweer","reen","rain","wind","son","sun","sonnig","sunny","warm","koud","cold","temperatuur","temperature","uv","golwe","waves","seewater"];
 const TIDE_KW=["gety","getye","tide","tides","laagwater","hoogwater","low tide","high tide","eb","vloed"];
-const EV_KW=["gebeur","gebeure","events","event","whats on","what s on","wat gaan aan","vanaand","tonight","vandag","today","naweek","weekend","tomorrow","program","programme","fees","party","musiek","music","live","mark","market","kerk","church","diens","kersvader","santa","kers","christmas","oujaar","new year","konsert","concert","show","derby","basaar","bazaar"];
-const EVCAT=[["Live music",["musiek","music","live","konsert","concert","band"]],["Market",["mark","market","basaar","bazaar"]],["Church",["kerk","church","diens","carols"]],["Family",["kinders","kids","family","gesin","kersvader","santa"]],["Sport",["sport","run","hardloop","rugby","race"]],["On the water",["boot","boat","derby","kragboot","geelstert","yellowtail"]]];
+const EV_KW=["gebeur","gebeure","events","event","whats on","what s on","wat gaan aan","vanaand","tonight","vandag","today","naweek","weekend","tomorrow","program","programme","fees","party","musiek","music","live","mark","market","kerk","church","diens","kersvader","santa","kers","christmas","oujaar","new year","konsert","concert","show","derby","basaar","bazaar","geloftedag","gelofte"];
+const EVCAT=[["Live music",["musiek","music","live","konsert","concert","band"]],["Market",["mark","market","basaar","bazaar"]],["Church",["kerk","church","diens","carols","nagmaal","gelofte","geloftedag"]],["Family",["kinders","kids","family","gesin","kersvader","santa"]],["Sport",["sport","run","hardloop","rugby","race"]],["On the water",["boot","boat","derby","kragboot","geelstert","yellowtail"]]];
 function timeRange(raw,n){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  if(has(n,["vanaand","tonight","vandag","today","nou","now"]))return[d0,d0];
  if(/m[oô]re\b/i.test(raw)||has(n,["tomorrow"])){const d=new Date(d0);d.setDate(d.getDate()+1);return[d,d]}
@@ -637,7 +646,7 @@ $("showAll").addEventListener("click",()=>{selDay=null;eCat="All";const n=new Da
 $("echips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eCat=b.dataset.c;renderEvents()});
 function renderEvents(finFilter){chips($("echips"),["All",...new Set(EVENTS.map(e=>e.cat))],eCat,t().ecats,EICON);renderCal();
  let list=EVENTS.filter(e=>eCat==="All"||e.cat===eCat),h="";
- if(finFilter){list=list.filter(e=>e.fin===finFilter);h=`<h2 class="wk">🏆 ${esc(dname(BYID[finFilter]))}</h2>`+(list.length?list.map(e=>evCard(e,true)).join(""):`<div class="empty">${t().none}</div>`)}
+ if(finFilter){list=list.filter(e=>e.fin===finFilter);h=`<h2 class="wk">📍 ${esc(dname(BYID[finFilter]))}</h2>`+(list.length?list.map(e=>evCard(e,true)).join(""):`<div class="empty">${t().none}</div>`)}
  else if(selDay){const x=new Date(VY,VM,selDay);list=list.filter(e=>onDate(e,x));h=`<h2 class="wk">${selDay} ${t().monF[VM]}</h2>`+(list.length?list.map(e=>evCard(e,true)).join(""):`<div class="empty">${t().none}</div>`)}
  else{list=list.filter(e=>inMonth(e,VY,VM)).sort((a,b)=>a.s-b.s);
   if(list.length)h=list.map(e=>evCard(e,true)).join("");
