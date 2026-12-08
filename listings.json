@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T08:54:03.703Z",
+ "updatedAt": "2026-12-08T06:03:33.003Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
  "count": 154,
  "listings": [
@@ -1617,25 +1617,6 @@
    "listed": "2026-06-22"
   },
   {
-   "id": "726071",
-   "ref": "CL6589",
-   "url": "https://www.harcourts.co.za/results/retail/for-sale/struisbaai/struisbaai/business/726071/",
-   "title": "181m² Business For Sale in Struisbaai",
-   "headline": "Features Location Finance Well-Established Gift Shop for Sale in the Heart of Struisbaai",
-   "suburb": "Struisbaai",
-   "type": "business",
-   "price": 1950000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": 181,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/commercial/2026/6/20_9e82401229404ab68d008a4abf9e65e1_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-06-19"
-  },
-  {
    "id": "3313663",
    "ref": "RL66997",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/agulhas/agulhas/vacant-land/3313663/",
@@ -2992,6 +2973,25 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
+  },
+  {
+   "id": "726071",
+   "ref": null,
+   "url": "https://www.harcourts.co.za/results/retail/for-sale/struisbaai/struisbaai/business/726071/",
+   "title": "17 Retail Properties For Sale",
+   "headline": "",
+   "suburb": "Struisbaai",
+   "type": "business",
+   "price": 3400000300,
+   "poa": false,
+   "beds": null,
+   "baths": null,
+   "garages": null,
+   "land": null,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
+   "flags": [],
+   "listed": null
   }
  ]
 }
