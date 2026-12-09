@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-08T06:03:33.003Z",
+ "updatedAt": "2026-12-09T03:33:42.180Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 154,
+ "count": 153,
  "listings": [
   {
    "id": "3579989",
@@ -2467,25 +2467,6 @@
    "listed": "2024-09-18"
   },
   {
-   "id": "1610296",
-   "ref": "RL24749",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/1610296/",
-   "title": "617m² Vacant Land For Sale in Struisbaai",
-   "headline": "Features Location Finance Coastal Comfort Awaits!",
-   "suburb": "Struisbaai",
-   "type": "vacant-land",
-   "price": 1295000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 617,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2024/7/20_c905b56f15b3403c8624deee2787ce0b_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2024-07-08"
-  },
-  {
    "id": "1474977",
    "ref": "RL22415",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/agulhas/agulhas/vacant-land/1474977/",
@@ -2975,14 +2956,14 @@
    "listed": "2020-08-28"
   },
   {
-   "id": "726071",
+   "id": "1610296",
    "ref": null,
-   "url": "https://www.harcourts.co.za/results/retail/for-sale/struisbaai/struisbaai/business/726071/",
-   "title": "17 Retail Properties For Sale",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/1610296/",
+   "title": "29 Residential Vacant Land Properties For Sale in Struisbaai, Struisbaai, Western Cape",
    "headline": "",
    "suburb": "Struisbaai",
-   "type": "business",
-   "price": 3400000300,
+   "type": "vacant-land",
+   "price": 1795000892,
    "poa": false,
    "beds": null,
    "baths": null,
@@ -2990,7 +2971,9 @@
    "land": null,
    "floor": null,
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
-   "flags": [],
+   "flags": [
+    "no-transfer-duty"
+   ],
    "listed": null
   }
  ]
