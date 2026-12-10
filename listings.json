@@ -1,8 +1,27 @@
 {
- "updatedAt": "2026-12-09T03:33:42.180Z",
+ "updatedAt": "2026-12-10T07:32:33.998Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 153,
+ "count": 152,
  "listings": [
+  {
+   "id": "3518252",
+   "ref": "RL74365",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/house/3518252/",
+   "title": "3 Bedroom House For Sale in Suiderstrand",
+   "headline": "Features Location Finance Very Neat and Fairly New Home in Suiderstrand",
+   "suburb": "Suiderstrand",
+   "type": "house",
+   "price": 4800000,
+   "poa": false,
+   "beds": 3,
+   "baths": 3,
+   "garages": 2,
+   "land": 605,
+   "floor": 236,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_64857f8eab254e87ad62eec6467db96d_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-12-09"
+  },
   {
    "id": "3579989",
    "ref": "RL76482",
@@ -1404,27 +1423,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/8/20_4686194d6b554b469e88b4cb6d67d717_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-08-17"
-  },
-  {
-   "id": "3397978",
-   "ref": "RL69943",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/house/3397978/",
-   "title": "5 Bedroom House For Sale in Suiderstrand",
-   "headline": "Features Location Finance Rare Architectural Statement in Suiderstrand",
-   "suburb": "Suiderstrand",
-   "type": "house",
-   "price": 24900000,
-   "poa": false,
-   "beds": 5,
-   "baths": 3.5,
-   "garages": 2,
-   "land": 660,
-   "floor": 535,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/8/20_e250951075e2484db8098ad9d266c987_t_c_w_1280_h_720.jpg",
-   "flags": [
-    "no-transfer-duty"
-   ],
-   "listed": "2026-08-10"
   },
   {
    "id": "3357774",
@@ -2954,27 +2952,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
-  },
-  {
-   "id": "1610296",
-   "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/1610296/",
-   "title": "29 Residential Vacant Land Properties For Sale in Struisbaai, Struisbaai, Western Cape",
-   "headline": "",
-   "suburb": "Struisbaai",
-   "type": "vacant-land",
-   "price": 1795000892,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
-   "flags": [
-    "no-transfer-duty"
-   ],
-   "listed": null
   }
  ]
 }
