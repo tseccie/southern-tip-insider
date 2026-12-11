@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-10T07:32:33.998Z",
+ "updatedAt": "2026-12-11T09:05:53.987Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 152,
+ "count": 151,
  "listings": [
   {
    "id": "3518252",
@@ -1961,25 +1961,6 @@
    "listed": "2025-12-17"
   },
   {
-   "id": "2188278",
-   "ref": "RL35519",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/vacant-land/2188278/",
-   "title": "798m² Vacant Land For Sale in Oceanview Heights",
-   "headline": "Features Location Finance Elevated Location with Sea Views",
-   "suburb": "Oceanview Heights",
-   "type": "vacant-land",
-   "price": 1550000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 798,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2025/12/20_8864915c9e5b4db2acf108f5001e6701_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2025-12-17"
-  },
-  {
    "id": "2971466",
    "ref": "RL54964",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/agulhas/agulhas/house/2971466/",
@@ -2753,7 +2734,7 @@
    "garages": null,
    "land": 79007,
    "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2023/9/20_dd757bde086549eeb7813eed8acb9b51_t_c_w_1280_h_720.jpg",
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2023/9/20_224621ab866442e8a560382b18a6bbe5_t_c_w_1280_h_720.jpg",
    "flags": [
     "no-transfer-duty"
    ],
