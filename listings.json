@@ -1,8 +1,27 @@
 {
- "updatedAt": "2026-12-11T09:05:53.987Z",
+ "updatedAt": "2026-12-12T09:20:35.037Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 151,
+ "count": 150,
  "listings": [
+  {
+   "id": "1441721",
+   "ref": "RL21321",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/house/1441721/",
+   "title": "6 Bedroom House For Sale in Oceanview Heights",
+   "headline": "Features Location Finance A Coastal Property Offering Space, Versatility and Income Potential",
+   "suburb": "Oceanview Heights",
+   "type": "house",
+   "price": 6995000,
+   "poa": false,
+   "beds": 6,
+   "baths": 5,
+   "garages": 3,
+   "land": 873,
+   "floor": 477,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_52ed1c092fdb466aa02b1ea2fc696b00_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-12-11"
+  },
   {
    "id": "3518252",
    "ref": "RL74365",
@@ -1805,25 +1824,6 @@
    "listed": "2026-03-31"
   },
   {
-   "id": "3106874",
-   "ref": "RL61252",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3106874/",
-   "title": "4 Bedroom House For Sale in Struisbaai",
-   "headline": "Features Location Finance Bank Assisted Sale - Fully Renovated Home in Struisbaai",
-   "suburb": "Struisbaai",
-   "type": "house",
-   "price": 3900000,
-   "poa": false,
-   "beds": 4,
-   "baths": 3,
-   "garages": 1,
-   "land": 602,
-   "floor": 260,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/3/20_e6de13809d24425385b6c835555238fc_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-03-13"
-  },
-  {
    "id": "3104349",
    "ref": "RL61087",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/vacant-land/3104349/",
@@ -1917,27 +1917,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2025/12/20_f9d44f2f5edf4617895e68f798446dbd_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2025-12-27"
-  },
-  {
-   "id": "3002800",
-   "ref": "RL56447",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3002800/",
-   "title": "4 Bedroom House For Sale in Struisbaai",
-   "headline": "Features Location Finance Modern Coastal Home with Income-Generating Flatlet",
-   "suburb": "Struisbaai",
-   "type": "house",
-   "price": 4750000,
-   "poa": false,
-   "beds": 4,
-   "baths": 4,
-   "garages": 2,
-   "land": 569,
-   "floor": 356,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2025/12/20_4627f146f7df453abf97ef9db0bc2830_t_c_w_1280_h_720.jpg",
-   "flags": [
-    "no-transfer-duty"
-   ],
-   "listed": "2025-12-18"
   },
   {
    "id": "2971449",
