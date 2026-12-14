@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """
-HOMES SITE BUILDER - runs every night on GitHub Actions.
+SOUTHERN TIP INSIDER - FULL PROPERTY DETAILS + SEARCH (runs every night on GitHub Actions)
 
-Reads Ronel Breedt's current Harcourts Cape Agulhas listings, downloads ALL the
-photos shown on each listing, and builds a complete mobile-friendly website
-(overview page with filters + one full page per property) into the  homes/  folder.
-Netlify then publishes that folder automatically.
+Reads the current Harcourts Cape Agulhas branch listings (Struisbaai incl. Oceanview Heights
+& Langezandt, L'Agulhas and Suiderstrand), opens every listing, downloads ALL its photos and
+builds a full detail page for each property (photo gallery, description, features, specs),
+plus a searchable overview page. Netlify publishes the result as part of the Insider site
+under /homes/.
 
 Output (all inside homes/):
-  index.html                    overview with filters
-  property/<ref>/index.html     full detail page + photo gallery
-  img/<ref>/...                 every photo (full size, thumbnail, cover)
-  assets/                       style, script, logo, Deaudette's photo
-  listings.json                 the data behind the site
+  index.html                  overview with search + filters (shareable links)
+  property/<ref>/index.html   full detail page + photo gallery
+  img/<ref>/...               every photo (full size, thumbnail, cover)
+  assets/                     style, script, logo, Deaudette's photo
+  listings.json               the full data (description, features, specs, photos)
+  links.json                  Harcourts listing id -> detail page address
+
+This does NOT touch the app's own listings.json or its scraper.
 """
 import glob, hashlib, html, io, json, os, re, shutil, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -29,28 +33,28 @@ except Exception:
     pass
 
 # =============================================================== SETTINGS
-AGENT_URL = "https://www.harcourts.co.za/results/agent/11834/"      # Ronel Breedt
+BRANCH_URL = "https://www.harcourts.co.za/results/branch/1414/"      # Harcourts Cape Agulhas
 BASE = "https://www.harcourts.co.za"
 
 CONTACT_NAME = "Deaudette Louw"
-CONTACT_ROLE = "Property Practitioner · Harcourts Cape Agulhas"
 CONTACT_PHONE_DISPLAY = "084 608 3407"
 CONTACT_PHONE_INTL = "27846083407"                     # for tel: and WhatsApp
 CONTACT_EMAIL = "deaudette.louw@harcourts.co.za"
 CONTACT_FFC = "FFC 202634112960000"
-LISTING_AGENT_LINE = "Listed by Ronel Breedt · marketed in co-operation with Deaudette Louw"
 
-SITE_TITLE = "Homes & Stands for Sale · Southern Tip"
-SITE_URL = ""            # e.g. "https://yoursite.netlify.app/homes"  (no slash at the end).
-                         # Needed so Facebook shows the cover photo when you share a link.
-
+SITE_URL = "https://southerntipinsider-struisbaai-agulhas.netlify.app/homes"   # no slash at the end
 INCLUDE_UNDER_OFFER = True      # show "Under offer" listings with a ribbon
-ONLY_AREAS = None               # None = every area. Or e.g. ["Struisbaai", "Agulhas"]
-MAX_PHOTOS = 60                 # safety limit per property
+MAX_PHOTOS = 40                 # safety limit per property
+FULL_W, THUMB_W, COVER_W = 1200, 220, 640
 OUT = "homes"
 DEBUG = ".homes-debug"
 LOGO_SRC = "assets/harcourts-logo.png"
 HEADSHOT_SRC = "assets/deaudette.jpg"
+
+TOWN_OK = re.compile(r"struisbaai|agulhas|suiderstrand|oceanview|langezandt", re.I)
+TOWN_NO = re.compile(r"bredasdorp|napier|arniston|waenhuiskrans|elim|swellendam|protem|zoetendals", re.I)
+
+PRICE_STEPS = [500000, 1000000, 1500000, 2000000, 2500000, 3000000, 3500000, 4000000, 5000000, 7000000, 10000000]
 
 HEAD = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/124 Safari/537.36",
@@ -70,8 +74,8 @@ def get(url, **kw):
             print(f"  HTTP {r.status_code} for {url}")
             if r.status_code in (403, 404):
                 break
-        except Exception as e:
-            print(f"  error {e} for {url}")
+        except Exception as ex:
+            print(f"  error {ex} for {url}")
         time.sleep(2)
     return None
 
@@ -81,12 +85,13 @@ LISTING_RE = re.compile(r"/results/residential/for-sale/[^\"'\s?#]+?/(\d{5,})/?"
 
 
 def find_listing_links(page_html):
-    """{id: (url, card_text)}. The card text only ever comes from a container that holds
-    ONE listing, so prices/status can never leak in from the neighbouring card."""
+    """{id: (url, card_text)}. Card text only ever comes from a container holding ONE listing,
+    so a price or status can never leak in from the neighbouring card."""
     soup = BeautifulSoup(page_html, "html.parser")
 
     def ids_in(node):
-        return {m.group(1) for a in node.find_all("a", href=True) for m in [LISTING_RE.search(a["href"])] if m}
+        return {m.group(1) for a in node.find_all("a", href=True)
+                for m in [LISTING_RE.search(a["href"])] if m}
 
     found = {}
     for a in soup.find_all("a", href=True):
@@ -100,7 +105,7 @@ def find_listing_links(page_html):
             if len(text) >= 25 or node.parent is None:
                 break
             if ids_in(node.parent) - {lid}:
-                break                      # parent holds other listings too - stop here
+                break
             node = node.parent
             text = node.get_text(" ", strip=True)
         url = urljoin(BASE, a["href"])
@@ -110,20 +115,27 @@ def find_listing_links(page_html):
 
 
 def collect_listings():
-    all_links, page = {}, 1
-    while page <= 10:
-        url = AGENT_URL if page == 1 else f"{AGENT_URL}?page={page}"
-        print(f"Results page {page}")
-        r = get(url)
-        if r is None:
-            break
-        links = find_listing_links(r.text)
-        new = {k: v for k, v in links.items() if k not in all_links}
-        print(f"  {len(links)} listings on page, {len(new)} new")
-        if not new:
-            break
-        all_links.update(new)
-        page += 1
+    all_links = {}
+    for style in ("?page={}", "?pg={}", "page-{}/"):
+        added_beyond_first = 0
+        for page in range(1, 31):
+            url = BRANCH_URL if page == 1 else BRANCH_URL + style.format(page)
+            if page == 1 and all_links:
+                continue                      # page 1 already collected with the first style
+            print(f"Results page {page} ({style})")
+            r = get(url)
+            if r is None:
+                break
+            links = find_listing_links(r.text)
+            new = {k: v for k, v in links.items() if k not in all_links}
+            print(f"  {len(links)} listings on page, {len(new)} new")
+            if not new:
+                break
+            all_links.update(new)
+            if page > 1:
+                added_beyond_first += len(new)
+        if added_beyond_first:
+            break                             # this paging style works
     return all_links
 
 
@@ -166,8 +178,7 @@ CUT_RE = re.compile(r"(?i)(similar|related|nearby|other|more)\s+(properties|list
 
 def normalise_html(raw):
     s = raw.replace("\\/", "/").replace("\\u002F", "/").replace("\\u002f", "/")
-    s = s.replace("&amp;", "&")
-    return s
+    return s.replace("&amp;", "&")
 
 
 def photo_key(url):
@@ -179,7 +190,7 @@ def photo_key(url):
 
 
 def find_photos(raw_html, og_image=None):
-    """Return an ordered list of photos: [{'key':..., 'variants':[urls best-first]}]"""
+    """Ordered list of this property's photos: [{'key':..., 'variants':[urls, best first]}]"""
     s = normalise_html(raw_html)
     m = CUT_RE.search(s)
     if m:
@@ -200,25 +211,29 @@ def find_photos(raw_html, og_image=None):
         if u not in groups[k]:
             groups[k].append(u)
 
+    def width(u):
+        mm = SIZE_SUFFIX_RE.search(u)
+        return int(mm.group(1)) if mm else 99999        # no size suffix = the original
+
     photos = []
     for k in order[:MAX_PHOTOS]:
-        variants = groups[k]
-
-        def width(u):
-            m2 = SIZE_SUFFIX_RE.search(u)
-            return int(m2.group(1)) if m2 else 99999      # no suffix = original
-        variants = sorted(variants, key=width, reverse=True)
-        # also try the original (suffix removed) in common formats
+        variants = sorted(groups[k], key=width, reverse=True)
         extra = []
-        for u in variants:
-            if SIZE_SUFFIX_RE.search(u):
-                stem = SIZE_SUFFIX_RE.sub("", u.split("?")[0])
-                root, ext = os.path.splitext(stem)
-                for e in (".jpg", ".jpeg", ".png", ".webp", ext):
-                    cand = root + e
+        for u in variants[:2]:
+            stem = u.split("?")[0]
+            root, ext = os.path.splitext(stem)
+            for e2 in (".jpg", ".jpeg", ".webp", ".png"):          # same size, other format
+                cand = root + e2
+                if cand not in variants and cand not in extra:
+                    extra.append(cand)
+            if SIZE_SUFFIX_RE.search(u):                           # the original, no size suffix
+                base = SIZE_SUFFIX_RE.sub("", stem)
+                r0 = os.path.splitext(base)[0]
+                for e2 in (".jpg", ".jpeg", ".png", ".webp", ".avif"):
+                    cand = r0 + e2
                     if cand not in variants and cand not in extra:
                         extra.append(cand)
-        photos.append({"key": k, "variants": (variants[:1] + extra[:4] + variants[1:3])[:6]})
+        photos.append({"key": k, "variants": (variants[:1] + extra[:6] + variants[1:3])[:9]})
     return photos
 
 
@@ -226,6 +241,8 @@ def find_photos(raw_html, og_image=None):
 SECTION_HEADS = ["Interior", "Exterior", "Scenery / Views", "Sizes", "Additional Amenities",
                  "Security", "Other", "Features"]
 SKIP_FEATURES = re.compile(r"^(Land Size|Floor Size|Sizes)\b", re.I)
+SEA_RE = re.compile(r"sea[\s-]*view|ocean[\s-]*view|views?\s+(?:of|over)\s+(?:the\s+)?(?:sea|ocean)|"
+                    r"sea\s+and\s+mountain|\bsea\b.{0,20}\bviews?\b", re.I)
 
 
 def clean_lines(soup):
@@ -259,6 +276,8 @@ def parse_features(lines):
             feats.setdefault(cur, [])
             continue
         if SKIP_FEATURES.match(l) or re.fullmatch(r"[\d.,\s]+m²", l):
+            continue
+        if re.fullmatch(r"(?i)on show", l):                 # the app never shows "On show"
             continue
         feats.setdefault(cur, []).append(l)
     return {k: v for k, v in feats.items() if v and k != "Sizes"}
@@ -305,6 +324,7 @@ def parse_detail(lid, url, card_text):
     sold = status_word.lower() == "sold" or re.search(r"\bSold in\b", title) is not None
     under_offer = bool(re.search(r"under offer", head, re.I) or re.search(r"under offer", card_text, re.I))
     reduced = bool(re.search(r"\breduced\b", head, re.I) or re.search(r"\breduced\b", card_text, re.I))
+    no_duty = bool(re.search(r"no transfer duty", head + " " + card_text, re.I))
 
     price = (extract_price(card_text) or extract_price(title) or extract_price(og_desc)
              or extract_price(head) or extract_price(flat[:6000]))
@@ -346,18 +366,26 @@ def parse_detail(lid, url, card_text):
         cand = lines[ref_idx - 1]
         if (5 < len(cand) < 140 and not re.search(r"R\s?\d", cand) and "Bedroom" not in cand
                 and not re.match(r"^\d+(\.\d)?\s+(Bed|Bath|Park|Garage)", cand, re.I)
-                and not re.fullmatch(r"(?i)(under offer|reduced|new|sold|exclusive mandate|private sale)", cand)):
+                and not re.fullmatch(r"(?i)(under offer|reduced|new|sold|exclusive mandate|private sale|"
+                                     r"on show|sole mandate)", cand)):
             headline = cand
 
     ptype = re.sub(r"^\d+\s*Bedrooms?\s*", "", desc)
     ptype = re.sub(r"^[\d.,\s]*m²\s*", "", ptype).strip() or desc
 
+    description = parse_description(lines, og_desc)
+    scenery = " ".join(features.get("Scenery / Views", []))
+    sea_view = bool(SEA_RE.search(" ".join([headline, feat_text] + description))
+                    or re.search(r"\b(sea|ocean)\b", scenery, re.I))
+    pet = bool(re.search(r"pet[\s-]*friendly", feat_text + " " + " ".join(description), re.I))
+
     return dict(id=lid, ref=web_ref, title=title, desc=desc, type=ptype, area=area, price=price,
                 bed=bed.group(1) if bed else "", bath=bath.group(1) if bath else "",
                 park=park.group(1) if park else "", garage=garage.group(1) if garage else "",
                 land=land, floor=floor, rates=rates, levies=levies, date_listed=date_listed,
-                headline=headline, description=parse_description(lines, og_desc), features=features,
-                sold=sold, under_offer=under_offer, reduced=reduced,
+                headline=headline, description=description, features=features,
+                sold=sold, under_offer=under_offer, reduced=reduced, no_duty=no_duty,
+                sea_view=sea_view, pet_friendly=pet,
                 photos=photos, _source=url, _raw=raw)
 
 
@@ -370,10 +398,10 @@ def save_jpg(img, path, max_w, quality):
 
 
 def fetch_image(variants):
-    """Try variants best-first; return the widest PIL image found (stop early if >= 1200px)."""
+    """Try the variants best-first; return the widest picture found (stop early once >= 1000px)."""
     best = None
     for u in variants:
-        r = get(u, headers={"Referer": BASE + "/"})
+        r = get(u, headers={"Referer": BASE + "/", "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"})
         if r is None:
             continue
         try:
@@ -382,7 +410,7 @@ def fetch_image(variants):
             continue
         if best is None or im.width > best.width:
             best = im
-        if best.width >= 1200:
+        if best.width >= 1000:
             break
     return best
 
@@ -397,10 +425,10 @@ def process_photo(args):
     im = fetch_image(photo["variants"])
     if im is None:
         return None
-    save_jpg(im, full, 1400, 80)
-    save_jpg(im, small, 240, 70)
+    save_jpg(im, full, FULL_W, 72)
+    save_jpg(im, small, THUMB_W, 65)
     if need_cover:
-        save_jpg(im, cover, 720, 78)
+        save_jpg(im, cover, COVER_W, 74)
     return h
 
 
@@ -411,13 +439,10 @@ def download_listing_photos(l):
     with ThreadPoolExecutor(max_workers=6) as ex:
         hashes = list(ex.map(process_photo, jobs))
     ok = [h for h in hashes if h]
-    # first good photo needs a cover
     if ok:
         c = os.path.join(folder, f"{ok[0]}_c.jpg")
         if not os.path.exists(c):
-            im = Image.open(os.path.join(folder, f"{ok[0]}.jpg"))
-            save_jpg(im, c, 720, 78)
-    # tidy: remove files no longer used
+            save_jpg(Image.open(os.path.join(folder, f"{ok[0]}.jpg")), c, COVER_W, 74)
     keep = set()
     for h in ok:
         keep |= {f"{h}.jpg", f"{h}_s.jpg"}
@@ -429,92 +454,190 @@ def download_listing_photos(l):
     return ok
 
 
-# =============================================================== HTML
+# =============================================================== TEXT HELPERS (English / Afrikaans)
+AF_WORDS = [("Bedrooms", "Slaapkamers"), ("Bedroom", "Slaapkamer"), ("Vacant Land", "Onbeboude grond"),
+            ("Townhouse", "Dorpshuis"), ("Apartment", "Woonstel"), ("House", "Huis"),
+            ("Industrial Property", "Industriële eiendom"), ("Commercial Property", "Kommersiële eiendom"),
+            ("Farm", "Plaas"), ("Cluster", "Kompleks"), ("Flat", "Woonstel"), ("Duplex", "Dupleks")]
+AF_HEADS = {"Interior": "Binnekant", "Exterior": "Buitekant", "Scenery / Views": "Uitsig",
+            "Additional Amenities": "Bykomende geriewe", "Features": "Kenmerke",
+            "Security": "Sekuriteit", "Other": "Ander"}
+
+
+def af(s):
+    for en_, af_ in AF_WORDS:
+        s = s.replace(en_, af_)
+    return s
+
+
+def e(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def T(en, af_=None, tag="span", cls="", extra=""):
+    """Text that switches between English and Afrikaans (the JS reads data-en / data-af)."""
+    af_ = en if af_ is None else af_
+    c = f' class="{cls}"' if cls else ""
+    return f'<{tag}{c} data-en="{e(en)}" data-af="{e(af_)}"{extra}>{e(en)}</{tag}>'
+
+
+def town_of(area):
+    a = (area or "").lower()
+    if "suiderstrand" in a:
+        return "Suiderstrand"
+    if "agulhas" in a and "struisbaai" not in a:
+        return "L’Agulhas"
+    return "Struisbaai"
+
+
+def area_label(area):
+    a = (area or "").lower()
+    if "oceanview" in a:
+        return "Oceanview Heights, Struisbaai"
+    if "langezandt" in a:
+        return "Langezandt, Struisbaai"
+    if "agulhas" in a and "struisbaai" not in a:
+        return "L’Agulhas"
+    return area
+
+
+def fmt_date(iso, lang="en"):
+    try:
+        d = datetime.strptime(iso, "%Y-%m-%d")
+    except Exception:
+        return ""
+    if lang == "af":
+        mon = ["Januarie", "Februarie", "Maart", "April", "Mei", "Junie", "Julie", "Augustus",
+               "September", "Oktober", "November", "Desember"][d.month - 1]
+        return f"{d.day} {mon} {d.year}"
+    return d.strftime("%d %B %Y").lstrip("0")
+
+
+def is_new(l):
+    try:
+        d = datetime.strptime(l["date_listed"], "%Y-%m-%d").replace(tzinfo=SAST)
+        return (datetime.now(SAST) - d).days <= 14
+    except Exception:
+        return False
+
+
+def price_text(l):
+    return l["price"] or "Price on request"
+
+
+def price_span(l):
+    return T(price_text(l), l["price"] or "Prys op aanvraag", cls="pv")
+
+
+def title_pair(l):
+    return l["desc"], af(l["desc"])
+
+
+def step_label(v):
+    m = v / 1000000
+    return f"R{m:g}m"
+
+
+# =============================================================== CSS / JS
 CSS = r"""
-:root{--navy:#001F49;--cyan:#00AEEF;--light:#E8F6FD;--ink:#12243f;--mute:#5b6b82;--line:#dbe6f0;--bg:#f5f9fc}
+:root{--navy:#001F49;--navy2:#062a5e;--navy3:#0b3a7a;--cyan:#00AEEF;--ink:#ffffff;--mute:#a9bdd8;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--navy);line-height:1.5}
 a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
-.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.top .in{max-width:1200px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:14px}
-.top img.logo{height:44px;width:auto}
-.top .sp{flex:1}
-.top .who{display:flex;align-items:center;gap:10px;font-size:14px}
-.top .who img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--cyan)}
-.top .who b{display:block;line-height:1.1}.top .who span{color:#9fdcf7;font-size:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:15px;border:0;cursor:pointer}
-.btn.cyan{background:var(--cyan);color:#00152f}.btn.wa{background:#25D366;color:#06301a}.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.top{background:var(--navy);position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.top .in{max-width:1200px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.02em}
+.brand img{width:36px;height:36px;border-radius:8px}
+.brand span{font-size:15px;line-height:1.1}.brand small{display:block;color:var(--cyan);font-size:11px;font-weight:600}
+.top img.logo{height:36px;width:auto;border-radius:4px}
+.sp{flex:1}
+.who{display:flex;align-items:center;gap:9px;font-size:13px}
+.who img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--cyan)}
+.who b{display:block;line-height:1.1}.who span{color:var(--mute);font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:15px;border:0;cursor:pointer;font-family:inherit}
+.btn.cyan{background:var(--cyan);color:#00152f}.btn.wa{background:#25D366;color:#06301a}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
 .btn.sm{padding:8px 14px;font-size:14px}
-.hero{background:linear-gradient(135deg,var(--navy),#06336e);color:#fff;padding:34px 16px 26px}
+.lang{background:transparent;border:1.5px solid var(--cyan);color:var(--cyan);border-radius:8px;font-weight:800;padding:6px 10px;cursor:pointer;font-family:inherit}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy3));padding:34px 16px 26px}
 .hero .in{max-width:1200px;margin:auto}
 .hero h1{margin:0 0 6px;font-size:clamp(24px,4.5vw,40px);line-height:1.15}
 .hero p{margin:0;color:#bfe8fb;font-size:clamp(15px,2.2vw,18px)}
-.wrap{max-width:1200px;margin:auto;padding:18px 16px 90px}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.wrap{max-width:1200px;margin:auto;padding:18px 16px 96px}
+.filters{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 16px;display:grid;gap:12px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;color:var(--navy);font-weight:600}
-.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.filters select,.filters input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;background:#fff;color:var(--ink)}
-.filters input{min-width:150px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;color:#fff;font-weight:600;font-family:inherit}
+.chip.on{background:var(--cyan);border-color:var(--cyan);color:#00152f}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);min-width:120px}
+.fld.grow{flex:1;min-width:180px}
+.filters select,.filters input[type=search]{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;background:var(--navy);color:#fff;font-family:inherit;width:100%}
+.filters input::placeholder{color:var(--mute)}
+.ticks{display:flex;flex-wrap:wrap;gap:8px}
+.tick{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;user-select:none}
+.tick input{accent-color:var(--cyan);width:16px;height:16px;margin:0}
+.tick:has(input:checked){border-color:var(--cyan);background:rgba(0,174,239,.16)}
+.actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
 .count{margin:0 0 12px;color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-.card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,31,73,.15)}
-.card .ph{position:relative;aspect-ratio:3/2;background:var(--light)}
+.card{background:var(--navy2);border-radius:16px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.card .ph{position:relative;aspect-ratio:3/2;background:var(--navy3)}
 .card .ph img{width:100%;height:100%;object-fit:cover}
-.badge{position:absolute;left:10px;top:10px;background:var(--cyan);color:#00152f;font-weight:800;font-size:12px;letter-spacing:.04em;padding:4px 10px;border-radius:999px;text-transform:uppercase}
-.badge.uo{background:#ffb703}.badge.rd{background:#ff6b6b;color:#fff}
-.badge + .badge{top:40px}
-.count-pill{position:absolute;right:10px;bottom:10px;background:rgba(0,31,73,.85);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.badges{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.badge{background:var(--cyan);color:#00152f;font-weight:800;font-size:12px;letter-spacing:.04em;padding:4px 10px;border-radius:999px;text-transform:uppercase}
+.badge.uo{background:#ffb703}.badge.rd{background:#ff6b6b;color:#fff}.badge.nd{background:#fff;color:var(--navy)}
+.count-pill{position:absolute;right:10px;bottom:10px;background:rgba(0,21,47,.85);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
 .card .bd{padding:12px 14px 14px}
-.price{font-size:22px;font-weight:800;color:var(--navy)}
+.price{font-size:22px;font-weight:800;color:var(--cyan)}
 .card .t{font-weight:600;margin-top:2px}.card .ar{color:var(--mute);font-size:14px}
-.facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px;color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}
 .facts span{display:inline-flex;align-items:center;gap:5px}
 .facts svg{width:17px;height:17px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .empty{padding:40px;text-align:center;color:var(--mute);display:none}
-.back{display:inline-block;margin:6px 0 12px;color:var(--navy);font-weight:600}
+.back{display:inline-block;margin:6px 16px 12px 0;color:var(--cyan);font-weight:600}
 .g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:22px;align-items:start}
-.stage{position:relative;background:#0b1b33;border-radius:16px;overflow:hidden;aspect-ratio:3/2;cursor:zoom-in}
+.stage{position:relative;background:#00122b;border-radius:16px;overflow:hidden;aspect-ratio:3/2;cursor:zoom-in}
 .stage img{width:100%;height:100%;object-fit:contain}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--navy);font-size:22px;cursor:pointer;font-weight:700}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:22px;cursor:pointer;font-weight:700}
 .nav.p{left:10px}.nav.n{right:10px}
-.counter{position:absolute;right:10px;bottom:10px;background:rgba(0,31,73,.85);color:#fff;border-radius:999px;font-size:13px;padding:3px 10px}
+.counter{position:absolute;right:10px;bottom:10px;background:rgba(0,21,47,.85);color:#fff;border-radius:999px;font-size:13px;padding:3px 10px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x proximity}
 .thumbs button{flex:0 0 auto;border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:none;scroll-snap-align:start}
 .thumbs button.on{border-color:var(--cyan)}
 .thumbs img{width:96px;height:68px;object-fit:cover}
-.side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:76px}
-.side .price{font-size:30px}
-.side h1{font-size:20px;margin:4px 0 0}
-.side .ar{color:var(--mute)}
+.side{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:70px}
+.side .price{font-size:30px}.side h1{font-size:20px;margin:4px 0 0}.side .ar{color:var(--mute)}
 .kf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.kf div{background:var(--light);border-radius:10px;padding:9px 6px;text-align:center}
-.kf b{display:block;font-size:19px;color:var(--navy)}.kf span{font-size:12px;color:var(--mute)}
+.kf div{background:var(--navy);border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center}
+.kf b{display:block;font-size:19px;color:var(--cyan)}.kf span{font-size:12px;color:var(--mute)}
 .agent{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 .agent img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--cyan)}
 .agent b{display:block}.agent span{color:var(--mute);font-size:13px}
 .cta{display:grid;gap:8px;margin-top:12px}
-.sec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px}
-.sec h2{margin:0 0 10px;font-size:20px;color:var(--navy)}.sec h3{margin:16px 0 6px;font-size:15px;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.sec{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px}
+.sec h2{margin:0 0 10px;font-size:20px;color:var(--cyan)}
+.sec h3{margin:16px 0 6px;font-size:14px;color:var(--cyan);text-transform:uppercase;letter-spacing:.06em}
 .sec p{margin:0 0 10px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.tags li{background:var(--light);border-radius:8px;padding:5px 10px;font-size:14px}
+.tags li{background:var(--navy);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px}
 table.d{width:100%;border-collapse:collapse}
 table.d td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
 table.d td:first-child{color:var(--mute);width:42%}
-.foot{background:var(--navy);color:#bfe8fb;margin-top:30px;padding:26px 16px;font-size:13px}
-.foot .in{max-width:1200px;margin:auto}.foot b{color:#fff}
+.foot{background:#00152f;color:var(--mute);margin-top:30px;padding:26px 16px;font-size:13px;border-top:1px solid var(--line)}
+.foot .in{max-width:1200px;margin:auto}.foot b{color:#fff}.foot img{height:38px;margin-bottom:10px;border-radius:4px}
 .bar{display:none}
-.lb{position:fixed;inset:0;background:rgba(2,10,24,.96);z-index:100;display:none;align-items:center;justify-content:center}
+.lb{position:fixed;inset:0;background:rgba(0,10,24,.97);z-index:100;display:none;align-items:center;justify-content:center}
 .lb.on{display:flex}.lb img{max-width:96vw;max-height:90vh;object-fit:contain}
 .lb .x{position:absolute;top:12px;right:14px;background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
-.lb .nav{background:rgba(255,255,255,.15);color:#fff}
+.lb .nav{background:rgba(255,255,255,.18);color:#fff}
 .lb .cnt{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#cfe;font-size:14px}
 @media(max-width:900px){
  .g2{grid-template-columns:1fr}.side{position:static}
- .top .who span,.top .who b{display:none}
- .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px;box-shadow:0 -4px 16px rgba(0,0,0,.18);z-index:40}
+ .who div,.brand span,.top img.logo{display:none}
+ .fld{min-width:calc(50% - 6px);flex:1}.fld.grow{min-width:100%}
+ .actions{margin-left:0;width:100%}.actions .btn{flex:1}
+ .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;background:var(--navy);border-top:1px solid var(--line);padding:10px 12px;z-index:40}
  .bar .btn{padding:13px 8px}
 }
 """
@@ -522,41 +645,103 @@ table.d td:first-child{color:var(--mute);width:42%}
 JS = r"""
 (function(){
  var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return [].slice.call((c||document).querySelectorAll(s))};
- /* ---------- overview filters ---------- */
+ var lang='en';
+ try{lang=localStorage.getItem('sti-lang')||((navigator.language||'').toLowerCase().indexOf('af')===0?'af':'en')}catch(e){}
+ var onLang=[];
+ function setLang(l){
+  lang=l;try{localStorage.setItem('sti-lang',l)}catch(e){}
+  document.documentElement.lang=l;
+  $$('[data-en]').forEach(function(x){x.textContent=x.getAttribute('data-'+l)});
+  $$('[data-wa-en]').forEach(function(a){a.href=a.getAttribute('data-wa-'+l)});
+  $$('[data-ph-en]').forEach(function(i){i.placeholder=i.getAttribute('data-ph-'+l)});
+  $$('.langbtn').forEach(function(b){b.textContent=l==='af'?'EN':'AF'});
+  onLang.forEach(function(f){f()});
+ }
+ $$('.langbtn').forEach(function(b){b.addEventListener('click',function(){setLang(lang==='af'?'en':'af')})});
+
+ /* ---------- overview: search + filters (kept in the page link so they can be shared) ---------- */
  var grid=$('#grid');
  if(grid){
-  var cards=$$('.card',grid),state={area:'all',type:'all',sort:'price-asc',q:'',beds:0,max:0};
-  var cnt=$('#count'),empty=$('#empty');
+  var cards=$$('.card',grid),shown=0,cnt=$('#count'),empty=$('#empty');
+  var DEF={town:'all',type:'all',sort:'price-asc',q:'',beds:0,baths:0,min:0,max:0,f:[]};
+  var state=JSON.parse(JSON.stringify(DEF));
+  function label(){cnt.textContent=shown+(lang==='af'?(shown===1?' eiendom':' eiendomme'):(shown===1?' property':' properties'))}
+  function pass(c){
+   var d=c.dataset,p=+d.price||0;
+   if(state.town!=='all'&&d.town!==state.town)return false;
+   if(state.type!=='all'&&d.type!==state.type)return false;
+   if(state.beds&&(+d.beds||0)<state.beds)return false;
+   if(state.baths&&(+d.baths||0)<state.baths)return false;
+   if((state.min||state.max)&&!p)return false;
+   if(state.min&&p<state.min)return false;
+   if(state.max&&p>state.max)return false;
+   if(state.q&&d.search.indexOf(state.q)<0)return false;
+   for(var i=0;i<state.f.length;i++){
+    var f=state.f[i];
+    if(f==='hideuo'){if(d.uo==='1')return false}
+    else if((' '+d.flags+' ').indexOf(' '+f+' ')<0)return false;
+   }
+   return true;
+  }
+  function syncUrl(){
+   var p=new URLSearchParams();
+   ['town','type','q'].forEach(function(k){if(state[k]&&state[k]!==DEF[k])p.set(k,state[k])});
+   ['beds','baths','min','max'].forEach(function(k){if(state[k])p.set(k,state[k])});
+   if(state.sort!==DEF.sort)p.set('sort',state.sort);
+   if(state.f.length)p.set('f',state.f.join(','));
+   var qs=p.toString();
+   try{history.replaceState(null,'',qs?('?'+qs):location.pathname)}catch(e){}
+  }
   function apply(){
-   var shown=0;
-   cards.forEach(function(c){
-    var ok=(state.area==='all'||c.dataset.area===state.area)&&(state.type==='all'||c.dataset.type===state.type)
-     &&(!state.beds||(+c.dataset.beds||0)>=state.beds)&&(!state.max||(+c.dataset.price>0&&+c.dataset.price<=state.max))
-     &&(!state.q||c.dataset.search.indexOf(state.q)>-1);
-    c.style.display=ok?'':'none';if(ok)shown++;
-   });
-   var vis=cards.filter(function(c){return c.style.display!=='none'});
-   vis.sort(function(a,b){
+   shown=0;
+   cards.forEach(function(c){var ok=pass(c);c.style.display=ok?'':'none';if(ok)shown++});
+   cards.filter(function(c){return c.style.display!=='none'}).sort(function(a,b){
     if(state.sort==='price-asc')return (+a.dataset.price||9e12)-(+b.dataset.price||9e12);
     if(state.sort==='price-desc')return (+b.dataset.price||0)-(+a.dataset.price||0);
     return (b.dataset.date||'').localeCompare(a.dataset.date||'');
    }).forEach(function(c){grid.appendChild(c)});
-   cnt.textContent=shown+(shown===1?' property':' properties');
-   empty.style.display=shown?'none':'block';
+   label();empty.style.display=shown?'none':'block';syncUrl();
+  }
+  onLang.push(label);
+  function chipsFromState(){
+   $$('.chips').forEach(function(box){
+    var k=box.dataset.k,hit=false;
+    $$('.chip',box).forEach(function(x){var on=x.dataset.v===state[k];x.classList.toggle('on',on);if(on)hit=true});
+    if(!hit){state[k]='all';var a=$('.chip[data-v="all"]',box);if(a)a.classList.add('on')}
+   });
+   ['beds','baths','min','max','sort'].forEach(function(k){var s=$('#'+k);if(s)s.value=String(state[k])});
+   if($('#q'))$('#q').value=state.q;
+   $$('.tick input').forEach(function(i){i.checked=state.f.indexOf(i.dataset.f)>-1});
   }
   $$('.chips').forEach(function(box){
    box.addEventListener('click',function(e){
     var b=e.target.closest('.chip');if(!b)return;
-    $$('.chip',box).forEach(function(x){x.classList.remove('on')});b.classList.add('on');
-    state[box.dataset.k]=b.dataset.v;apply();
+    state[box.dataset.k]=b.dataset.v;chipsFromState();apply();
    });
   });
+  ['beds','baths','min','max'].forEach(function(k){$('#'+k).addEventListener('change',function(e){state[k]=+e.target.value||0;apply()})});
   $('#sort').addEventListener('change',function(e){state.sort=e.target.value;apply()});
-  $('#beds').addEventListener('change',function(e){state.beds=+e.target.value;apply()});
-  $('#max').addEventListener('change',function(e){state.max=+e.target.value;apply()});
   $('#q').addEventListener('input',function(e){state.q=e.target.value.toLowerCase().trim();apply()});
-  apply();
+  $$('.tick input').forEach(function(i){i.addEventListener('change',function(){
+   state.f=$$('.tick input').filter(function(x){return x.checked}).map(function(x){return x.dataset.f});apply()})});
+  $('#clear').addEventListener('click',function(){state=JSON.parse(JSON.stringify(DEF));chipsFromState();apply()});
+  var shb=$('#sharef');
+  if(shb)shb.addEventListener('click',function(){
+   var d={title:document.title,url:location.href},o=shb.textContent;
+   if(navigator.share){navigator.share(d).catch(function(){})}
+   else if(navigator.clipboard){navigator.clipboard.writeText(d.url);shb.textContent=lang==='af'?'Skakel gekopieer ✓':'Link copied ✓';setTimeout(function(){shb.textContent=o},2000)}
+  });
+  /* read filters from the link */
+  var u=new URLSearchParams(location.search);
+  if(u.get('town'))state.town=u.get('town');
+  if(u.get('type'))state.type=u.get('type');
+  if(u.get('q'))state.q=u.get('q').toLowerCase();
+  ['beds','baths','min','max'].forEach(function(k){if(u.get(k))state[k]=+u.get(k)||0});
+  if(u.get('sort'))state.sort=u.get('sort');
+  if(u.get('f'))state.f=u.get('f').split(',').filter(Boolean);
+  chipsFromState();apply();
  }
+
  /* ---------- gallery ---------- */
  var stage=$('#stage');
  if(stage){
@@ -582,7 +767,7 @@ JS = r"""
   var sx=null;[stage,lb].forEach(function(el){
    el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
    el.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;
-    if(Math.abs(dx)>45){show(i+(dx<0?1:-1));e.preventDefault&&0}sx=null},{passive:true});
+    if(Math.abs(dx)>45){show(i+(dx<0?1:-1))}sx=null},{passive:true});
   });
   if(thumbs.length<2){$$('.nav').forEach(function(b){b.style.display='none'})}
   show(0);
@@ -591,8 +776,9 @@ JS = r"""
  if(sh)sh.addEventListener('click',function(){
   var d={title:document.title,url:location.href};
   if(navigator.share){navigator.share(d).catch(function(){})}
-  else if(navigator.clipboard){navigator.clipboard.writeText(d.url);sh.textContent='Link copied ✓'}
+  else if(navigator.clipboard){navigator.clipboard.writeText(d.url);sh.textContent=lang==='af'?'Skakel gekopieer ✓':'Link copied ✓'}
  });
+ setLang(lang);
 })();
 """
 
@@ -602,25 +788,7 @@ ICON_CAR = '<svg viewBox="0 0 24 24"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a
 ICON_SIZE = '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>'
 
 
-def e(s):
-    return html.escape(str(s or ""), quote=True)
-
-
-def fmt_date(iso):
-    try:
-        return datetime.strptime(iso, "%Y-%m-%d").strftime("%d %B %Y").lstrip("0")
-    except Exception:
-        return ""
-
-
-def is_new(l):
-    try:
-        d = datetime.strptime(l["date_listed"], "%Y-%m-%d").replace(tzinfo=SAST)
-        return (datetime.now(SAST) - d).days <= 14
-    except Exception:
-        return False
-
-
+# =============================================================== HTML
 def head_html(title, desc, rel, og_image="", url=""):
     og = ""
     if SITE_URL:
@@ -631,182 +799,256 @@ def head_html(title, desc, rel, og_image="", url=""):
         if og_image:
             og += f'<meta property="og:image" content="{e(SITE_URL + "/" + og_image)}">'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#001F49">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc)}">{og}'
             f'<link rel="icon" href="{rel}assets/favicon.png">'
             f'<link rel="stylesheet" href="{rel}assets/style.css"></head><body>')
 
 
-def header_html(rel, has_logo, has_face):
-    logo = f'<a href="{rel}"><img class="logo" src="{rel}assets/logo.png" alt="Harcourts Cape Agulhas"></a>' if has_logo \
-        else f'<a href="{rel}" style="font-weight:800">HARCOURTS CAPE AGULHAS</a>'
+def header_html(rel, root, has_logo, has_face):
+    logo = f'<img class="logo" src="{rel}assets/logo.png" alt="Harcourts Cape Agulhas">' if has_logo else ""
     face = f'<img src="{rel}assets/deaudette.jpg" alt="{e(CONTACT_NAME)}">' if has_face else ""
-    return (f'<header class="top"><div class="in">{logo}<div class="sp"></div>'
+    return (f'<header class="top"><div class="in">'
+            f'<a class="brand" href="{root}"><img src="{root}icon-192.png" alt="" onerror="this.style.display=\'none\'">'
+            f'<span>Southern Tip Insider<small>Suidpunt Insider</small></span></a><div class="sp"></div>{logo}'
             f'<div class="who">{face}<div><b>{e(CONTACT_NAME)}</b><span>{e(CONTACT_PHONE_DISPLAY)}</span></div></div>'
-            f'<a class="btn cyan sm" href="tel:+{CONTACT_PHONE_INTL}">Call</a></div></header>')
+            f'<button class="lang langbtn" type="button" aria-label="Language / Taal">AF</button>'
+            f'<a class="btn cyan sm" href="tel:+{CONTACT_PHONE_INTL}">{T("Call", "Bel")}</a></div></header>')
 
 
-def footer_html(updated):
-    return (f'<footer class="foot"><div class="in"><p><b>{e(CONTACT_NAME)}</b> · {e(CONTACT_ROLE)} · {e(CONTACT_FFC)}</p>'
-            f'<p>{e(LISTING_AGENT_LINE)}.</p>'
-            f'<p>Prices, availability and details are updated nightly (last update {e(updated)}) and are subject to change. '
-            f'While every effort is made to ensure accuracy, details should be verified before any offer is made.</p></div></footer>')
+def footer_html(updated, rel, has_logo):
+    logo = f'<img src="{rel}assets/logo.png" alt="Harcourts Cape Agulhas">' if has_logo else ""
+    note_en = ("Prices, availability and details are updated every night (last update " + updated +
+               ") and are subject to change. Please verify all details before making an offer.")
+    note_af = ("Pryse, beskikbaarheid en besonderhede word elke nag opgedateer (laaste opdatering " + updated +
+               ") en kan verander. Verifieer asseblief alle besonderhede voordat jy ’n aanbod maak.")
+    return (f'<footer class="foot"><div class="in">{logo}'
+            f'<p><b>{e(CONTACT_NAME)}</b> · {T("Property Practitioner · Harcourts Cape Agulhas", "Eiendomspraktisyn · Harcourts Cape Agulhas")} · {e(CONTACT_FFC)}</p>'
+            f'<p>{T(note_en, note_af)}</p></div></footer>')
 
 
 def facts_html(l):
     out = []
-    if l["bed"] and "Vacant" not in l["type"]:
-        out.append(f'<span>{ICON_BED}{e(l["bed"])} Bed</span>')
-    if l["bath"] and "Vacant" not in l["type"]:
-        out.append(f'<span>{ICON_BATH}{e(l["bath"])} Bath</span>')
-    if l["park"] or l["garage"]:
-        out.append(f'<span>{ICON_CAR}{e(l["park"] or l["garage"])} {"Parking" if l["park"] else "Garage"}</span>')
+    land = "Vacant" in l["type"]
+    if l["bed"] and not land:
+        out.append(f'<span>{ICON_BED}{e(l["bed"])} {T("Bed", "Slk")}</span>')
+    if l["bath"] and not land:
+        out.append(f'<span>{ICON_BATH}{e(l["bath"])} {T("Bath", "Badk")}</span>')
+    if l["park"]:
+        out.append(f'<span>{ICON_CAR}{e(l["park"])} {T("Parking", "Parkering")}</span>')
+    elif l["garage"]:
+        out.append(f'<span>{ICON_CAR}{e(l["garage"])} {T("Garage", "Motorhuis")}</span>')
     if l["land"]:
         out.append(f'<span>{ICON_SIZE}{e(l["land"])} m²</span>')
     return "".join(out)
 
 
-def price_text(l):
-    return l["price"] or "Price on request"
+def badges_html(l, static=False):
+    b = ""
+    if l["under_offer"]:
+        b += f'<span class="badge uo">{T("Under offer", "Onder aanbod")}</span>'
+    elif is_new(l):
+        b += f'<span class="badge">{T("New", "Nuut")}</span>'
+    if l["reduced"] and not l["under_offer"]:
+        b += f'<span class="badge rd">{T("Reduced", "Verlaag")}</span>'
+    if l["no_duty"]:
+        b += f'<span class="badge nd">{T("No transfer duty", "Geen oordragkoste")}</span>'
+    if not b:
+        return ""
+    if static:
+        return f'<div class="badges" style="position:static;flex-direction:row;flex-wrap:wrap">{b}</div>'
+    return f'<div class="badges">{b}</div>'
+
+
+def flags_of(l):
+    f = []
+    if l["no_duty"]:
+        f.append("duty")
+    if l["sea_view"]:
+        f.append("sea")
+    if l["pet_friendly"]:
+        f.append("pet")
+    return " ".join(f)
 
 
 def card_html(l):
     cover = l["_cover"]
-    img = f'<img loading="lazy" src="{cover}" alt="{e(l["desc"])} in {e(l["area"])}">' if cover else ""
-    badges = ""
-    if l["under_offer"]:
-        badges += '<span class="badge uo">Under offer</span>'
-    elif is_new(l):
-        badges += '<span class="badge">New</span>'
-    if l["reduced"] and not l["under_offer"]:
-        badges += '<span class="badge rd">Reduced</span>'
+    t_en, t_af = title_pair(l)
+    img = f'<img loading="lazy" src="{cover}" alt="{e(t_en)} in {e(l["area"])}">' if cover else ""
     n = len(l["_photos"])
-    pill = f'<span class="count-pill">{n} photo{"s" if n != 1 else ""}</span>' if n > 1 else ""
-    search = " ".join([l["desc"], l["area"], l["type"], l["ref"], " ".join(l["description"])[:300]]).lower()
-    return (f'<a class="card" href="property/{e(l["ref"])}/" data-area="{e(l["area"])}" data-type="{e(l["type"])}" '
+    pill = (f'<span class="count-pill">{n} {T("photos", "foto’s")}</span>' if n > 1 else "")
+    search = " ".join([l["desc"], af(l["desc"]), l["area"], l["type"], l["ref"], l["headline"],
+                       " ".join(l["description"])[:400],
+                       " ".join(" ".join(v) for v in l["features"].values())]).lower()
+    return (f'<a class="card" href="property/{e(l["ref"])}/" data-town="{e(l["_town"])}" data-type="{e(l["type"])}" '
             f'data-price="{price_number(l["price"])}" data-date="{e(l["date_listed"])}" data-beds="{e(l["bed"] or 0)}" '
-            f'data-search="{e(search)}"><div class="ph">{img}{badges}{pill}</div>'
-            f'<div class="bd"><div class="price">{e(price_text(l))}</div>'
-            f'<div class="t">{e(l["desc"])}</div><div class="ar">{e(l["area"])}</div>'
+            f'data-baths="{e(int(float(l["bath"])) if l["bath"] else 0)}" data-flags="{flags_of(l)}" '
+            f'data-uo="{1 if l["under_offer"] else 0}" data-search="{e(search)}">'
+            f'<div class="ph">{img}{badges_html(l)}{pill}</div>'
+            f'<div class="bd"><div class="price">{price_span(l)}</div>'
+            f'<div class="t">{T(t_en, t_af)}</div><div class="ar">{e(area_label(l["area"]))}</div>'
             f'<div class="facts">{facts_html(l)}</div></div></a>')
 
 
 def build_index(listings, updated, has_logo, has_face):
-    areas = sorted({l["area"] for l in listings if l["area"]})
+    towns = [t for t in ("Struisbaai", "L’Agulhas", "Suiderstrand") if any(l["_town"] == t for l in listings)]
     types = sorted({l["type"] for l in listings if l["type"]})
-    area_chips = '<button class="chip on" data-v="all">All areas</button>' + "".join(
-        f'<button class="chip" data-v="{e(a)}">{e(a)}</button>' for a in areas)
-    type_chips = '<button class="chip on" data-v="all">All types</button>' + "".join(
-        f'<button class="chip" data-v="{e(t)}">{e(t)}</button>' for t in types)
-    cover = next((l["_cover"] for l in listings if l["_cover"]), "")
-    h = head_html(SITE_TITLE, "Homes and stands for sale in Struisbaai, Agulhas and surrounds, with all photos and full details.",
-                  "", cover, "/")
-    h += header_html("", has_logo, has_face)
-    h += (f'<section class="hero"><div class="in"><h1>Find your place at the Southern Tip</h1>'
-          f'<p>{len(listings)} homes and stands for sale · Struisbaai · Agulhas · Oceanview Heights and surrounds</p></div></section>'
-          f'<main class="wrap"><div class="filters">'
-          f'<div class="chips" data-k="area">{area_chips}</div><div class="chips" data-k="type">{type_chips}</div>'
-          f'<select id="beds" aria-label="Bedrooms"><option value="0">Any bedrooms</option><option value="2">2+ bed</option>'
-          f'<option value="3">3+ bed</option><option value="4">4+ bed</option><option value="5">5+ bed</option></select>'
-          f'<select id="max" aria-label="Maximum price"><option value="0">Any price</option><option value="1000000">Up to R1m</option>'
-          f'<option value="2000000">Up to R2m</option><option value="3000000">Up to R3m</option><option value="4000000">Up to R4m</option>'
-          f'<option value="5000000">Up to R5m</option></select>'
-          f'<select id="sort" aria-label="Sort"><option value="price-asc">Price: low to high</option>'
-          f'<option value="price-desc">Price: high to low</option><option value="new">Newest first</option></select>'
-          f'<input id="q" type="search" placeholder="Search…" aria-label="Search"></div>'
+    town_chips = f'<button class="chip on" data-v="all" type="button">{T("All areas", "Alle gebiede")}</button>' + "".join(
+        f'<button class="chip" data-v="{e(t)}" type="button">{e(t)}</button>' for t in towns)
+    type_chips = f'<button class="chip on" data-v="all" type="button">{T("All types", "Alle tipes")}</button>' + "".join(
+        f'<button class="chip" data-v="{e(t)}" type="button">{T(t, af(t))}</button>' for t in types)
+
+    def sel(id_, label_en, label_af, options):
+        opts = "".join(f'<option value="{v}" data-en="{e(en_)}" data-af="{e(af_)}">{e(en_)}</option>'
+                       for v, en_, af_ in options)
+        return f'<label class="fld"><span data-en="{e(label_en)}" data-af="{e(label_af)}">{e(label_en)}</span><select id="{id_}">{opts}</select></label>'
+
+    prices = [price_number(l["price"]) for l in listings if price_number(l["price"])]
+    steps = [v for v in PRICE_STEPS if not prices or v <= max(prices) * 1.6] or PRICE_STEPS
+    min_sel = sel("min", "Min price", "Min prys", [(0, "No minimum", "Geen minimum")] +
+                  [(v, step_label(v), step_label(v)) for v in steps])
+    max_sel = sel("max", "Max price", "Maks prys", [(0, "No maximum", "Geen maksimum")] +
+                  [(v, step_label(v), step_label(v)) for v in steps])
+    beds_sel = sel("beds", "Bedrooms", "Slaapkamers", [(0, "Any", "Enige")] +
+                   [(n, f"{n}+", f"{n}+") for n in (1, 2, 3, 4, 5, 6)])
+    baths_sel = sel("baths", "Bathrooms", "Badkamers", [(0, "Any", "Enige")] +
+                    [(n, f"{n}+", f"{n}+") for n in (1, 2, 3, 4)])
+    sort_sel = sel("sort", "Sort by", "Sorteer", [("price-asc", "Price: low to high", "Prys: laag na hoog"),
+                                                  ("price-desc", "Price: high to low", "Prys: hoog na laag"),
+                                                  ("new", "Newest first", "Nuutste eerste")])
+
+    tick_defs = []
+    if any(l["no_duty"] for l in listings):
+        tick_defs.append(("duty", "No transfer duty", "Geen oordragkoste"))
+    if any(l["sea_view"] for l in listings):
+        tick_defs.append(("sea", "Sea views", "Seeuitsig"))
+    if any(l["pet_friendly"] for l in listings):
+        tick_defs.append(("pet", "Pet friendly", "Troeteldiervriendelik"))
+    if any(l["under_offer"] for l in listings):
+        tick_defs.append(("hideuo", "Hide under offer", "Versteek onder aanbod"))
+    ticks = "".join(f'<label class="tick"><input type="checkbox" data-f="{k}">{T(en_, af_)}</label>'
+                    for k, en_, af_ in tick_defs)
+    ticks = f'<div class="ticks">{ticks}</div>' if ticks else ""
+
+    n = len(listings)
+    h = head_html("Property for sale · Southern Tip Insider",
+                  "Homes and stands for sale in Struisbaai, L’Agulhas and Suiderstrand, with all photos and full details.",
+                  "", next((l["_cover"] for l in listings if l["_cover"]), ""), "/")
+    h += header_html("", "../", has_logo, has_face)
+    hero_en = f"{n} homes and stands for sale · Struisbaai · L’Agulhas · Suiderstrand"
+    hero_af = f"{n} huise en erwe te koop · Struisbaai · L’Agulhas · Suiderstrand"
+    h += (f'<section class="hero"><div class="in"><h1>{T("Find your place at the Southern Tip", "Vind jou plek aan die Suidpunt")}</h1>'
+          f'<p>{T(hero_en, hero_af)}</p></div></section>'
+          f'<main class="wrap"><a class="back" href="../">← {T("Back to the guide", "Terug na die gids")}</a>'
+          f'<div class="filters">'
+          f'<div class="frow"><label class="fld grow"><span data-en="Search" data-af="Soek">Search</span>'
+          f'<input id="q" type="search" placeholder="Try: sea view, braai, RL76310…" '
+          f'data-ph-en="Try: sea view, braai, RL76310…" data-ph-af="Probeer: seeuitsig, braai, RL76310…"></label></div>'
+          f'<div class="frow"><div class="chips" data-k="town">{town_chips}</div></div>'
+          f'<div class="frow"><div class="chips" data-k="type">{type_chips}</div></div>'
+          f'<div class="frow">{min_sel}{max_sel}{beds_sel}{baths_sel}{sort_sel}</div>'
+          f'<div class="frow">{ticks}<div class="actions">'
+          f'<button class="btn ghost sm" id="clear" type="button">{T("Clear filters", "Maak filters skoon")}</button>'
+          f'<button class="btn cyan sm" id="sharef" type="button">{T("Share these results", "Deel hierdie resultate")}</button></div></div>'
+          f'</div>'
           f'<p class="count" id="count"></p><div class="grid" id="grid">{"".join(card_html(l) for l in listings)}</div>'
-          f'<div class="empty" id="empty">No properties match these filters. Try clearing one.</div></main>'
-          f'<div class="bar"><a class="btn cyan" href="tel:+{CONTACT_PHONE_INTL}">Call</a>'
+          f'<div class="empty" id="empty">{T("No properties match these filters. Try clearing one.", "Geen eiendomme pas by hierdie filters nie. Probeer een verwyder.")}</div></main>'
+          f'<div class="bar"><a class="btn cyan" href="tel:+{CONTACT_PHONE_INTL}">{T("Call", "Bel")}</a>'
           f'<a class="btn wa" href="https://wa.me/{CONTACT_PHONE_INTL}">WhatsApp</a></div>')
-    h += footer_html(updated) + '<script src="assets/app.js"></script></body></html>'
+    h += footer_html(updated, "", has_logo) + '<script src="assets/app.js"></script></body></html>'
     return h
 
 
 def build_property(l, updated, has_logo, has_face):
-    rel = "../../"
+    rel, root = "../../", "../../../"
     ref = l["ref"]
     photos = l["_photos"]
     folder = f"{rel}img/{ref}/"
-    title = f'{l["desc"]} for sale in {l["area"]}'
+    t_en, t_af = title_pair(l)
+    title = f'{t_en} for sale in {area_label(l["area"])}'
     desc = (l["description"][0] if l["description"] else title)[:200]
     og = f'img/{ref}/{photos[0]}.jpg' if photos else ""
     h = head_html(f'{title} · {price_text(l)}', desc, rel, og, f"/property/{ref}/")
-    h += header_html(rel, has_logo, has_face)
+    h += header_html(rel, root, has_logo, has_face)
 
     thumbs = "".join(
-        f'<button type="button" data-full="{folder}{p}.jpg" data-alt="{e(l["desc"])} photo {i + 1}">'
+        f'<button type="button" data-full="{folder}{p}.jpg" data-alt="{e(t_en)} photo {i + 1}">'
         f'<img loading="lazy" src="{folder}{p}_s.jpg" alt=""></button>' for i, p in enumerate(photos))
     stage = (f'<div class="stage" id="stage"><img id="main" alt=""><button class="nav p" type="button" aria-label="Previous photo">‹</button>'
              f'<button class="nav n" type="button" aria-label="Next photo">›</button><div class="counter" id="ctr"></div></div>'
              f'<div class="thumbs">{thumbs}</div>') if photos else \
-        '<div class="stage" style="cursor:default"><p style="color:#fff;padding:40px">Photos coming soon</p></div>'
+        f'<div class="stage" style="cursor:default;display:flex;align-items:center;justify-content:center"><p style="color:#fff">{T("Photos coming soon", "Foto’s kom binnekort")}</p></div>'
 
+    land = "Vacant" in l["type"]
     key = []
-    if l["bed"] and "Vacant" not in l["type"]:
-        key.append((l["bed"], "Bedrooms"))
-    if l["bath"] and "Vacant" not in l["type"]:
-        key.append((l["bath"], "Bathrooms"))
+    if l["bed"] and not land:
+        key.append((l["bed"], "Bedrooms", "Slaapkamers"))
+    if l["bath"] and not land:
+        key.append((l["bath"], "Bathrooms", "Badkamers"))
     if l["park"]:
-        key.append((l["park"], "Parking"))
+        key.append((l["park"], "Parking", "Parkering"))
     elif l["garage"]:
-        key.append((l["garage"], "Garages"))
+        key.append((l["garage"], "Garages", "Motorhuise"))
     if l["land"]:
-        key.append((l["land"] + " m²", "Land"))
+        key.append((l["land"] + " m²", "Land", "Grond"))
     if l["floor"]:
-        key.append((l["floor"] + " m²", "Floor"))
-    kf = "".join(f"<div><b>{e(a)}</b><span>{e(b)}</span></div>" for a, b in key[:6])
+        key.append((l["floor"] + " m²", "Floor", "Vloer"))
+    kf = "".join(f"<div><b>{e(a)}</b>{T(b, c)}</div>" for a, b, c in key[:6])
     kf = f'<div class="kf">{kf}</div>' if kf else ""
 
-    badges = ""
-    if l["under_offer"]:
-        badges = '<span class="badge uo" style="position:static">Under offer</span> '
-    elif is_new(l):
-        badges = '<span class="badge" style="position:static">New</span> '
-
-    msg = f"Hi Deaudette, I'm interested in the {l['desc']} in {l['area']} ({price_text(l)}, ref {ref}). Please contact me."
-    wa = f"https://wa.me/{CONTACT_PHONE_INTL}?text={quote(msg)}"
-    mail = f"mailto:{CONTACT_EMAIL}?subject={quote('Enquiry: ' + l['desc'] + ' ' + l['area'] + ' ' + ref)}"
+    link = f"{SITE_URL}/property/{ref}/" if SITE_URL else ""
+    msg_en = (f"Hi Deaudette, I'd like more information on the {l['desc']} in {area_label(l['area'])} "
+              f"({price_text(l)}, ref {ref}). {link}").strip()
+    msg_af = (f"Hallo Deaudette, ek wil graag meer inligting hê oor die {t_af} in {area_label(l['area'])} "
+              f"({l['price'] or 'prys op aanvraag'}, verw. {ref}). {link}").strip()
+    wa_en = f"https://wa.me/{CONTACT_PHONE_INTL}?text={quote(msg_en)}"
+    wa_af = f"https://wa.me/{CONTACT_PHONE_INTL}?text={quote(msg_af)}"
+    mail = f"mailto:{CONTACT_EMAIL}?subject={quote('Enquiry: ' + l['desc'] + ' ' + area_label(l['area']) + ' ' + ref)}"
     face = f'<img src="{rel}assets/deaudette.jpg" alt="{e(CONTACT_NAME)}">' if has_face else ""
-    maplink = f"https://www.google.com/maps/search/?api=1&query={quote(l['area'] + ', Western Cape, South Africa')}"
+    maplink = f"https://www.google.com/maps/search/?api=1&query={quote(area_label(l['area']) + ', Western Cape, South Africa')}"
 
-    side = (f'<aside class="side">{badges}<div class="price">{e(price_text(l))}</div><h1>{e(l["desc"])}</h1>'
-            f'<div class="ar">{e(l["area"])}</div>{kf}'
-            f'<div class="agent">{face}<div><b>{e(CONTACT_NAME)}</b><span>{e(CONTACT_ROLE)}</span></div></div>'
-            f'<div class="cta"><a class="btn cyan" href="tel:+{CONTACT_PHONE_INTL}">Call {e(CONTACT_PHONE_DISPLAY)}</a>'
-            f'<a class="btn wa" href="{wa}">WhatsApp Deaudette</a>'
-            f'<a class="btn ghost" href="{mail}">Email</a>'
-            f'<button class="btn ghost" id="share" type="button">Share this property</button></div></aside>')
+    side = (f'<aside class="side">{badges_html(l, True)}'
+            f'<div class="price" style="margin-top:8px">{price_span(l)}</div><h1>{T(t_en, t_af)}</h1>'
+            f'<div class="ar">{e(area_label(l["area"]))}</div>{kf}'
+            f'<div class="agent">{face}<div><b>{e(CONTACT_NAME)}</b><span>{T("Property Practitioner · Harcourts Cape Agulhas", "Eiendomspraktisyn · Harcourts Cape Agulhas")}</span></div></div>'
+            f'<div class="cta"><a class="btn cyan" href="tel:+{CONTACT_PHONE_INTL}">{T("Call", "Bel")} {e(CONTACT_PHONE_DISPLAY)}</a>'
+            f'<a class="btn wa" href="{wa_en}" data-wa-en="{e(wa_en)}" data-wa-af="{e(wa_af)}">WhatsApp Deaudette</a>'
+            f'<a class="btn ghost" href="{mail}">{T("Email", "E-pos")}</a>'
+            f'<button class="btn ghost" id="share" type="button">{T("Share this property", "Deel hierdie eiendom")}</button></div></aside>')
 
-    body = ""
-    if l["headline"]:
-        body += f'<h2>{e(l["headline"])}</h2>'
-    else:
-        body += "<h2>About this property</h2>"
+    body = f'<h2>{e(l["headline"])}</h2>' if l["headline"] else f'<h2>{T("About this property", "Oor hierdie eiendom")}</h2>'
     body += "".join(f"<p>{e(p)}</p>" for p in l["description"])
     for sec, items in l["features"].items():
-        label = "Features" if sec == "Features" else sec
-        body += f'<h3>{e(label)}</h3><ul class="tags">{"".join(f"<li>{e(i)}</li>" for i in items)}</ul>'
+        body += (f'<h3>{T(sec, AF_HEADS.get(sec, sec))}</h3>'
+                 f'<ul class="tags">{"".join(f"<li>{e(i)}</li>" for i in items)}</ul>')
 
-    rows = [("Reference", ref), ("Property type", l["type"]), ("Area", l["area"]), ("Price", price_text(l)),
-            ("Bedrooms", l["bed"] if "Vacant" not in l["type"] else ""),
-            ("Bathrooms", l["bath"] if "Vacant" not in l["type"] else ""),
-            ("Parking", l["park"]), ("Garages", l["garage"]),
-            ("Land size", f'{l["land"]} m²' if l["land"] else ""),
-            ("Floor size", f'{l["floor"]} m²' if l["floor"] else ""),
-            ("Monthly rates", l["rates"]), ("Monthly levies", l["levies"]),
-            ("Listed", fmt_date(l["date_listed"]))]
-    table = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in rows if b)
+    d_en, d_af = fmt_date(l["date_listed"]), fmt_date(l["date_listed"], "af")
+    rows = [("Reference", "Verwysing", ref, ref), ("Property type", "Tipe eiendom", l["type"], af(l["type"])),
+            ("Area", "Gebied", area_label(l["area"]), area_label(l["area"])),
+            ("Price", "Prys", price_text(l), l["price"] or "Prys op aanvraag"),
+            ("Bedrooms", "Slaapkamers", "" if land else l["bed"], "" if land else l["bed"]),
+            ("Bathrooms", "Badkamers", "" if land else l["bath"], "" if land else l["bath"]),
+            ("Parking", "Parkering", l["park"], l["park"]), ("Garages", "Motorhuise", l["garage"], l["garage"]),
+            ("Land size", "Grondgrootte", f'{l["land"]} m²' if l["land"] else "", f'{l["land"]} m²' if l["land"] else ""),
+            ("Floor size", "Vloergrootte", f'{l["floor"]} m²' if l["floor"] else "", f'{l["floor"]} m²' if l["floor"] else ""),
+            ("Monthly rates", "Maandelikse munisipale belasting", l["rates"], l["rates"]),
+            ("Monthly levies", "Maandelikse heffings", l["levies"], l["levies"]),
+            ("Listed", "Gelys", d_en, d_af)]
+    table = "".join(f"<tr><td>{T(a, b)}</td><td>{T(c, d)}</td></tr>" for a, b, c, d in rows if c)
 
-    h += (f'<main class="wrap"><a class="back" href="{rel}">← All properties</a>'
+    h += (f'<main class="wrap"><a class="back" href="{rel}">← {T("All properties", "Alle eiendomme")}</a>'
+          f'<a class="back" href="{root}">{T("Back to the guide", "Terug na die gids")}</a>'
           f'<div class="g2"><section>{stage}</section>{side}</div>'
           f'<section class="sec">{body}</section>'
-          f'<section class="sec"><h2>Property details</h2><table class="d">{table}</table>'
-          f'<p style="margin-top:12px"><a href="{maplink}" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">View {e(l["area"])} on the map →</a></p></section></main>'
-          f'<div class="bar"><a class="btn cyan" href="tel:+{CONTACT_PHONE_INTL}">Call</a><a class="btn wa" href="{wa}">WhatsApp</a></div>'
+          f'<section class="sec"><h2>{T("Property details", "Eiendomsbesonderhede")}</h2><table class="d">{table}</table>'
+          f'<p style="margin-top:12px"><a href="{maplink}" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">'
+          f'{T("View area on the map →", "Sien die gebied op die kaart →")}</a></p></section></main>'
+          f'<div class="bar"><a class="btn cyan" href="tel:+{CONTACT_PHONE_INTL}">{T("Call", "Bel")}</a>'
+          f'<a class="btn wa" href="{wa_en}" data-wa-en="{e(wa_en)}" data-wa-af="{e(wa_af)}">WhatsApp</a></div>'
           f'<div class="lb" id="lb"><button class="x" id="lbx" type="button" aria-label="Close">×</button>'
           f'<button class="nav p" type="button" aria-label="Previous">‹</button><img id="lbi" alt="">'
           f'<button class="nav n" type="button" aria-label="Next">›</button><div class="cnt" id="lbc"></div></div>')
-    h += footer_html(updated) + f'<script src="{rel}assets/app.js"></script></body></html>'
+    h += footer_html(updated, rel, has_logo) + f'<script src="{rel}assets/app.js"></script></body></html>'
     return h
 
 
@@ -820,7 +1062,7 @@ def prepare_assets():
     if os.path.exists(LOGO_SRC):
         try:
             lg = Image.open(LOGO_SRC).convert("RGB")
-            bg = lg.getpixel((6, lg.height - 6))                     # trim the empty background around the logo
+            bg = lg.getpixel((6, lg.height - 6))
             diff = ImageChops.difference(lg, Image.new("RGB", lg.size, bg)).convert("L").point(lambda x: 255 if x > 40 else 0)
             box = diff.getbbox()
             if box:
@@ -829,7 +1071,9 @@ def prepare_assets():
                               min(box[2] + pad, lg.width), min(box[3] + pad, lg.height)))
             lg.save(os.path.join(a, "logo.png"))
             fav = Image.new("RGB", (64, 64), bg)
-            t = lg.copy(); t.thumbnail((60, 60)); fav.paste(t, ((64 - t.width) // 2, (64 - t.height) // 2))
+            t = lg.copy()
+            t.thumbnail((60, 60))
+            fav.paste(t, ((64 - t.width) // 2, (64 - t.height) // 2))
             fav.save(os.path.join(a, "favicon.png"))
             has_logo = True
         except Exception as ex:
@@ -839,8 +1083,7 @@ def prepare_assets():
             im = Image.open(HEADSHOT_SRC).convert("RGB")
             w, h = im.size
             side = min(w, h)
-            left, top = (w - side) // 2, 0                     # keep the top (head) of the photo
-            im.crop((left, top, left + side, top + side)).resize((400, 400), Image.LANCZOS).save(
+            im.crop(((w - side) // 2, 0, (w - side) // 2 + side, side)).resize((400, 400), Image.LANCZOS).save(
                 os.path.join(a, "deaudette.jpg"), quality=88)
             has_face = True
         except Exception as ex:
@@ -855,22 +1098,27 @@ def main():
     if not links:
         print("No listings found - leaving the site as it is.")
         sys.exit(1)
+    print(f"\n{len(links)} listings found on the branch pages. Opening each one...\n")
 
-    listings = []
+    listings, skipped = [], {}
     for lid, (url, card_text) in links.items():
         print(f"Listing {lid}")
         l = parse_detail(lid, url, card_text)
         if not l:
+            skipped["page would not open"] = skipped.get("page would not open", 0) + 1
             continue
+        why = None
         if l["sold"]:
-            print("  skipped (sold)")
+            why = "sold"
+        elif l["under_offer"] and not INCLUDE_UNDER_OFFER:
+            why = "under offer"
+        elif not TOWN_OK.search(l["area"]) or TOWN_NO.search(l["area"]):
+            why = f'other town ({l["area"] or "unknown"})'
+        if why:
+            print(f"  skipped ({why})")
+            skipped[why] = skipped.get(why, 0) + 1
             continue
-        if l["under_offer"] and not INCLUDE_UNDER_OFFER:
-            print("  skipped (under offer)")
-            continue
-        if ONLY_AREAS and not any(a.lower() in l["area"].lower() for a in ONLY_AREAS):
-            print(f'  skipped (area: {l["area"]})')
-            continue
+        l["_town"] = town_of(l["area"])
         listings.append(l)
         print(f'  {l["ref"]} | {l["desc"]} | {l["area"]} | price={l["price"] or "NOT FOUND"} | '
               f'{len(l["photos"])} photo(s) found | {len(l["description"])} description paragraph(s)')
@@ -888,21 +1136,17 @@ def main():
 
     has_logo, has_face = prepare_assets()
 
-    # debug info (kept out of the website)
-    first = next(iter(listings))
-    open(os.path.join(DEBUG, "first_listing.html"), "w", encoding="utf-8").write(first["_raw"])
-    dbg = {l["ref"]: {"photos": [p["variants"] for p in l["photos"]]} for l in listings}
-    json.dump(dbg, open(os.path.join(DEBUG, "photo_urls.json"), "w"), indent=1)
+    open(os.path.join(DEBUG, "first_listing.html"), "w", encoding="utf-8").write(listings[0]["_raw"])
+    json.dump({l["ref"]: [p["variants"] for p in l["photos"]] for l in listings},
+              open(os.path.join(DEBUG, "photo_urls.json"), "w"), indent=1)
 
-    # photos
     for l in listings:
         hashes = download_listing_photos(l)
         l["_photos"] = hashes
         l["_cover"] = f'img/{l["ref"]}/{hashes[0]}_c.jpg' if hashes else ""
         flag = "" if len(hashes) >= 3 else "   <-- check: very few photos"
-        print(f'{l["ref"]}: {len(hashes)} photo(s) saved{flag}')
+        print(f'{l["ref"]}: {len(hashes)} of {len(l["photos"])} photo(s) saved{flag}')
 
-    # remove folders of listings that are gone
     keep_refs = {l["ref"] for l in listings}
     for sub in ("img", "property"):
         base = os.path.join(OUT, sub)
@@ -924,11 +1168,16 @@ def main():
 
     public = []
     for l in listings:
-        item = {k: v for k, v in l.items() if not k.startswith("_") and k not in ("photos", "id")}
+        item = {k: v for k, v in l.items() if not k.startswith("_") and k != "photos"}
+        item["town"] = l["_town"]
         item["photos"] = l["_photos"]
+        item["page"] = f'homes/property/{l["ref"]}/'
         public.append(item)
     json.dump(public, open(os.path.join(OUT, "listings.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    print(f"\nDone: {len(listings)} properties, {sum(len(l['_photos']) for l in listings)} photos. Updated {updated}.")
+    json.dump({l["id"]: f'homes/property/{l["ref"]}/' for l in listings},
+              open(os.path.join(OUT, "links.json"), "w"), indent=1)
+    print("\nSkipped:", skipped or "none")
+    print(f"Done: {len(listings)} properties, {sum(len(l['_photos']) for l in listings)} photos. Updated {updated}.")
 
 
 if __name__ == "__main__":
