@@ -1,1 +1,41 @@
+name: Build Ronel listings ad
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages and fonts
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y fonts-dejavu-core
+          pip install requests beautifulsoup4 pillow
+
+      - name: Build the ad images
+        run: python adkit/scripts/build_ronel_ad.py
+
+      - name: Save images in the repo (ads folder)
+        if: success()
+        run: |
+          git config user.name "ad-bot"
+          git config user.email "ad-bot@users.noreply.github.com"
+          git add ads
+          git diff --cached --quiet && echo "No changes" || (git commit -m "Build listings ad images" && git push)
+
+      - name: Also keep a downloadable copy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: listing-ads
+          path: ads/
