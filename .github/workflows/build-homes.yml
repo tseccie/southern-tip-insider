@@ -1,0 +1,57 @@
+name: Build Homes site (nightly)
+
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: homes-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: |
+          pip install requests beautifulsoup4 pillow
+          pip install pillow-avif-plugin || true
+          python -c "from PIL import features; print('AVIF support:', features.check('avif'))"
+
+      - name: Build the homes site
+        run: python homes-builder/build_homes.py
+
+      - name: Save the site in the repo (Netlify then publishes it)
+        if: success()
+        run: |
+          git config user.name "homes-bot"
+          git config user.email "homes-bot@users.noreply.github.com"
+          git add -A homes
+          if git diff --cached --quiet; then
+            echo "No changes tonight"
+          else
+            git commit -m "Nightly homes update"
+            for i in 1 2 3 4; do
+              git pull --rebase --autostash origin main && git push && break
+              echo "Push clashed with another update, trying again..."; sleep 6
+            done
+          fi
+
+      - name: Keep diagnostics (photo links and a sample page)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homes-debug
+          path: .homes-debug/
+          if-no-files-found: ignore
