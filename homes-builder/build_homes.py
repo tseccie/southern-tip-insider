@@ -8,6 +8,13 @@ builds a full detail page for each property (photo gallery, description, feature
 plus a searchable overview page. Netlify publishes the result as part of the Insider site
 under /homes/.
 
+SPEED / SAFETY (v3)
+  * listings in other towns (Napier, Bredasdorp ...) and sold listings are skipped WITHOUT opening them
+  * listing pages and photos are downloaded in parallel
+  * a time budget (PHOTO_BUDGET_MIN): if the first big photo download is not finished in time,
+    the script stops, builds the site with what it has and the workflow SAVES that progress.
+    Just run it again and it carries on where it stopped (photos already saved are skipped).
+
 Output (all inside homes/):
   index.html                  overview with search + filters (shareable links)
   property/<ref>/index.html   full detail page + photo gallery
@@ -18,7 +25,7 @@ Output (all inside homes/):
 
 This does NOT touch the app's own listings.json or its scraper.
 """
-import glob, hashlib, html, io, json, os, re, shutil, sys, time
+import hashlib, html, io, json, os, re, shutil, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, quote
@@ -44,8 +51,10 @@ CONTACT_FFC = "FFC 202634112960000"
 
 SITE_URL = "https://southerntipinsider-struisbaai-agulhas.netlify.app/homes"   # no slash at the end
 INCLUDE_UNDER_OFFER = True      # show "Under offer" listings with a ribbon
-MAX_PHOTOS = 40                 # safety limit per property
-FULL_W, THUMB_W, COVER_W = 1200, 220, 640
+MAX_PHOTOS = 30                 # safety limit per property
+FULL_W, THUMB_W, COVER_W = 1100, 220, 640
+PHOTO_BUDGET_MIN = 18           # stop downloading photos after this many minutes (progress is kept)
+PAGE_WORKERS, PHOTO_WORKERS = 8, 12
 OUT = "homes"
 DEBUG = ".homes-debug"
 LOGO_SRC = "assets/harcourts-logo.png"
@@ -60,23 +69,32 @@ HEAD = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
         "(KHTML, like Gecko) Chrome/124 Safari/537.36",
         "Accept-Language": "en-ZA,en;q=0.9"}
 SAST = timezone(timedelta(hours=2))
+T0 = time.time()
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def mins():
+    return (time.time() - T0) / 60
 
 
 # =============================================================== HTTP
 def get(url, **kw):
     headers = dict(HEAD)
     headers.update(kw.pop("headers", {}))
-    for attempt in range(3):
+    for attempt in range(2):
         try:
-            r = requests.get(url, headers=headers, timeout=40, **kw)
+            r = requests.get(url, headers=headers, timeout=20, **kw)
             if r.status_code == 200:
                 return r
-            print(f"  HTTP {r.status_code} for {url}")
-            if r.status_code in (403, 404):
+            if r.status_code in (403, 404, 410):
                 break
+            log(f"  HTTP {r.status_code} for {url}")
         except Exception as ex:
-            print(f"  error {ex} for {url}")
-        time.sleep(2)
+            log(f"  error {type(ex).__name__} for {url}")
+        time.sleep(1)
     return None
 
 
@@ -122,13 +140,13 @@ def collect_listings():
             url = BRANCH_URL if page == 1 else BRANCH_URL + style.format(page)
             if page == 1 and all_links:
                 continue                      # page 1 already collected with the first style
-            print(f"Results page {page} ({style})")
+            log(f"Results page {page} ({style})")
             r = get(url)
             if r is None:
                 break
             links = find_listing_links(r.text)
             new = {k: v for k, v in links.items() if k not in all_links}
-            print(f"  {len(links)} listings on page, {len(new)} new")
+            log(f"  {len(links)} listings on page, {len(new)} new")
             if not new:
                 break
             all_links.update(new)
@@ -137,6 +155,23 @@ def collect_listings():
         if added_beyond_first:
             break                             # this paging style works
     return all_links
+
+
+def prefilter(links):
+    """Drop listings we will never show - using the address and the card text only (no download)."""
+    keep, dropped = {}, {}
+    for lid, (url, text) in links.items():
+        path = url.split("/for-sale/", 1)[-1]
+        why = None
+        if TOWN_NO.search(path) and not TOWN_OK.search(path):
+            why = "other town"
+        elif re.search(r"\bSold\b", text):
+            why = "sold"
+        if why:
+            dropped[why] = dropped.get(why, 0) + 1
+        else:
+            keep[lid] = (url, text)
+    return keep, dropped
 
 
 PRICE_RES = [
@@ -219,21 +254,20 @@ def find_photos(raw_html, og_image=None):
     for k in order[:MAX_PHOTOS]:
         variants = sorted(groups[k], key=width, reverse=True)
         extra = []
-        for u in variants[:2]:
+        for u in variants[:1]:
             stem = u.split("?")[0]
-            root, ext = os.path.splitext(stem)
-            for e2 in (".jpg", ".jpeg", ".webp", ".png"):          # same size, other format
+            root = os.path.splitext(stem)[0]
+            for e2 in (".jpg", ".webp"):                               # same size, other format
                 cand = root + e2
                 if cand not in variants and cand not in extra:
                     extra.append(cand)
-            if SIZE_SUFFIX_RE.search(u):                           # the original, no size suffix
-                base = SIZE_SUFFIX_RE.sub("", stem)
-                r0 = os.path.splitext(base)[0]
-                for e2 in (".jpg", ".jpeg", ".png", ".webp", ".avif"):
+            if SIZE_SUFFIX_RE.search(u):                               # the original, no size suffix
+                r0 = os.path.splitext(SIZE_SUFFIX_RE.sub("", stem))[0]
+                for e2 in (".jpg", ".avif"):
                     cand = r0 + e2
                     if cand not in variants and cand not in extra:
                         extra.append(cand)
-        photos.append({"key": k, "variants": (variants[:1] + extra[:6] + variants[1:3])[:9]})
+        photos.append({"key": k, "variants": (variants[:1] + extra[:3] + variants[1:2])[:5]})
     return photos
 
 
@@ -398,7 +432,7 @@ def save_jpg(img, path, max_w, quality):
 
 
 def fetch_image(variants):
-    """Try the variants best-first; return the widest picture found (stop early once >= 1000px)."""
+    """Try the variants best-first; return the widest picture found (stop early once >= 900px)."""
     best = None
     for u in variants:
         r = get(u, headers={"Referer": BASE + "/", "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"})
@@ -410,48 +444,80 @@ def fetch_image(variants):
             continue
         if best is None or im.width > best.width:
             best = im
-        if best.width >= 1000:
+        if best.width >= 900:
             break
     return best
 
 
-def process_photo(args):
-    folder, idx, photo = args
-    h = hashlib.sha1(photo["key"].encode()).hexdigest()[:12]
-    full, small, cover = (os.path.join(folder, f"{h}{s}.jpg") for s in ("", "_s", "_c"))
+def photo_paths(ref, key):
+    h = hashlib.sha1(key.encode()).hexdigest()[:12]
+    folder = os.path.join(OUT, "img", ref)
+    return h, [os.path.join(folder, f"{h}{s}.jpg") for s in ("", "_s", "_c")]
+
+
+def process_photo(job):
+    ref, idx, photo, deadline = job
+    h, (full, small, cover) = photo_paths(ref, photo["key"])
     need_cover = idx == 0
     if os.path.exists(full) and os.path.exists(small) and (not need_cover or os.path.exists(cover)):
-        return h
+        return ref, idx, h, "have"
+    if time.time() > deadline:
+        return ref, idx, None, "late"
     im = fetch_image(photo["variants"])
     if im is None:
-        return None
-    save_jpg(im, full, FULL_W, 72)
-    save_jpg(im, small, THUMB_W, 65)
+        return ref, idx, None, "failed"
+    save_jpg(im, full, FULL_W, 70)
+    save_jpg(im, small, THUMB_W, 62)
     if need_cover:
-        save_jpg(im, cover, COVER_W, 74)
-    return h
+        save_jpg(im, cover, COVER_W, 72)
+    return ref, idx, h, "new"
 
 
-def download_listing_photos(l):
-    folder = os.path.join(OUT, "img", l["ref"])
-    os.makedirs(folder, exist_ok=True)
-    jobs = [(folder, i, p) for i, p in enumerate(l["photos"])]
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        hashes = list(ex.map(process_photo, jobs))
-    ok = [h for h in hashes if h]
-    if ok:
-        c = os.path.join(folder, f"{ok[0]}_c.jpg")
-        if not os.path.exists(c):
-            save_jpg(Image.open(os.path.join(folder, f"{ok[0]}.jpg")), c, COVER_W, 74)
-    keep = set()
-    for h in ok:
-        keep |= {f"{h}.jpg", f"{h}_s.jpg"}
-    if ok:
-        keep.add(f"{ok[0]}_c.jpg")
-    for f in os.listdir(folder):
-        if f not in keep:
-            os.remove(os.path.join(folder, f))
-    return ok
+def download_all_photos(listings):
+    """Every photo of every listing, in parallel. Cover photos first so every property gets one early."""
+    deadline = T0 + PHOTO_BUDGET_MIN * 60
+    jobs = []
+    for l in listings:
+        os.makedirs(os.path.join(OUT, "img", l["ref"]), exist_ok=True)
+        for i, p in enumerate(l["photos"]):
+            jobs.append((l["ref"], i, p, deadline))
+    jobs.sort(key=lambda j: j[1])                       # first photos of all listings, then the second ones...
+    log(f"Downloading photos: {len(jobs)} in total, {PHOTO_WORKERS} at a time "
+        f"(time limit {PHOTO_BUDGET_MIN} min).")
+    done = {}
+    stats = {"have": 0, "new": 0, "failed": 0, "late": 0}
+    with ThreadPoolExecutor(max_workers=PHOTO_WORKERS) as ex:
+        for n, (ref, idx, h, status) in enumerate(ex.map(process_photo, jobs), 1):
+            stats[status] += 1
+            if h:
+                done.setdefault(ref, {})[idx] = h
+            if n % 25 == 0 or n == len(jobs):
+                log(f"  photos {n}/{len(jobs)}  (new {stats['new']}, already had {stats['have']}, "
+                    f"failed {stats['failed']}, postponed {stats['late']})  [{mins():.1f} min]")
+    for l in listings:
+        got = done.get(l["ref"], {})
+        l["_photos"] = [got[i] for i in sorted(got)]
+        folder = os.path.join(OUT, "img", l["ref"])
+        keep = set()
+        for h in l["_photos"]:
+            keep |= {f"{h}.jpg", f"{h}_s.jpg"}
+        if l["_photos"]:
+            keep.add(f"{l['_photos'][0]}_c.jpg")
+            c = os.path.join(folder, f"{l['_photos'][0]}_c.jpg")
+            if not os.path.exists(c):                   # first photo changed since last time
+                try:
+                    save_jpg(Image.open(os.path.join(folder, f"{l['_photos'][0]}.jpg")), c, COVER_W, 72)
+                except Exception:
+                    pass
+        if stats["late"] == 0:                          # only tidy up when the run was complete
+            for f in os.listdir(folder):
+                if f not in keep:
+                    try:
+                        os.remove(os.path.join(folder, f))
+                    except OSError:
+                        pass
+        l["_cover"] = f'img/{l["ref"]}/{l["_photos"][0]}_c.jpg' if l["_photos"] else ""
+    return stats
 
 
 # =============================================================== TEXT HELPERS (English / Afrikaans)
@@ -534,8 +600,7 @@ def title_pair(l):
 
 
 def step_label(v):
-    m = v / 1000000
-    return f"R{m:g}m"
+    return f"R{v / 1000000:g}m"
 
 
 # =============================================================== CSS / JS
@@ -731,7 +796,6 @@ JS = r"""
    if(navigator.share){navigator.share(d).catch(function(){})}
    else if(navigator.clipboard){navigator.clipboard.writeText(d.url);shb.textContent=lang==='af'?'Skakel gekopieer ✓':'Link copied ✓';setTimeout(function(){shb.textContent=o},2000)}
   });
-  /* read filters from the link */
   var u=new URLSearchParams(location.search);
   if(u.get('town'))state.town=u.get('town');
   if(u.get('type'))state.type=u.get('type');
@@ -901,7 +965,8 @@ def build_index(listings, updated, has_logo, has_face):
     def sel(id_, label_en, label_af, options):
         opts = "".join(f'<option value="{v}" data-en="{e(en_)}" data-af="{e(af_)}">{e(en_)}</option>'
                        for v, en_, af_ in options)
-        return f'<label class="fld"><span data-en="{e(label_en)}" data-af="{e(label_af)}">{e(label_en)}</span><select id="{id_}">{opts}</select></label>'
+        return (f'<label class="fld"><span data-en="{e(label_en)}" data-af="{e(label_af)}">{e(label_en)}</span>'
+                f'<select id="{id_}">{opts}</select></label>')
 
     prices = [price_number(l["price"]) for l in listings if price_number(l["price"])]
     steps = [v for v in PRICE_STEPS if not prices or v <= max(prices) * 1.6] or PRICE_STEPS
@@ -1077,7 +1142,7 @@ def prepare_assets():
             fav.save(os.path.join(a, "favicon.png"))
             has_logo = True
         except Exception as ex:
-            print("  logo problem:", ex)
+            log("  logo problem:", ex)
     if os.path.exists(HEADSHOT_SRC):
         try:
             im = Image.open(HEADSHOT_SRC).convert("RGB")
@@ -1087,7 +1152,7 @@ def prepare_assets():
                 os.path.join(a, "deaudette.jpg"), quality=88)
             has_face = True
         except Exception as ex:
-            print("  headshot problem:", ex)
+            log("  headshot problem:", ex)
     return has_logo, has_face
 
 
@@ -1096,32 +1161,37 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     links = collect_listings()
     if not links:
-        print("No listings found - leaving the site as it is.")
+        log("No listings found - leaving the site as it is.")
         sys.exit(1)
-    print(f"\n{len(links)} listings found on the branch pages. Opening each one...\n")
+    links, dropped = prefilter(links)
+    log(f"\n{len(links)} listings to open (skipped without opening: {dropped or 'none'}). [{mins():.1f} min]\n")
+
+    def work(item):
+        lid, (url, text) = item
+        return lid, parse_detail(lid, url, text)
 
     listings, skipped = [], {}
-    for lid, (url, card_text) in links.items():
-        print(f"Listing {lid}")
-        l = parse_detail(lid, url, card_text)
-        if not l:
-            skipped["page would not open"] = skipped.get("page would not open", 0) + 1
-            continue
-        why = None
-        if l["sold"]:
-            why = "sold"
-        elif l["under_offer"] and not INCLUDE_UNDER_OFFER:
-            why = "under offer"
-        elif not TOWN_OK.search(l["area"]) or TOWN_NO.search(l["area"]):
-            why = f'other town ({l["area"] or "unknown"})'
-        if why:
-            print(f"  skipped ({why})")
-            skipped[why] = skipped.get(why, 0) + 1
-            continue
-        l["_town"] = town_of(l["area"])
-        listings.append(l)
-        print(f'  {l["ref"]} | {l["desc"]} | {l["area"]} | price={l["price"] or "NOT FOUND"} | '
-              f'{len(l["photos"])} photo(s) found | {len(l["description"])} description paragraph(s)')
+    with ThreadPoolExecutor(max_workers=PAGE_WORKERS) as ex:
+        for n, (lid, l) in enumerate(ex.map(work, links.items()), 1):
+            if not l:
+                skipped["page would not open"] = skipped.get("page would not open", 0) + 1
+                log(f"[{n}/{len(links)}] {lid}: page would not open")
+                continue
+            why = None
+            if l["sold"]:
+                why = "sold"
+            elif l["under_offer"] and not INCLUDE_UNDER_OFFER:
+                why = "under offer"
+            elif not TOWN_OK.search(l["area"]) or TOWN_NO.search(l["area"]):
+                why = f'other town ({l["area"] or "unknown"})'
+            if why:
+                skipped[why] = skipped.get(why, 0) + 1
+                log(f"[{n}/{len(links)}] {lid}: skipped ({why})")
+                continue
+            l["_town"] = town_of(l["area"])
+            listings.append(l)
+            log(f'[{n}/{len(links)}] {l["ref"]} | {l["desc"]} | {l["area"]} | price={l["price"] or "NOT FOUND"} | '
+                f'{len(l["photos"])} photo(s) found | {len(l["description"])} description paragraph(s)')
 
     # safety: never wipe a good site because of a bad scrape
     prev = 0
@@ -1130,22 +1200,23 @@ def main():
     except Exception:
         pass
     if not listings or (prev >= 6 and len(listings) < prev * 0.5 and not os.environ.get("FORCE")):
-        print(f"\nSAFETY STOP: found {len(listings)} listings but the site had {prev}. "
-              f"Site NOT changed. (Set FORCE=1 to override.)")
+        log(f"\nSAFETY STOP: found {len(listings)} listings but the site had {prev}. "
+            f"Site NOT changed. (Set FORCE=1 to override.)")
         sys.exit(1)
 
     has_logo, has_face = prepare_assets()
-
     open(os.path.join(DEBUG, "first_listing.html"), "w", encoding="utf-8").write(listings[0]["_raw"])
     json.dump({l["ref"]: [p["variants"] for p in l["photos"]] for l in listings},
               open(os.path.join(DEBUG, "photo_urls.json"), "w"), indent=1)
 
+    stats = download_all_photos(listings)
     for l in listings:
-        hashes = download_listing_photos(l)
-        l["_photos"] = hashes
-        l["_cover"] = f'img/{l["ref"]}/{hashes[0]}_c.jpg' if hashes else ""
-        flag = "" if len(hashes) >= 3 else "   <-- check: very few photos"
-        print(f'{l["ref"]}: {len(hashes)} of {len(l["photos"])} photo(s) saved{flag}')
+        n = len(l["_photos"])
+        if n < 3:
+            log(f'  check: {l["ref"]} has only {n} photo(s) (found {len(l["photos"])} on the page)')
+
+    listings.sort(key=lambda l: (price_number(l["price"]) or 10 ** 12))
+    updated = datetime.now(SAST).strftime("%d %B %Y, %H:%M").lstrip("0")
 
     keep_refs = {l["ref"] for l in listings}
     for sub in ("img", "property"):
@@ -1154,9 +1225,6 @@ def main():
             for d in os.listdir(base):
                 if d not in keep_refs:
                     shutil.rmtree(os.path.join(base, d), ignore_errors=True)
-
-    listings.sort(key=lambda l: (price_number(l["price"]) or 10 ** 12))
-    updated = datetime.now(SAST).strftime("%d %B %Y, %H:%M").lstrip("0")
 
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
         build_index(listings, updated, has_logo, has_face))
@@ -1176,8 +1244,13 @@ def main():
     json.dump(public, open(os.path.join(OUT, "listings.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     json.dump({l["id"]: f'homes/property/{l["ref"]}/' for l in listings},
               open(os.path.join(OUT, "links.json"), "w"), indent=1)
-    print("\nSkipped:", skipped or "none")
-    print(f"Done: {len(listings)} properties, {sum(len(l['_photos']) for l in listings)} photos. Updated {updated}.")
+
+    log("\nSkipped:", skipped or "none")
+    log(f"Done in {mins():.1f} min: {len(listings)} properties, {sum(len(l['_photos']) for l in listings)} photos.")
+    if stats["late"]:
+        log(f"\n*** NOT FINISHED: {stats['late']} photos were postponed because of the time limit. "
+            f"The site has been built and saved with what was done. "
+            f"RUN THE WORKFLOW AGAIN to carry on where it stopped. ***")
 
 
 if __name__ == "__main__":
