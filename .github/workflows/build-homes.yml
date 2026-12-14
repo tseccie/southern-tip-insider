@@ -1,9 +1,9 @@
-name: Build Homes site (nightly)
+name: Build property detail pages (nightly)
 
 on:
   schedule:
-    - cron: "0 19 * * *"
-  workflow_dispatch:
+    - cron: "37 19 * * *"     # every night at 21:37 South African time
+  workflow_dispatch:          # and a "Run workflow" button for doing it by hand
 
 permissions:
   contents: write
@@ -15,7 +15,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -29,11 +31,12 @@ jobs:
           pip install pillow-avif-plugin || true
           python -c "from PIL import features; print('AVIF support:', features.check('avif'))"
 
-      - name: Build the homes site
+      - name: Build the property pages
+        timeout-minutes: 30
         run: python homes-builder/build_homes.py
 
-      - name: Save the site in the repo (Netlify then publishes it)
-        if: success()
+      - name: Save the pages in the repo (Netlify then publishes them)
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "homes-bot"
           git config user.email "homes-bot@users.noreply.github.com"
@@ -41,10 +44,10 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes tonight"
           else
-            git commit -m "Nightly homes update"
+            git commit -m "Nightly property details update"
             for i in 1 2 3 4; do
               git pull --rebase --autostash origin main && git push && break
-              echo "Push clashed with another update, trying again..."; sleep 6
+              echo "Push clashed with another update, trying again..."; sleep 8
             done
           fi
 
