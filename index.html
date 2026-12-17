@@ -246,7 +246,7 @@ footer a{color:var(--cyan);font-weight:700;text-decoration:none;margin:0 6px}
  <p class="small muted" data-t="mapNote"></p>
 </div>
 </main>
-<footer><span data-t="foot"></span><br><a target="_blank" rel="noopener" id="lnkInsWeb">harcourts-deaudette.com</a>·<a target="_blank" rel="noopener" id="lnkAwards" data-t="awards"></a></footer>
+<footer><span data-t="foot"></span><br><a target="_blank" rel="noopener" id="lnkInsWeb">harcourts-deaudette.com</a></footer>
 <nav class="tabbar" aria-label="Menu">
  <a href="#tuis" data-v="home"><i>🏠</i><span data-t="tHome"></span></a>
  <a href="#plekke" data-v="places"><i>📍</i><span data-t="tPlaces"></span></a>
@@ -761,7 +761,7 @@ function setLang(l){L_=l;localStorage.setItem("sti_lang",l);document.documentEle
  renderTiles();renderPlaces();renderMapChips();renderEvents();renderRemBar();renderHomeEv();renderProps();renderHomeProps();syncRem();if(WX)renderWx();if(lastAsk)doAsk(lastAsk);if(openSheet&&openSheet.id==="shareSheet")renderShare();
  markers.forEach(m=>m.setPopupContent(popup(m.d)))}
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
-[["lnkHost","deaudetteFB"],["lnkDeaFB","deaudetteFB"],["lnkInsWeb","insiderWeb"],["lnkAwards","awards"],["lnkWAprop","waProperty"],["lnkWAagent","waProperty"]].forEach(([i,k])=>$(i).href=LINKS[k]);
+[["lnkHost","deaudetteFB"],["lnkDeaFB","deaudetteFB"],["lnkInsWeb","insiderWeb"],["lnkWAprop","waProperty"],["lnkWAagent","waProperty"]].forEach(([i,k])=>$(i).href=LINKS[k]);
 const qs=new URLSearchParams(location.search),ql=qs.get("lang");if(ql==="en"||ql==="af")L_=ql;
 setLang(L_);route();getWx(false);scheduleMorning();loadProps();
 const qa=qs.get("q");if(qa){$("askIn").value=qa;doAsk(qa)}
