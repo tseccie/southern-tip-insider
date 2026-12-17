@@ -1,8 +1,67 @@
 {
- "updatedAt": "2026-12-16T23:55:57.680Z",
+ "updatedAt": "2026-12-17T21:57:04.870Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 150,
+ "count": 152,
  "listings": [
+  {
+   "id": "3598004",
+   "ref": "RL76998",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3598004/",
+   "title": "2 Bedroom House For Sale in Struisbaai",
+   "headline": "Features Location Finance Launching Beach Bay Village in Langezandt, Struisbaai",
+   "suburb": "Struisbaai",
+   "type": "house",
+   "price": 1995000,
+   "poa": false,
+   "beds": 2,
+   "baths": 2,
+   "garages": null,
+   "land": null,
+   "floor": 60,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_fc9c75cca03c417baa6b1c0f03324c32_t_c_w_1280_h_720.jpg",
+   "flags": [
+    "no-transfer-duty"
+   ],
+   "listed": "2026-12-17"
+  },
+  {
+   "id": "3593419",
+   "ref": "RL76830",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/3593419/",
+   "title": "633m² Vacant Land For Sale in Suiderstrand",
+   "headline": "Features Location Finance A PLACE TO ESCAPE & SOAK UP THE BEAUTY!",
+   "suburb": "Suiderstrand",
+   "type": "vacant-land",
+   "price": 2695000,
+   "poa": false,
+   "beds": null,
+   "baths": null,
+   "garages": null,
+   "land": 633,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_2e0bfb4503744aaabc92490082c5dfc1_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-12-14"
+  },
+  {
+   "id": "3593436",
+   "ref": "RL76833",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/vacant-land/3593436/",
+   "title": "839m² Vacant Land For Sale in Oceanview Heights",
+   "headline": "Features Location Finance Vacant Stand Next to Green Belt – Oceanview Heights, Struisbaai",
+   "suburb": "Oceanview Heights",
+   "type": "vacant-land",
+   "price": 975000,
+   "poa": false,
+   "beds": null,
+   "baths": null,
+   "garages": null,
+   "land": 839,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_97a993bd591845baa92e924fc98d7052_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-12-14"
+  },
   {
    "id": "1441721",
    "ref": "RL21321",
@@ -116,25 +175,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/1/20_c7d4c0cb85b7404ea1059138b75b3b61_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-12-01"
-  },
-  {
-   "id": "3572590",
-   "ref": "RL76215",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/house/3572590/",
-   "title": "3 Bedroom House For Sale in Suiderstrand",
-   "headline": "Features Location Finance A Coastal Haven Surrounded by Nature",
-   "suburb": "Suiderstrand",
-   "type": "house",
-   "price": 3200000,
-   "poa": false,
-   "beds": 3,
-   "baths": 2,
-   "garages": 1,
-   "land": 604,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_8372dcc8b5844588a50f810440e0167d_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-11-30"
   },
   {
    "id": "3572748",
@@ -324,6 +364,27 @@
    "floor": 167.9,
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_2b96b75c9c6e4761ba29765d60e64f28_t_c_w_1280_h_720.jpg",
    "flags": [],
+   "listed": "2026-11-13"
+  },
+  {
+   "id": "3544920",
+   "ref": "RL75364",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/house/3544920/",
+   "title": "3 Bedroom House For Sale in Oceanview Heights",
+   "headline": "Features Location Finance New Home in Oceanview Heights",
+   "suburb": "Oceanview Heights",
+   "type": "house",
+   "price": 4200000,
+   "poa": false,
+   "beds": 3,
+   "baths": 2,
+   "garages": 2,
+   "land": 725,
+   "floor": 202,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_77d3bbf5ff2a4c82a7abad2d2ab13121_t_c_w_1280_h_720.jpg",
+   "flags": [
+    "no-transfer-duty"
+   ],
    "listed": "2026-11-13"
   },
   {
@@ -1311,25 +1372,6 @@
    "listed": "2026-09-14"
   },
   {
-   "id": "3450541",
-   "ref": "RL71911",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/agulhas/agulhas/vacant-land/3450541/",
-   "title": "600m² Vacant Land For Sale in Agulhas",
-   "headline": "Features Location Finance BUILD TO CAPTURE THE VIEW",
-   "suburb": "Agulhas",
-   "type": "vacant-land",
-   "price": 780000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 600,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/9/20_f335eef30f8d4944a0ed9f277c5381f8_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-09-14"
-  },
-  {
    "id": "3448092",
    "ref": "RL71787",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3448092/",
@@ -2271,25 +2313,6 @@
    "listed": "2025-04-08"
   },
   {
-   "id": "2348153",
-   "ref": "RL39683",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/2348153/",
-   "title": "798m² Vacant Land For Sale in Struisbaai",
-   "headline": "Features Location Finance Your Struisbaai Dream Starts Here",
-   "suburb": "Struisbaai",
-   "type": "vacant-land",
-   "price": 1750000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 798,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2025/3/20_83505c44f7cc4cde9433b0152c55f4b2_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2025-03-10"
-  },
-  {
    "id": "406647",
    "ref": "CL3353",
    "url": "https://www.harcourts.co.za/results/commercial/for-sale/struisbaai/struisbaai/building/406647/",
@@ -2912,6 +2935,27 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
+  },
+  {
+   "id": "2348153",
+   "ref": null,
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/2348153/",
+   "title": "27 Residential Vacant Land Properties For Sale in Struisbaai, Struisbaai, Western Cape",
+   "headline": "",
+   "suburb": "Struisbaai",
+   "type": "vacant-land",
+   "price": 1795000892,
+   "poa": false,
+   "beds": null,
+   "baths": null,
+   "garages": null,
+   "land": null,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
+   "flags": [
+    "no-transfer-duty"
+   ],
+   "listed": null
   }
  ]
 }
