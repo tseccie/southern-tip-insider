@@ -1,0 +1,48 @@
+name: Build SEO pages
+
+# Separate from your scraper: this does NOT run the scraper and does NOT change it.
+# It runs once a night, an hour after the scraper (scraper = 18:00 UTC, this = 19:00 UTC = 21:00 SA time),
+# reads the listings.json the scraper already saved, and builds the SEO pages and sitemap.xml.
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-seo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build property pages and sitemap
+        run: python3 build_seo.py
+
+      - name: Commit only the SEO files
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          for p in sitemap.xml \
+            property-for-sale eiendom-te-koop \
+            property-for-sale-struisbaai eiendom-te-koop-struisbaai \
+            property-for-sale-lagulhas eiendom-te-koop-lagulhas \
+            property-for-sale-suiderstrand eiendom-te-koop-suiderstrand \
+            vacant-land-for-sale-struisbaai erwe-te-koop-struisbaai \
+            no-transfer-duty-property-struisbaai geen-oordragkoste-eiendom-struisbaai \
+            sell-your-house-struisbaai verkoop-jou-huis-struisbaai; do
+            if [ -e "$p" ]; then git add -- "$p"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No SEO changes to commit"
+          else
+            git commit -m "Update SEO pages and sitemap"
+            git pull --rebase
+            git push
+          fi
