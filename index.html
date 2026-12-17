@@ -3,12 +3,12 @@
 <meta name="description" content="Alles wat jy in Struisbaai, L'Agulhas &amp; Suiderstrand nodig het: plekke, weer, getye, gebeure en eiendomme te koop. Everything you need: places, weather, tides, events and property for sale.">
 <meta property="og:title" content="Southern Tip Insider-gids · Guide">
 <meta property="og:description" content="Plekke, weer, getye, gebeure en eiendomme te koop in Struisbaai, L'Agulhas &amp; Suiderstrand.">
-<meta property="og:image" content="hero.jpg">
+<link rel="canonical" href="https://harcourts-deaudette.com/"> <meta property="og:type" content="website"> <meta property="og:url" content="https://harcourts-deaudette.com/"> <meta property="og:site_name" content="Southern Tip Insider"> <meta property="og:image" content="https://harcourts-deaudette.com/hero.jpg"> <meta name="twitter:card" content="summary_large_image"> <link rel="preload" as="image" href="hero.jpg" fetchpriority="high"> <link rel="preconnect" href="https://unpkg.com"> <link rel="preconnect" href="https://api.open-meteo.com" crossorigin> <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Southern Tip Insider","url":"https://harcourts-deaudette.com/","inLanguage":["af","en"]},{"@type":"RealEstateAgent","name":"Deaudette Louw – Harcourts Cape Agulhas","url":"https://harcourts-deaudette.com/","telephone":"+27846083407","areaServed":["Struisbaai","L'Agulhas","Suiderstrand"]}]}</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062150">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Southern Tip">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
 <style>
 :root{--bg:#062150;--card:#0b2c60;--card2:#103877;--deep:#041838;--cyan:#00aeef;--cyan2:#5fd3ff;--line:rgba(255,255,255,.13);--muted:#a8c3e2;--text:#fff;--r:16px}
 *{box-sizing:border-box}
@@ -182,7 +182,7 @@ footer a{color:var(--cyan);font-weight:700;text-decoration:none;margin:0 6px}
 @media(max-width:430px){.top{padding-left:12px;padding-right:12px;gap:6px}.mark{gap:5px}.mark b{font-size:1.15rem}.mark span{font-size:.8rem}.topr{gap:5px}.seg button{padding:5px 7px;font-size:.8rem}.rnd{width:32px;height:32px}.rnd svg{width:16px;height:16px}}
 @media(max-width:370px){.mark span{display:none}.tile span{font-size:.74rem}.tabbar a{font-size:.64rem}}
 @media(min-width:700px){.tabbar{grid-template-columns:repeat(5,minmax(0,130px));justify-content:center}.tiles{grid-template-columns:repeat(6,1fr)}.hero{min-height:240px}.list.two,.plist{grid-template-columns:1fr 1fr}}
-</style></head><body>
+.card>h2{min-height:1.4em} .tiles{min-height:250px} #wxBody{min-height:230px} @media(min-width:700px){.tiles{min-height:152px}} </style></head><body>
 <div class="top">
  <a class="mark" href="#tuis" aria-label="Harcourts Cape Agulhas"><b>Harcourts</b><span>Cape Agulhas</span></a>
  <div class="topr"><div class="seg" role="group" aria-label="Taal / Language"><button type="button" data-l="af">AF</button><button type="button" data-l="en">EN</button></div>
@@ -266,7 +266,7 @@ footer a{color:var(--cyan);font-weight:700;text-decoration:none;margin:0 6px}
 <div id="toast" aria-live="polite"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const APP_URL="https://southerntipinsider-struisbaai-agulhas.netlify.app/";
+const APP_URL="https://harcourts-deaudette.com/";
 const PROP_TOWNS=/struisbaai|agulhas|suiderstrand|oceanview|langezandt/i;
 const LINKS={
  deaudetteFB:"https://www.facebook.com/profile.php?id=61587463971403",
@@ -730,7 +730,7 @@ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 /* ===== SHARE ===== */
-const shareURL=()=>/\.netlify\.app$/.test(location.hostname)?location.origin+"/":APP_URL;
+const shareURL=()=>APP_URL;
 function renderShare(){const u=shareURL(),txt=t().shareText,enc=encodeURIComponent,msg=enc(txt+" "+u);
  const ic=(c,i,l,href)=>href?`<a class="${c}" href="${href}" target="_blank" rel="noopener"><i aria-hidden="true">${i}</i>${l}</a>`:`<button type="button" class="${c}" id="sh_${c}"><i aria-hidden="true">${i}</i>${l}</button>`;
  $("shrBtns").innerHTML=ic("wa","💬","WhatsApp","https://wa.me/?text="+msg)+ic("fb","f","Facebook","https://www.facebook.com/sharer/sharer.php?u="+enc(u))+ic("sms","💬","SMS","sms:?&body="+msg)+ic("em","✉️",t().email,"mailto:?subject="+enc(t().h1)+"&body="+msg)+ic("tg","✈️","Telegram","https://t.me/share/url?url="+enc(u)+"&text="+enc(txt))+ic("x2","𝕏","X","https://twitter.com/intent/tweet?text="+enc(txt)+"&url="+enc(u))+ic("cp","🔗",t().copy,"")+(navigator.share?ic("more","⋯",t().more,""):"");
