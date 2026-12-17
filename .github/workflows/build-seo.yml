@@ -2,7 +2,7 @@ name: Build SEO pages
 
 # Separate from your scraper: this does NOT run the scraper and does NOT change it.
 # It runs once a night, an hour after the scraper (scraper = 18:00 UTC, this = 19:00 UTC = 21:00 SA time),
-# reads the listings.json the scraper already saved, and builds the SEO pages and sitemap.xml.
+# reads the listings.json the scraper already saved, and builds the guide pages, property pages and sitemap.xml.
 on:
   schedule:
     - cron: "0 19 * * *"
@@ -22,6 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Build local guide pages
+        run: python3 build_guides.py
+
       - name: Build property pages and sitemap
         run: python3 build_seo.py
 
@@ -30,6 +33,9 @@ jobs:
           git config user.name "seo-bot"
           git config user.email "seo-bot@users.noreply.github.com"
           for p in sitemap.xml \
+            where-to-eat-struisbaai waar-om-te-eet-struisbaai \
+            things-to-do-struisbaai dinge-om-te-doen-struisbaai \
+            struisbaai-essentials struisbaai-handige-inligting \
             property-for-sale eiendom-te-koop \
             property-for-sale-struisbaai eiendom-te-koop-struisbaai \
             property-for-sale-lagulhas eiendom-te-koop-lagulhas \
