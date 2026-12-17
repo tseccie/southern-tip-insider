@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://harcourts-deaudette.com/sitemap.xml
