@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-17T21:57:04.870Z",
+ "updatedAt": "2026-12-18T21:48:19.584Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
  "count": 152,
  "listings": [
@@ -175,6 +175,25 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/1/20_c7d4c0cb85b7404ea1059138b75b3b61_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-12-01"
+  },
+  {
+   "id": "3572590",
+   "ref": "RL76215",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/house/3572590/",
+   "title": "3 Bedroom House For Sale in Suiderstrand",
+   "headline": "Features Location Finance A Coastal Haven Surrounded by Nature",
+   "suburb": "Suiderstrand",
+   "type": "house",
+   "price": 3200000,
+   "poa": false,
+   "beds": 3,
+   "baths": 2,
+   "garages": 1,
+   "land": 604,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_8372dcc8b5844588a50f810440e0167d_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-11-30"
   },
   {
    "id": "3572748",
@@ -1996,7 +2015,7 @@
    "garages": 2,
    "land": 600,
    "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/9/20_2bd19ee845a444a9a63d79a0c2ed9de1_t_c_w_1280_h_720.jpg",
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_c5cabeb7764944a7817edf128d25c937_t_c_w_1280_h_720.jpg",
    "flags": [
     "no-transfer-duty"
    ],
@@ -2935,27 +2954,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
-  },
-  {
-   "id": "2348153",
-   "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/vacant-land/2348153/",
-   "title": "27 Residential Vacant Land Properties For Sale in Struisbaai, Struisbaai, Western Cape",
-   "headline": "",
-   "suburb": "Struisbaai",
-   "type": "vacant-land",
-   "price": 1795000892,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
-   "flags": [
-    "no-transfer-duty"
-   ],
-   "listed": null
   }
  ]
 }
