@@ -1,4 +1,4 @@
-// crm-sync.mjs  (v2 - resilient writes)
+// crm-sync.mjs  (v3 - only writes to columns that exist; plain-text ListingLink)
 // Nightly step 2 of the Deaudette CRM:
 //   1. Reads listings.json (written by the existing scraper - NOT modified here)
 //   2. Adds / updates / retires rows in the SharePoint "Properties" list
@@ -52,7 +52,7 @@ export function mapListing(l, nowIso) {
     Headline: cleanHeadline(l.headline),
     ImageURL: String(l.image || '').slice(0, 255),
     Flags: flags.join(', ').slice(0, 255),
-    ListingURL: { Url: cleanUrl(l.url), Description: l.ref || 'Listing' },
+    ListingLink: cleanUrl(l.url).slice(0, 255),
   };
   const town = townFromUrl(l.url) || (TOWN_CHOICES.includes(l.suburb) ? l.suburb : null);
   if (town) f.Suburb = town;
@@ -65,24 +65,19 @@ export function mapListing(l, nowIso) {
   return f;
 }
 
-const COMPARE_KEYS = ['Title', 'PropStatus', 'PropertyType', 'Suburb', 'SubArea', 'Headline', 'ImageURL', 'Flags',
+const COMPARE_KEYS = ['Title', 'PropStatus', 'PropertyType', 'Suburb', 'SubArea', 'Headline', 'ImageURL', 'Flags', 'ListingLink',
   'Price', 'Bedrooms', 'Bathrooms', 'Garages', 'LandSize', 'FloorSize'];
 
 // Columns SharePoint refused during this run (learned automatically, see createRow)
 const badFields = new Set();
-let textUrl = false; // true if ListingURL turns out to be a plain-text column
+let knownCols = null; // Set of column names that exist in the Properties list (null = unknown, allow all)
 
 export function diffFields(existing, wanted) {
   const changed = {};
   for (const k of COMPARE_KEYS) {
-    if (!(k in wanted) || badFields.has(k)) continue;
+    if (!(k in wanted) || badFields.has(k) || (knownCols && !knownCols.has(k))) continue;
     const a = existing[k], b = wanted[k];
     if ((a ?? null) !== b) changed[k] = b;
-  }
-  if (!badFields.has('ListingURL')) {
-    const exUrl = existing.ListingURL && existing.ListingURL.Url ? existing.ListingURL.Url
-      : (typeof existing.ListingURL === 'string' ? existing.ListingURL : null);
-    if (exUrl !== wanted.ListingURL.Url) changed.ListingURL = wanted.ListingURL;
   }
   return changed;
 }
@@ -145,7 +140,8 @@ function prepare(fields) {
   const out = {};
   for (const [k, v] of Object.entries(fields)) {
     if (badFields.has(k)) continue;
-    out[k] = (k === 'ListingURL' && textUrl && v && v.Url) ? v.Url : v;
+    if (knownCols && !knownCols.has(k)) continue;
+    out[k] = v;
   }
   return out;
 }
@@ -164,14 +160,20 @@ async function createRow(graph, siteId, listId, fields, log) {
       if (k in base) continue;
       const path = `/sites/${siteId}/lists/${listId}/items/${res.id}/fields`;
       try { await graph('PATCH', path, { [k]: v }); continue; } catch { /* try fallback below */ }
-      if (k === 'ListingURL' && v && v.Url) {
-        try { await graph('PATCH', path, { [k]: v.Url }); textUrl = true;
-          log('  NOTE: ListingURL is not a hyperlink column - storing the link as plain text instead.'); continue; } catch { /* fall through */ }
-      }
       badFields.add(k);
       log(`  PROBLEM COLUMN: "${k}" was rejected (value ${JSON.stringify(v).slice(0, 80)}). Skipping it for this run.`);
     }
     return res;
+  }
+}
+
+async function safePatch(graph, path, fields, log) {
+  try { return await graph('PATCH', path, fields); } catch (e) {
+    if (!String(e.message).includes('-> 400')) throw e;
+    for (const [k, v] of Object.entries(fields)) {
+      try { await graph('PATCH', path, { [k]: v }); }
+      catch { badFields.add(k); log(`  PROBLEM COLUMN on update: "${k}" rejected. Skipping it for this run.`); }
+    }
   }
 }
 
@@ -224,12 +226,20 @@ export async function run({ env = process.env, config, listings, graph, log = co
   const matchAll = String(env.MATCH_ALL).toLowerCase() === 'true';
   const { siteId, lists } = config;
   const nowIso = now.toISOString();
-  badFields.clear(); textUrl = false; diagnosed = false;
+  badFields.clear(); knownCols = null; diagnosed = false;
 
   if (!Array.isArray(listings.listings) || listings.listings.length < MIN_LISTINGS_SANITY)
     throw new Error(`listings.json has only ${listings.listings?.length ?? 0} listings - refusing to sync (scraper problem?)`);
   const ageH = (now - new Date(listings.updatedAt)) / 36e5;
   if (!(ageH < MAX_FILE_AGE_HOURS)) throw new Error(`listings.json is ${ageH.toFixed(1)}h old - refusing to sync stale data`);
+
+  try {
+    const cols = await graph('GET', `/sites/${siteId}/lists/${lists.properties}/columns?$top=200`);
+    knownCols = new Set(cols.value.map((c) => c.name));
+    const wantedCols = Object.keys(mapListing(listings.listings[0], nowIso));
+    const missing = wantedCols.filter((k) => !knownCols.has(k));
+    if (missing.length) log(`NOTE: these columns do not exist in the Properties list, so they are skipped: ${missing.join(', ')}`);
+  } catch (e) { knownCols = null; log(`NOTE: could not read the list's columns (${e.message.slice(0, 60)}); writing all fields.`); }
 
   const rows = await readAll(graph, siteId, lists.properties);
   const byListingId = new Map();
@@ -256,7 +266,7 @@ export async function run({ env = process.env, config, listings, graph, log = co
         delta.LastSeen = nowIso;
         updated.push(`${wanted.ListingRef} (${Object.keys(delta).filter((k) => k !== 'LastSeen').join(', ')})`);
         if (!dry) {
-          await graph('PATCH', `/sites/${siteId}/lists/${lists.properties}/items/${ex.id}/fields`, prepare(delta));
+          await safePatch(graph, `/sites/${siteId}/lists/${lists.properties}/items/${ex.id}/fields`, prepare(delta), log);
           ex.fields = { ...ex.fields, ...delta };
         }
         changedIds.add(String(ex.id));
