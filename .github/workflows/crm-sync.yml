@@ -1,0 +1,41 @@
+name: CRM sync (listings to SharePoint + buyer matching)
+
+on:
+  # Runs automatically after your existing nightly scraper finishes successfully.
+  workflow_run:
+    workflows: ["Refresh Harcourts listings (nightly)"]
+    types: [completed]
+  # Lets you run it by hand from the Actions tab.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (show what would change, write nothing)"
+        type: boolean
+        default: true
+      match_all:
+        description: "Match ALL active properties, not just new/changed ones"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    # For the automatic trigger, only continue if the scraper succeeded.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sync listings and match buyers
+        env:
+          CRM_TENANT_ID: ${{ secrets.CRM_TENANT_ID }}
+          CRM_CLIENT_ID: ${{ secrets.CRM_CLIENT_ID }}
+          CRM_CLIENT_SECRET: ${{ secrets.CRM_CLIENT_SECRET }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          MATCH_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.match_all || 'false' }}
+        run: node scripts/crm/crm-sync.mjs
