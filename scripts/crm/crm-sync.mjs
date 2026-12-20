@@ -1,4 +1,4 @@
-// crm-sync.mjs
+// crm-sync.mjs  (v2 - resilient writes)
 // Nightly step 2 of the Deaudette CRM:
 //   1. Reads listings.json (written by the existing scraper - NOT modified here)
 //   2. Adds / updates / retires rows in the SharePoint "Properties" list
@@ -68,15 +68,22 @@ export function mapListing(l, nowIso) {
 const COMPARE_KEYS = ['Title', 'PropStatus', 'PropertyType', 'Suburb', 'SubArea', 'Headline', 'ImageURL', 'Flags',
   'Price', 'Bedrooms', 'Bathrooms', 'Garages', 'LandSize', 'FloorSize'];
 
+// Columns SharePoint refused during this run (learned automatically, see createRow)
+const badFields = new Set();
+let textUrl = false; // true if ListingURL turns out to be a plain-text column
+
 export function diffFields(existing, wanted) {
   const changed = {};
   for (const k of COMPARE_KEYS) {
-    if (!(k in wanted)) continue;
+    if (!(k in wanted) || badFields.has(k)) continue;
     const a = existing[k], b = wanted[k];
-    if ((a ?? null) !== b && !(typeof a === 'number' && typeof b === 'number' && a === b)) changed[k] = b;
+    if ((a ?? null) !== b) changed[k] = b;
   }
-  const exUrl = existing.ListingURL && existing.ListingURL.Url ? existing.ListingURL.Url : null;
-  if (exUrl !== wanted.ListingURL.Url) changed.ListingURL = wanted.ListingURL;
+  if (!badFields.has('ListingURL')) {
+    const exUrl = existing.ListingURL && existing.ListingURL.Url ? existing.ListingURL.Url
+      : (typeof existing.ListingURL === 'string' ? existing.ListingURL : null);
+    if (exUrl !== wanted.ListingURL.Url) changed.ListingURL = wanted.ListingURL;
+  }
   return changed;
 }
 
@@ -125,6 +132,47 @@ export function scoreMatch(req, prop) {
   else return null;
 
   return { score, reasons: reasons.join('; ') };
+}
+
+// ---------- resilient writes ----------
+// If SharePoint rejects a row (400), find out WHICH column it dislikes, say so in the log,
+// skip that column for the rest of the run, and still save the row. One bad column can
+// never block the whole sync.
+
+let diagnosed = false;
+
+function prepare(fields) {
+  const out = {};
+  for (const [k, v] of Object.entries(fields)) {
+    if (badFields.has(k)) continue;
+    out[k] = (k === 'ListingURL' && textUrl && v && v.Url) ? v.Url : v;
+  }
+  return out;
+}
+
+async function createRow(graph, siteId, listId, fields, log) {
+  const body = prepare(fields);
+  try {
+    return await graph('POST', `/sites/${siteId}/lists/${listId}/items`, { fields: body });
+  } catch (e) {
+    if (!String(e.message).includes('-> 400') || diagnosed) throw e;
+    diagnosed = true;
+    log('  SharePoint rejected a row (400). Testing each column to find the one it dislikes...');
+    const base = { Title: body.Title, ListingID: body.ListingID };
+    const res = await graph('POST', `/sites/${siteId}/lists/${listId}/items`, { fields: base });
+    for (const [k, v] of Object.entries(body)) {
+      if (k in base) continue;
+      const path = `/sites/${siteId}/lists/${listId}/items/${res.id}/fields`;
+      try { await graph('PATCH', path, { [k]: v }); continue; } catch { /* try fallback below */ }
+      if (k === 'ListingURL' && v && v.Url) {
+        try { await graph('PATCH', path, { [k]: v.Url }); textUrl = true;
+          log('  NOTE: ListingURL is not a hyperlink column - storing the link as plain text instead.'); continue; } catch { /* fall through */ }
+      }
+      badFields.add(k);
+      log(`  PROBLEM COLUMN: "${k}" was rejected (value ${JSON.stringify(v).slice(0, 80)}). Skipping it for this run.`);
+    }
+    return res;
+  }
 }
 
 // ---------- Graph plumbing ----------
@@ -176,8 +224,8 @@ export async function run({ env = process.env, config, listings, graph, log = co
   const matchAll = String(env.MATCH_ALL).toLowerCase() === 'true';
   const { siteId, lists } = config;
   const nowIso = now.toISOString();
+  badFields.clear(); textUrl = false; diagnosed = false;
 
-  // sanity checks on the scraper output
   if (!Array.isArray(listings.listings) || listings.listings.length < MIN_LISTINGS_SANITY)
     throw new Error(`listings.json has only ${listings.listings?.length ?? 0} listings - refusing to sync (scraper problem?)`);
   const ageH = (now - new Date(listings.updatedAt)) / 36e5;
@@ -189,7 +237,7 @@ export async function run({ env = process.env, config, listings, graph, log = co
 
   const seen = new Set();
   const created = [], updated = [], retired = [];
-  const changedIds = new Set(); // SharePoint item ids of new/changed properties
+  const changedIds = new Set();
 
   for (const l of listings.listings) {
     const wanted = mapListing(l, nowIso);
@@ -198,27 +246,24 @@ export async function run({ env = process.env, config, listings, graph, log = co
     if (!ex) {
       created.push(wanted.ListingRef);
       if (!dry) {
-        const res = await graph('POST', `/sites/${siteId}/lists/${lists.properties}/items`, { fields: wanted });
+        const res = await createRow(graph, siteId, lists.properties, wanted, log);
         changedIds.add(String(res.id));
         byListingId.set(wanted.ListingID, { id: res.id, fields: { ...wanted } });
       }
     } else {
       const delta = diffFields(ex.fields, wanted);
-      // an item previously retired that is back on the market
       if (Object.keys(delta).length) {
         delta.LastSeen = nowIso;
         updated.push(`${wanted.ListingRef} (${Object.keys(delta).filter((k) => k !== 'LastSeen').join(', ')})`);
         if (!dry) {
-          await graph('PATCH', `/sites/${siteId}/lists/${lists.properties}/items/${ex.id}/fields`, delta);
+          await graph('PATCH', `/sites/${siteId}/lists/${lists.properties}/items/${ex.id}/fields`, prepare(delta));
           ex.fields = { ...ex.fields, ...delta };
         }
-        // price drop / back on market / new details => candidate for re-matching
         changedIds.add(String(ex.id));
       }
     }
   }
 
-  // retire rows no longer on the market
   const active = rows.filter((r) => ['For Sale', 'Under Offer'].includes(r.fields.PropStatus));
   const toRetire = active.filter((r) => r.fields.ListingID && !seen.has(String(r.fields.ListingID)));
   if (toRetire.length > Math.max(3, active.length * MAX_RETIRE_FRACTION))
@@ -229,6 +274,7 @@ export async function run({ env = process.env, config, listings, graph, log = co
   }
 
   log(`Properties: ${created.length} new, ${updated.length} changed, ${retired.length} off market, ${listings.listings.length} in file${dry ? ' (DRY RUN)' : ''}`);
+  if (badFields.size) log(`Skipped columns this run: ${[...badFields].join(', ')} (see PROBLEM COLUMN above)`);
   created.forEach((x) => log(`  + ${x}`)); updated.forEach((x) => log(`  ~ ${x}`)); retired.forEach((x) => log(`  - ${x}`));
 
   // ---- matching ----
@@ -268,7 +314,7 @@ export async function run({ env = process.env, config, listings, graph, log = co
     }
   }
   log(`Matches: ${newMatches} new suggestion(s) from ${activeReqs.length} active requirement(s) x ${propsToMatch.length} property(ies)${dry ? ' (DRY RUN)' : ''}`);
-  return { created, updated, retired, newMatches };
+  return { created, updated, retired, newMatches, badFields: [...badFields] };
 }
 
 async function main() {
