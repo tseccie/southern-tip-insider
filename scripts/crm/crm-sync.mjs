@@ -77,7 +77,10 @@ export function diffFields(existing, wanted) {
   for (const k of COMPARE_KEYS) {
     if (!(k in wanted) || badFields.has(k) || (knownCols && !knownCols.has(k))) continue;
     const a = existing[k], b = wanted[k];
-    if ((a ?? null) !== b) changed[k] = b;
+    // SharePoint stores an empty string as "nothing", so treat '' and missing as the same
+    const na = a === undefined || a === null ? '' : a;
+    const nb = b === undefined || b === null ? '' : b;
+    if (na !== nb) changed[k] = b;
   }
   return changed;
 }
