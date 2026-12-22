@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-22T00:20:11.730Z",
+ "updatedAt": "2026-12-22T22:55:39.798Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 152,
+ "count": 151,
  "listings": [
   {
    "id": "3598004",
@@ -213,25 +213,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_b94f23673c6c4991841d4ef19efc1f22_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-11-30"
-  },
-  {
-   "id": "3570813",
-   "ref": "RL76158",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3570813/",
-   "title": "7 Bedroom House For Sale in Struisbaai",
-   "headline": "Features Location Finance Space, Privacy and a Prime Struisbaai Address",
-   "suburb": "Struisbaai",
-   "type": "house",
-   "price": 3995000,
-   "poa": false,
-   "beds": 7,
-   "baths": 5.5,
-   "garages": 2,
-   "land": 1066,
-   "floor": 320,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_a466ff6458e943fdac661d6c80a407d1_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-11-28"
   },
   {
    "id": "1843798",
@@ -763,6 +744,25 @@
    "listed": "2026-11-02"
   },
   {
+   "id": "3522646",
+   "ref": "RL74527",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3522646/",
+   "title": "5 Bedroom House For Sale in Struisbaai",
+   "headline": "Features Location Finance Central Family Home near the Beach, Harbour and amenties",
+   "suburb": "Struisbaai",
+   "type": "house",
+   "price": 3400000,
+   "poa": false,
+   "beds": 5,
+   "baths": 3,
+   "garages": null,
+   "land": 845,
+   "floor": 174,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/11/20_1eaea082ca494b6dbed5b14b31929b5a_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-10-30"
+  },
+  {
    "id": "3519545",
    "ref": "RL74423",
    "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/house/3519545/",
@@ -1082,25 +1082,6 @@
    "flags": [
     "no-transfer-duty"
    ],
-   "listed": "2026-10-14"
-  },
-  {
-   "id": "3495489",
-   "ref": "RL73590",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/agulhas/agulhas/house/3495489/",
-   "title": "3 Bedroom House For Sale in Agulhas",
-   "headline": "Features Location Finance THE PERFECT HOLIDAY HOME IN AGULHAS!",
-   "suburb": "Agulhas",
-   "type": "house",
-   "price": 2995000,
-   "poa": false,
-   "beds": 3,
-   "baths": 2,
-   "garages": null,
-   "land": 759,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/10/20_f074038580e24640bfe7c84efd8cbe4d_t_c_w_1280_h_720.jpg",
-   "flags": [],
    "listed": "2026-10-14"
   },
   {
@@ -1427,25 +1408,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/9/20_3654ce76620346229cdb73c5a12482db_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-09-11"
-  },
-  {
-   "id": "3148431",
-   "ref": "RL63616",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/house/3148431/",
-   "title": "2 Bedroom House For Sale in Oceanview Heights",
-   "headline": "Features Location Finance PTY-Registered Coastal Property with Active Short-Term Rentals",
-   "suburb": "Oceanview Heights",
-   "type": "house",
-   "price": 2499000,
-   "poa": false,
-   "beds": 2,
-   "baths": 2,
-   "garages": 1,
-   "land": 640,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/4/20_1cfa0ee021544da5bb43f94a4c7f71d7_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-08-30"
   },
   {
    "id": "3418234",
@@ -2954,6 +2916,28 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
+  },
+  {
+   "id": "3570813",
+   "ref": null,
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3570813/",
+   "title": "42 Residential Houses For Sale in Struisbaai, Struisbaai, Western Cape",
+   "headline": "",
+   "suburb": "Struisbaai",
+   "type": "house",
+   "price": 1995000,
+   "poa": false,
+   "beds": 2,
+   "baths": null,
+   "garages": null,
+   "land": null,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
+   "flags": [
+    "under-offer",
+    "no-transfer-duty"
+   ],
+   "listed": null
   }
  ]
 }
