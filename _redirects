@@ -3,3 +3,5 @@
 /property-for-sale-agulhas.html  /property-for-sale-lagulhas/  301
 /property-for-sale-agulhas  /property-for-sale-lagulhas/  301
 /property-for-sale-suiderstrand.html  /property-for-sale-suiderstrand/  301
+/crm.config.json      /404.html   404!
+/scripts/crm/*        /404.html   404!
