@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-22T22:55:39.798Z",
+ "updatedAt": "2026-12-23T22:46:30.434Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 151,
+ "count": 152,
  "listings": [
   {
    "id": "3598004",
@@ -576,7 +576,7 @@
    "headline": "Features Location Finance Old Struisbaai charm, exceptional location and endless possibilities!",
    "suburb": "Struisbaai",
    "type": "house",
-   "price": 3500000,
+   "price": 2950000,
    "poa": false,
    "beds": 2,
    "baths": 1,
@@ -1082,6 +1082,25 @@
    "flags": [
     "no-transfer-duty"
    ],
+   "listed": "2026-10-14"
+  },
+  {
+   "id": "3495489",
+   "ref": "RL73590",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/agulhas/agulhas/house/3495489/",
+   "title": "3 Bedroom House For Sale in Agulhas",
+   "headline": "Features Location Finance THE PERFECT HOLIDAY HOME IN AGULHAS!",
+   "suburb": "Agulhas",
+   "type": "house",
+   "price": 2995000,
+   "poa": false,
+   "beds": 3,
+   "baths": 2,
+   "garages": null,
+   "land": 759,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/10/20_f074038580e24640bfe7c84efd8cbe4d_t_c_w_1280_h_720.jpg",
+   "flags": [],
    "listed": "2026-10-14"
   },
   {
@@ -2918,24 +2937,23 @@
    "listed": "2020-08-28"
   },
   {
-   "id": "3570813",
+   "id": "3099208",
    "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3570813/",
-   "title": "42 Residential Houses For Sale in Struisbaai, Struisbaai, Western Cape",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/vacant-land/3099208/",
+   "title": "6 Residential Vacant Land Properties For Sale in Oceanview Heights, Struisbaai, Western Cape",
    "headline": "",
-   "suburb": "Struisbaai",
-   "type": "house",
-   "price": 1995000,
+   "suburb": "Oceanview Heights",
+   "type": "vacant-land",
+   "price": 975000839,
    "poa": false,
-   "beds": 2,
+   "beds": null,
    "baths": null,
    "garages": null,
    "land": null,
    "floor": null,
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
    "flags": [
-    "under-offer",
-    "no-transfer-duty"
+    "under-offer"
    ],
    "listed": null
   }
