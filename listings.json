@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-24T22:41:13.043Z",
+ "updatedAt": "2026-12-25T22:49:43.693Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
- "count": 151,
+ "count": 147,
  "listings": [
   {
    "id": "3598004",
@@ -2857,84 +2857,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2023/10/20_42dbbba3a34d426b94fc232c8d148e01_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2021-09-22"
-  },
-  {
-   "id": "326882",
-   "ref": "WCA5253",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/326882/",
-   "title": "748m² Vacant Land For Sale in Suiderstrand",
-   "headline": "Features Location Finance Tranquility on offer!",
-   "suburb": "Suiderstrand",
-   "type": "vacant-land",
-   "price": 1595000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 748,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2022/7/20_6e4abaa2076f412ea64835449f8ef0c4_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2021-09-17"
-  },
-  {
-   "id": "854864",
-   "ref": "WCA4682",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/854864/",
-   "title": "1,540m² Vacant Land For Sale in Suiderstrand",
-   "headline": "Features Location Finance Under Offer",
-   "suburb": "Suiderstrand",
-   "type": "vacant-land",
-   "price": 1000000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 1540,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2023/3/20_652eccc7d37144c6bd32e32e04bd780b_t_c_w_1280_h_720.jpg",
-   "flags": [
-    "under-offer"
-   ],
-   "listed": "2021-04-22"
-  },
-  {
-   "id": "327317",
-   "ref": "WCA4667",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/327317/",
-   "title": "1,488m² Vacant Land For Sale in Suiderstrand",
-   "headline": "Features Location Finance Vacant Land 1 488m² Suiderstrand",
-   "suburb": "Suiderstrand",
-   "type": "vacant-land",
-   "price": 1600000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 1488,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2022/9/20_60cacff0fe4c4aada83dedd3c177ae35_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2021-04-20"
-  },
-  {
-   "id": "362541",
-   "ref": "WCA3349",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/house/362541/",
-   "title": "5 Bedroom House For Sale in Suiderstrand",
-   "headline": "Features Location Finance Comfort, Space & Sea Views All in One",
-   "suburb": "Suiderstrand",
-   "type": "house",
-   "price": 6257000,
-   "poa": false,
-   "beds": 5,
-   "baths": 5,
-   "garages": 2,
-   "land": 648,
-   "floor": 478,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2020-08-28"
   }
  ]
 }
