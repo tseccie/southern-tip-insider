@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-26T21:37:42.440Z",
+ "updatedAt": "2026-12-27T22:01:43.486Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
  "count": 151,
  "listings": [
@@ -23,6 +23,25 @@
     "no-transfer-duty"
    ],
    "listed": "2026-12-17"
+  },
+  {
+   "id": "3594709",
+   "ref": "RL76911",
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/oceanview-heights/house/3594709/",
+   "title": "5 Bedroom House For Sale in Oceanview Heights",
+   "headline": "Features Location Finance AN EXQUISITE NEW LIFESTYLE IN Oceanview Heights – COMING SOON!",
+   "suburb": "Oceanview Heights",
+   "type": "house",
+   "price": 10999000,
+   "poa": false,
+   "beds": 5,
+   "baths": 5,
+   "garages": 2,
+   "land": 784,
+   "floor": 568,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/12/20_2b831e0b986d46e888cd4b76f4aa5b55_t_c_w_1280_h_720.jpg",
+   "flags": [],
+   "listed": "2026-12-15"
   },
   {
    "id": "3593419",
@@ -2916,28 +2935,6 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
-  },
-  {
-   "id": "3528133",
-   "ref": null,
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/struisbaai/struisbaai/house/3528133/",
-   "title": "41 Residential Houses For Sale in Struisbaai, Struisbaai, Western Cape",
-   "headline": "",
-   "suburb": "Struisbaai",
-   "type": "house",
-   "price": 1995000,
-   "poa": false,
-   "beds": 2,
-   "baths": null,
-   "garages": null,
-   "land": null,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
-   "flags": [
-    "under-offer",
-    "no-transfer-duty"
-   ],
-   "listed": null
   }
  ]
 }
