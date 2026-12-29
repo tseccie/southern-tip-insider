@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-29T01:41:57.459Z",
+ "updatedAt": "2026-12-29T23:21:31.731Z",
  "source": "https://www.harcourts.co.za/results/branch/1414/",
  "count": 153,
  "listings": [
@@ -975,7 +975,7 @@
    "garages": 2,
    "land": 1101,
    "floor": 688,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/10/20_d17841b42646418ab9588274ce762b81_t_c_w_1280_h_720.jpg",
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/10/20_2ac4eca72aea44dca01dae2702ae1229_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-10-16"
   },
@@ -1558,25 +1558,6 @@
    "land": 1500,
    "floor": null,
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/7/20_f7809b88ad4c4be1818cde95ae3cb9d0_t_c_w_1280_h_720.jpg",
-   "flags": [],
-   "listed": "2026-07-07"
-  },
-  {
-   "id": "3342911",
-   "ref": "RL68051",
-   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/3342911/",
-   "title": "1,500m² Vacant Land For Sale in Suiderstrand",
-   "headline": "Features Location Finance 1 500m² Vacant Land Up For Grabs",
-   "suburb": "Suiderstrand",
-   "type": "vacant-land",
-   "price": 1200000,
-   "poa": false,
-   "beds": null,
-   "baths": null,
-   "garages": null,
-   "land": 1500,
-   "floor": null,
-   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/7/20_b64eae74436d426482d49cdd9c6522ce_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2026-07-07"
   },
@@ -2634,7 +2615,7 @@
    "headline": "Features Location Finance Your Dream Stand Awaits with Stunning Views and Unbeatable Price!",
    "suburb": "Struisbaai",
    "type": "vacant-land",
-   "price": 1620000,
+   "price": 1195000,
    "poa": false,
    "beds": null,
    "baths": null,
@@ -2973,6 +2954,27 @@
    "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/residential/2026/2/20_30138781ed594170b3fa86766d815029_t_c_w_1280_h_720.jpg",
    "flags": [],
    "listed": "2020-08-28"
+  },
+  {
+   "id": "3342911",
+   "ref": null,
+   "url": "https://www.harcourts.co.za/results/residential/for-sale/suiderstrand/suiderstrand/vacant-land/3342911/",
+   "title": "15 Residential Vacant Land Properties For Sale in Suiderstrand, Suiderstrand, Western Cape",
+   "headline": "",
+   "suburb": "Suiderstrand",
+   "type": "vacant-land",
+   "price": 2695000633,
+   "poa": false,
+   "beds": null,
+   "baths": null,
+   "garages": null,
+   "land": null,
+   "floor": null,
+   "image": "https://d21tw07c6rnmp0.cloudfront.net/media/uploads/20/theme-settings/2024/11/20_f1a6bf8a72964f02b8e094d07ed17616.png",
+   "flags": [
+    "under-offer"
+   ],
+   "listed": null
   }
  ]
 }
