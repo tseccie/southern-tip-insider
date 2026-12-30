@@ -1526,45 +1526,6 @@
   "page": "homes/property/RL21398/"
  },
  {
-  "id": "3342911",
-  "ref": "RL68051",
-  "title": "1,500m² Vacant Land For Sale in Suiderstrand",
-  "desc": "1,500m² Vacant Land",
-  "type": "Vacant Land",
-  "area": "Suiderstrand",
-  "price": "R1 200 000",
-  "bed": "",
-  "bath": "",
-  "park": "",
-  "garage": "",
-  "land": "1 500",
-  "floor": "",
-  "rates": "",
-  "levies": "",
-  "date_listed": "2026-07-07",
-  "headline": "1 500m² Vacant Land Up For Grabs",
-  "description": [
-   "Make your best investment yet. Just a phone call away to arrange a viewing of this 1 500m² plot in the beautiful Suiderstrand and experience nature at it's best. Don't hesitate, contact me before it's too late."
-  ],
-  "features": {},
-  "sold": false,
-  "under_offer": false,
-  "reduced": false,
-  "no_duty": false,
-  "sea_view": false,
-  "pet_friendly": false,
-  "town": "Suiderstrand",
-  "photos": [
-   "b0dd877d22a3",
-   "dc5dd016caac",
-   "f553eefc0c05",
-   "72f03b4e48bf",
-   "84091f2680e4",
-   "3c067b127270"
-  ],
-  "page": "homes/property/RL68051/"
- },
- {
   "id": "1474880",
   "ref": "RL22402",
   "title": "592m² Vacant Land For Sale in Agulhas",
@@ -8630,10 +8591,10 @@
   "pet_friendly": false,
   "town": "Struisbaai",
   "photos": [
+   "6caa8bf28f9a",
    "97537646d2d5",
    "40915c1ce3b9",
    "fb4d589eb504",
-   "6caa8bf28f9a",
    "f560431a83b0",
    "791957e50183",
    "c1506420f2c9",
