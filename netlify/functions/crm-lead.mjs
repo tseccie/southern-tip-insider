@@ -5,11 +5,14 @@
 //
 // Saves to the CRM in SharePoint (Harcourts Cape Agulhas One) with the existing app registration
 // deaudette-crm-sync (Sites.Selected, write access to that one site only).
-// "find" also matches the request against listings.json straight away, shows the matches to the
-// buyer and saves them to the Matches list as "New" so Deaudette can approve before contacting.
+// "find" matches the request against listings.json straight away and shows the matches to the buyer.
+// Those matches are saved to Matches as "Shown on website" with today's date, so they count as
+// already sent: the automatic e-mail flow only e-mails NEW matches and never repeats a property.
+//
+// v2: website matches saved as "Shown on website" + SentDate; never saves the same property twice
+//     for the same buyer.
 //
 // Netlify environment variables needed: CRM_TENANT_ID, CRM_CLIENT_ID, CRM_CLIENT_SECRET
-// Nothing else on the site, the nightly scraper or the CRM sync is changed by this file.
 
 const SITE = "https://harcourts-deaudette.com";
 const SITE_ID =
@@ -21,8 +24,12 @@ const MATCH_THRESHOLD = 70; // same as the nightly CRM sync
 const SHOW_MATCHES = 6; // shown to the buyer on screen
 const SAVE_MATCHES = 10; // written to the Matches list
 const CONSENT_VERSION = "2026-12-v1";
+// Status written for matches the buyer has already seen on the website (first one that exists in the list).
+// Never "New": "New" is what triggers the automatic e-mail.
+const SHOWN_STATUSES = ["Shown on website", "Sent"];
+// Statuses that mean "this buyer already has this property" (used to avoid duplicates).
+const DONE_STATUSES = ["shownonwebsite", "sent", "new"];
 
-// The exact consent wording stored with every record (kept here, not taken from the browser).
 const CONSENT = {
   subscribe:
     "I agree that Deaudette Louw (Harcourts Cape Agulhas) may process my details and send me the updates I ticked by email and/or WhatsApp. I can unsubscribe at any time.",
@@ -206,7 +213,7 @@ async function findList(...names) {
 }
 async function columns(listId) {
   if (!listCache.columns[listId]) {
-    const r = await graph("GET", `${site}/lists/${listId}/columns?$top=200`);
+    const r = await graph("GET", `${site}/lists/${listId}/columns`);
     listCache.columns[listId] = (r.value || []).filter((c) => !c.readOnly && !c.hidden);
   }
   return listCache.columns[listId];
@@ -224,7 +231,7 @@ const lookupTo = (cols, listId) =>
 async function allItems(listId) {
   const out = [];
   let next = `${site}/lists/${listId}/items?$expand=fields&$top=500`;
-  for (let i = 0; next && i < 10; i++) {
+  for (let i = 0; next && i < 20; i++) {
     const r = await graph("GET", next);
     out.push(...(r.value || []));
     next = r["@odata.nextLink"] || null;
@@ -337,6 +344,9 @@ async function upsertContact(L, p, sourceText, typeWanted) {
     // fill gaps only — never overwrite what Deaudette captured
     const f = existing.fields || {};
     const gaps = fields.filter(([c]) => c && (f[c.name] == null || f[c.name] === ""));
+    // a returning buyer who fills in the form again has opted in again
+    const cDnc = col(cols, "DoNotContact", "Do Not Contact", "Unsubscribed", "OptOut", "Opt Out");
+    if (cDnc && f[cDnc.name] === true) gaps.push([cDnc, false]);
     if (gaps.length) await saveItem(L.leads.id, null, gaps, existing.id);
     return existing.id;
   }
@@ -349,7 +359,6 @@ async function upsertContact(L, p, sourceText, typeWanted) {
 async function saveSubscriber(L, p, interests, channel, consentText, source) {
   const interestText = interests.map((k) => INTERESTS[k]).filter(Boolean);
   if (!L.subs) {
-    // No Subscribers list yet: keep the sign-up on the contact so nothing is lost.
     await upsertContact(L, p, `${source} – updates: ${interestText.join(", ")}`, "Subscriber");
     return { where: "Leads Contacts" };
   }
@@ -400,12 +409,19 @@ async function saveRequirement(L, contactId, req, p) {
   return r.id;
 }
 
+// Saves the matches the buyer saw on screen as "Shown on website" with today's date.
+// Skips any property this buyer already has in Matches, so nothing is ever listed twice.
 async function saveMatches(L, contactId, requirementId, matches, p) {
   if (!L.matches || !matches.length) return 0;
-  const [cols, propCols] = await Promise.all([columns(L.matches.id), L.props ? columns(L.props.id) : []]);
+  const [cols, propCols, existingMatches] = await Promise.all([
+    columns(L.matches.id),
+    L.props ? columns(L.props.id) : [],
+    allItems(L.matches.id),
+  ]);
   const cProp = L.props ? lookupTo(cols, L.props.id) : null;
   const cContact = L.leads ? lookupTo(cols, L.leads.id) : null;
   const cReq = L.buyer ? lookupTo(cols, L.buyer.id) : null;
+  const cStatus = col(cols, "Status", "MatchStatus");
   const propIds = {};
   if (cProp) {
     const cRef = col(propCols, "ListingId", "Listing ID", "ListingRef", "Ref", "WebRef", "Web Ref");
@@ -415,20 +431,37 @@ async function saveMatches(L, contactId, requirementId, matches, p) {
       if (ref) propIds[ref[0]] = it.id;
     }
   }
-  const cScore = col(cols, "Score", "MatchScore");
-  const cReasons = col(cols, "Reasons", "Reason", "MatchReasons");
-  const cStatus = col(cols, "Status", "MatchStatus");
-  const cSource = col(cols, "Source");
+  // what this buyer already has
+  const already = new Set();
+  if (cProp && cContact) {
+    for (const it of existingMatches) {
+      const f = it.fields || {};
+      if (String(f[`${cContact.name}LookupId`]) !== String(contactId)) continue;
+      const st = norm(cStatus ? (f[cStatus.name] && f[cStatus.name].Value) || f[cStatus.name] : "");
+      if (!st || DONE_STATUSES.includes(st)) already.add(String(f[`${cProp.name}LookupId`]));
+    }
+  }
+  const choices = (cStatus && cStatus.choice && cStatus.choice.choices) || [];
+  const shownStatus = SHOWN_STATUSES.find((s) => choices.some((c) => norm(c) === norm(s)));
+  if (cStatus && !shownStatus) {
+    // Without a non-"New" status the e-mail flow would send these again — don't risk it.
+    console.log('NOTE: Matches Status has no "Shown on website" or "Sent" choice - website matches not saved');
+    return 0;
+  }
+  const now = new Date().toISOString();
+  const todo = matches.filter((m) => !(propIds[m.ref] && already.has(String(propIds[m.ref])))).slice(0, SAVE_MATCHES);
   const results = await Promise.allSettled(
-    matches.slice(0, SAVE_MATCHES).map((m) =>
+    todo.map((m) =>
       saveItem(L.matches.id, `${m.ref} – ${p.firstName} ${p.lastName}`.trim(), [
         [cProp, propIds[m.ref]],
         [cContact, contactId],
         [cReq, requirementId],
-        [cScore, m.score],
-        [cReasons, `${m.reasons} (website request)`],
-        [cStatus, "New"],
-        [cSource, "Website"],
+        [col(cols, "Score", "MatchScore"), m.score],
+        [col(cols, "Reasons", "Reason", "MatchReasons"), `${m.reasons} (website request)`],
+        [cStatus, shownStatus],
+        [col(cols, "SentDate", "Sent Date", "DateSent"), now],
+        [col(cols, "SentVia", "Sent Via", "Channel"), "Website"],
+        [col(cols, "Source"), "Website"],
       ])
     )
   );
@@ -510,7 +543,7 @@ export default async (request) => {
           .sort((a, b) => b[1] - a[1])
           .map(([value, n]) => ({ value, label: key === "type" ? typeName(value) : value, count: n }));
       };
-      return json(200, { ok: true, towns: count("town"), types: count("type"), total: ls.length });
+      return json(200, { ok: true, version: "crm-lead-v2", towns: count("town"), types: count("type"), total: ls.length });
     } catch (e) {
       console.log("options failed:", e.message);
       return json(200, { ok: false, towns: [], types: [] });
@@ -535,7 +568,7 @@ export default async (request) => {
       if (!email && !phoneKey(mobile)) return json(400, { ok: false, error: "Please enter your email or mobile number." });
       const n = await unsubscribe(await crmLists(), email, mobile);
       console.log(`unsubscribe: ${n} record(s) updated`);
-      return json(200, { ok: true }); // same answer whether or not we found them (privacy)
+      return json(200, { ok: true });
     }
 
     const { p, error } = person(b);
