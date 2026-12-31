@@ -1,7 +1,7 @@
 // crm-lead.mjs — sign-ups, "find me a property" requests and unsubscribes for harcourts-deaudette.com
 //
-//   GET  /.netlify/functions/crm-lead            -> towns + property types currently for sale (for the form)
-//   POST /.netlify/functions/crm-lead  {action}  -> "subscribe" | "find" | "unsubscribe"
+// GET /.netlify/functions/crm-lead -> towns + property types currently for sale (for the form)
+// POST /.netlify/functions/crm-lead {action} -> "subscribe" | "find" | "unsubscribe"
 //
 // Saves to the CRM in SharePoint (Harcourts Cape Agulhas One) with the existing app registration
 // deaudette-crm-sync (Sites.Selected, write access to that one site only).
@@ -10,7 +10,9 @@
 // already sent: the automatic e-mail flow only e-mails NEW matches and never repeats a property.
 //
 // v2: website matches saved as "Shown on website" + SentDate; never saves the same property twice
-//     for the same buyer.
+// for the same buyer.
+// v2.1: fills the Property link in Matches (uses ListingRef, e.g. RL74420) and checks duplicates
+// per contact by listing ref, so a buyer never gets the same property twice.
 //
 // Netlify environment variables needed: CRM_TENANT_ID, CRM_CLIENT_ID, CRM_CLIENT_SECRET
 
@@ -64,6 +66,11 @@ function townName(slug) {
 }
 const typeName = (t) => titleCase(String(t || "other").replace(/-/g, " "));
 const money = (n) => "R" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// Listing ref from text such as "RL74420", "RL74420 – Nick" or "RL74420 3 Bedroom House…"
+const refOf = (s) => {
+  const m = String(s || "").toUpperCase().trim().match(/^[A-Z]{1,5}\d{3,}/);
+  return m ? m[0] : "";
+};
 
 // ---------------------------------------------------------------- listings + matching
 let listingsCache = { at: 0, data: null };
@@ -410,7 +417,8 @@ async function saveRequirement(L, contactId, req, p) {
 }
 
 // Saves the matches the buyer saw on screen as "Shown on website" with today's date.
-// Skips any property this buyer already has in Matches, so nothing is ever listed twice.
+// Skips any property this CONTACT already has in Matches (checked by listing ref, e.g. RL74420),
+// so the same property is never listed twice for the same person — even across several requests.
 async function saveMatches(L, contactId, requirementId, matches, p) {
   if (!L.matches || !matches.length) return 0;
   const [cols, propCols, existingMatches] = await Promise.all([
@@ -421,26 +429,33 @@ async function saveMatches(L, contactId, requirementId, matches, p) {
   const cProp = L.props ? lookupTo(cols, L.props.id) : null;
   const cContact = L.leads ? lookupTo(cols, L.leads.id) : null;
   const cReq = L.buyer ? lookupTo(cols, L.buyer.id) : null;
-  const cStatus = col(cols, "Status", "MatchStatus");
+  const cStatus = col(cols, "MatchStatus", "Match Status", "Status");
+
+  // Properties list: listing ref (ListingRef column, else start of Title) -> item id, and back
   const propIds = {};
-  if (cProp) {
-    const cRef = col(propCols, "ListingId", "Listing ID", "ListingRef", "Ref", "WebRef", "Web Ref");
+  const refById = {};
+  if (L.props) {
+    const cRef = col(propCols, "ListingRef", "Listing Ref", "WebRef", "Web Ref", "Ref");
     for (const it of await allItems(L.props.id)) {
       const f = it.fields || {};
-      const ref = String((cRef && f[cRef.name]) || f.Title || "").toUpperCase().match(/R[A-Z]?\d{3,}/);
-      if (ref) propIds[ref[0]] = it.id;
+      const ref = refOf(cRef && f[cRef.name]) || refOf(f.Title);
+      if (ref) {
+        propIds[ref] = it.id;
+        refById[String(it.id)] = ref;
+      }
     }
   }
-  // what this buyer already has
+
+  // Refs this contact already has, whatever the status (Shown, Sent, New, Not interested, Viewing booked).
+  // Taken from the Property link, or from the match title "RL74420 – Name".
   const already = new Set();
-  if (cProp && cContact) {
-    for (const it of existingMatches) {
-      const f = it.fields || {};
-      if (String(f[`${cContact.name}LookupId`]) !== String(contactId)) continue;
-      const st = norm(cStatus ? (f[cStatus.name] && f[cStatus.name].Value) || f[cStatus.name] : "");
-      if (!st || DONE_STATUSES.includes(st)) already.add(String(f[`${cProp.name}LookupId`]));
-    }
+  for (const it of existingMatches) {
+    const f = it.fields || {};
+    if (!cContact || String(f[`${cContact.name}LookupId`]) !== String(contactId)) continue;
+    const ref = (cProp && refById[String(f[`${cProp.name}LookupId`])]) || refOf(f.Title);
+    if (ref) already.add(ref);
   }
+
   const choices = (cStatus && cStatus.choice && cStatus.choice.choices) || [];
   const shownStatus = SHOWN_STATUSES.find((s) => choices.some((c) => norm(c) === norm(s)));
   if (cStatus && !shownStatus) {
@@ -449,7 +464,15 @@ async function saveMatches(L, contactId, requirementId, matches, p) {
     return 0;
   }
   const now = new Date().toISOString();
-  const todo = matches.filter((m) => !(propIds[m.ref] && already.has(String(propIds[m.ref])))).slice(0, SAVE_MATCHES);
+  const seen = new Set(already);
+  const todo = [];
+  for (const m of matches) {
+    if (seen.has(m.ref)) continue;
+    seen.add(m.ref);
+    todo.push(m);
+    if (todo.length >= SAVE_MATCHES) break;
+  }
+  if (matches.length && !todo.length) console.log(`matches: all already on file for contact ${contactId}`);
   const results = await Promise.allSettled(
     todo.map((m) =>
       saveItem(L.matches.id, `${m.ref} – ${p.firstName} ${p.lastName}`.trim(), [
@@ -466,6 +489,8 @@ async function saveMatches(L, contactId, requirementId, matches, p) {
     )
   );
   results.forEach((r) => r.status === "rejected" && console.log("match not saved:", r.reason && r.reason.message));
+  const noProp = todo.filter((m) => cProp && !propIds[m.ref]).map((m) => m.ref);
+  if (noProp.length) console.log(`NOTE: not in Properties list yet (Property link left empty): ${noProp.join(", ")}`);
   return results.filter((r) => r.status === "fulfilled").length;
 }
 
@@ -543,7 +568,7 @@ export default async (request) => {
           .sort((a, b) => b[1] - a[1])
           .map(([value, n]) => ({ value, label: key === "type" ? typeName(value) : value, count: n }));
       };
-      return json(200, { ok: true, version: "crm-lead-v2", towns: count("town"), types: count("type"), total: ls.length });
+      return json(200, { ok: true, version: "crm-lead-v2.1", towns: count("town"), types: count("type"), total: ls.length });
     } catch (e) {
       console.log("options failed:", e.message);
       return json(200, { ok: false, towns: [], types: [] });
@@ -630,4 +655,4 @@ export default async (request) => {
   }
 };
 
-export const _test = { scoreListing, findMatches, phoneKey, townName, variants };
+export const _test = { scoreListing, findMatches, phoneKey, townName, variants, refOf, saveMatches };
