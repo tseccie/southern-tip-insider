@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mission Control | Deaudette Louw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#002049;--cyan:#00adef;--bg:#eef2f7;--card:#fff;--text:#13213a;--muted:#5b6b82;--line:#d6dee9;--ok:#067647;--warn:#9a6700;--err:#b42318}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Source Sans 3","Source Sans Pro",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}
+a{color:#0077b3}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--cyan);position:sticky;top:0;z-index:20}
+.hin{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.5px;font-size:1.15rem}.logo span{display:block;font-weight:400;font-size:.8rem;opacity:.8;letter-spacing:0}
+.hin .sp{flex:1}
+.hbtn{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;font-size:.9rem}
+.hbtn.cy{background:var(--cyan)}
+nav.tabs{max-width:1280px;margin:0 auto;padding:0 10px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs button{background:none;border:0;color:#cfe3ff;font:inherit;font-weight:700;padding:10px 12px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs button.on{color:#fff;border-bottom-color:var(--cyan)}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.kpi b{display:block;font-size:1.7rem;color:var(--navy);line-height:1.1}.kpi span{color:var(--muted);font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .cnt{background:#e6eef7;color:var(--navy);border-radius:999px;padding:1px 10px;font-size:.85rem}
+.card h2 .sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:200px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;color:var(--muted);font-weight:700;border-bottom:2px solid var(--line);padding:7px 8px;white-space:nowrap;cursor:pointer}
+td{border-bottom:1px solid #eef1f6;padding:7px 8px;vertical-align:top}
+tr.r:hover td{background:#f6f9fd}
+td select{font:inherit;font-size:.88rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;max-width:190px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.8rem;font-weight:700;background:#e6eef7;color:var(--navy)}
+.pill.ok{background:#dcfae6;color:var(--ok)}.pill.warn{background:#fef0c7;color:var(--warn)}.pill.err{background:#fee4e2;color:var(--err)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:#e6eef7;color:var(--navy);text-decoration:none;display:inline-block;font-size:.9rem}
+.btn.p{background:var(--cyan);color:#fff}.btn.wa{background:#25d366;color:#fff}.btn.sm{padding:4px 10px;font-size:.82rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.bars .b{display:grid;grid-template-columns:minmax(90px,38%) 1fr 70px;gap:8px;align-items:center;margin:5px 0;font-size:.9rem}
+.bars .t{height:14px;background:#e6eef7;border-radius:7px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--cyan);border-radius:7px}
+.bars .v{text-align:right;font-weight:700;color:var(--navy)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--navy);font-weight:700;background:#fff}
+.links a span{display:block;color:var(--muted);font-weight:400;font-size:.85rem}
+.drawer{position:fixed;inset:0;background:rgba(0,20,50,.45);display:none;z-index:50}
+.drawer.on{display:block}
+.drawer .pn{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:#fff;overflow:auto;padding:18px 20px}
+.drawer h3{margin:0 0 4px;color:var(--navy);font-size:1.3rem}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:.92rem;margin:12px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+form.cap label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 3px}
+form.cap input,form.cap select,form.cap textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px}
+form.cap .g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tick{display:flex;gap:8px;align-items:flex-start;font-weight:400!important}.tick input{width:18px!important;height:18px;margin-top:3px}
+.msg{font-weight:700;margin-top:8px}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+#login{max-width:460px;margin:80px auto;text-align:center}
+.empty{color:var(--muted);padding:10px 0}
+.hide{display:none!important}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}form.cap .g{grid-template-columns:1fr}.kv{grid-template-columns:110px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hin">
+    <div class="logo">MISSION CONTROL<span>Deaudette Louw · Harcourts Cape Agulhas</span></div>
+    <div class="sp"></div>
+    <span class="small" id="who"></span>
+    <button class="hbtn cy hide" id="btnCapture" type="button">+ Capture</button>
+    <button class="hbtn hide" id="btnReload" type="button">↻ Refresh</button>
+    <button class="hbtn hide" id="btnOut" type="button">Sign out</button>
+  </div>
+  <nav class="tabs hide" id="tabs" aria-label="Sections"></nav>
+</header>
+
+<main>
+  <div id="login" class="card">
+    <h2 style="justify-content:center">Mission Control</h2>
+    <p class="muted">Sign in with your Microsoft 365 account to see your leads, buyers, sellers, pipeline, farming and reports.</p>
+    <button class="btn p" id="btnIn" type="button">Sign in with Microsoft</button>
+    <div class="msg" id="loginMsg" role="status" aria-live="polite"></div>
+  </div>
+  <div id="app" class="hide">
+    <div class="msg" id="appMsg" role="status" aria-live="polite"></div>
+    <section id="view"></section>
+  </div>
+</main>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true"><div class="pn" id="drawerPn"></div></div>
+
+<script>
+"use strict";
+// ======================================================================= SETTINGS
+const CFG = {
+  tenant: "9e417e9f-ef20-43c3-944f-4d73db5194ac",
+  clientId: "fa666075-5550-4789-b8f8-0cfe2485397c", // the CRM app registration (change here if different)
+  scopes: "openid profile offline_access https://graph.microsoft.com/User.Read https://graph.microsoft.com/Sites.ReadWrite.All",
+  mainSite: "southernedgecollective.sharepoint.com,655cabc1-5896-43f4-8032-55aaa500e3d4,ce846677-12c0-41b9-92f5-f31b4bc6ea4d",
+  otherSites: { farming: ["Farming Tracker", "Farming"], valuations: ["Valuations"] },
+  website: "https://harcourts-deaudette.com",
+  whatsappFrom: "Deaudette",
+};
+const REDIRECT = location.origin + location.pathname;
+const GRAPH = "https://graph.microsoft.com/v1.0";
+
+// Each block on the page. lists = possible list names; show = columns to show (first match of each group);
+// status = the column she updates as things move through the pipeline.
+const MODULES = {
+  leads:     { site: "main", title: "Leads & contacts", lists: ["Leads & Contacts", "Leads Contacts", "Leads"],
+               show: [["Title"], ["ContactType", "Contact Type", "Type", "LeadType", "Category"], ["Mobile", "MobileNumber", "Cell", "Phone"], ["Email", "EmailAddress"], ["Source", "LeadSource"]],
+               status: ["Status", "LeadStatus", "Lead Status", "Stage"] },
+  buyers:    { site: "main", title: "Buyers looking for property", lists: ["BuyerRequirements", "Buyer Requirements"],
+               show: [["Contact"], ["Areas", "Area"], ["PropertyTypes", "Property Types"], ["MinPrice"], ["MaxPrice"], ["MinBedrooms"], ["AlertsOptIn"]],
+               status: ["ActiveRequirement", "Active Requirement", "Active"] },
+  matches:   { site: "main", title: "Matches", lists: ["Matches"],
+               show: [["Contact"], ["Property"], ["Score"], ["SentDate", "Sent Date"]], status: ["Status", "MatchStatus"] },
+  props:     { site: "main", title: "Properties for sale", lists: ["Properties"],
+               show: [["Title"], ["ListingId", "Ref"], ["Suburb"], ["Price"], ["Bedrooms", "Beds"], ["Bathrooms", "Baths"]], status: ["Status", "ListingStatus"] },
+  deals:     { site: "main", title: "Deals pipeline", lists: ["Deals/Pipeline", "Deals Pipeline", "Deals", "Pipeline"],
+               show: [["Title"], ["Contact", "Client", "Buyer", "Seller"], ["Property", "Address"], ["Value", "DealValue", "Price", "SalePrice", "Amount"], ["CloseDate", "Expected Close", "RegistrationDate"]],
+               status: ["Stage", "Status", "DealStage", "Pipeline Stage"] },
+  viewings:  { site: "main", title: "Viewings", lists: ["Viewings"], show: [["Title"], ["Property"], ["Contact"], ["Date", "ViewingDate"], ["FollowUpDate", "Follow-up Date"]], status: ["Status", "Feedback"] },
+  activity:  { site: "main", title: "Activity log", lists: ["Activity Log", "ActivityLog"], show: [["Title"], ["Type", "ActivityType"], ["Contact"], ["Date", "ActivityDate"]], status: ["Status"] },
+  subs:      { site: "main", title: "Subscribers", lists: ["Subscribers"], show: [["Title"], ["Email"], ["Mobile"], ["Interests"], ["Channel"], ["Unsubscribed"]], status: [] },
+  farmList:  { site: "main", title: "Listings (farming)", lists: ["Listings (Farming)", "Listings Farming", "ListingsFarming"], show: [["Title"], ["Address"], ["Owner", "OwnerName"], ["Suburb"]], status: ["Status", "CanvassStatus", "Canvass Status"] },
+  valuations:{ site: "valuations", title: "Valuations & sellers", lists: ["Property Assessments", "PropertyAssessments", "Valuations"],
+               show: [["Title"], ["Address", "PropertyAddress"], ["Owner", "OwnerName", "ClientName", "Client"], ["Mobile", "Phone", "Cell"], ["ValuationAmount", "Valuation", "EstimatedValue", "Value"]],
+               status: ["Status", "Stage", "ValuationStatus"] },
+  farmProps: { site: "farming", title: "Farming area – properties", lists: ["Farming Properties", "FarmingProperties"],
+               show: [["Title"], ["ERF", "Erf"], ["Address", "StreetAddress"], ["Owner", "OwnerName"], ["PropensityScore", "Propensity Score", "Propensity"], ["LightstoneValue", "Lightstone Value"], ["AssignedAgent", "Assigned Agent"]],
+               status: ["CanvassStatus", "Canvass Status", "Status"] },
+  farmAreas: { site: "farming", title: "Farming area – streets", lists: ["Agente Areas", "Agent Areas", "AgentAreas"],
+               show: [["Title"], ["Street"], ["Coverage", "Coverage %"], ["FollowUpDate", "Follow-up Date", "Next Visit"]], status: ["Status"] },
+};
+
+const TABS = [
+  ["today", "Today"], ["leads", "Leads"], ["buyers", "Buyers"], ["sent", "Sent to buyers"], ["sellers", "Sellers & valuations"],
+  ["pipeline", "Pipeline"], ["props", "Properties"], ["farming", "Farming"], ["marketing", "Marketing"], ["reports", "Reports"],
+];
+
+// ======================================================================= helpers
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]/g, "");
+const DAY = 86400000;
+const now = () => Date.now();
+const fmtNum = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const fmtR = (n) => "R" + fmtNum(n);
+const fmtDate = (d) => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }); };
+function msg(el, text, kind) { el.textContent = text || ""; el.className = "msg " + (kind || ""); }
+function phoneKey(p) { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "27" + d.slice(1); return d.length >= 9 ? d : ""; }
+
+// ======================================================================= sign-in (Microsoft, PKCE)
+const SS = (()=>{try{const t=window.sessionStorage;t.setItem('_t','1');t.removeItem('_t');return t;}catch(e){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}};}})();
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function rnd(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a).slice(0, n); }
+async function login() {
+  const verifier = rnd(64), state = rnd(24);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  SS.setItem("mc_verifier", verifier); SS.setItem("mc_state", state);
+  const q = new URLSearchParams({ client_id: CFG.clientId, response_type: "code", redirect_uri: REDIRECT, response_mode: "query",
+    scope: CFG.scopes, code_challenge: challenge, code_challenge_method: "S256", state, prompt: "select_account" });
+  location.assign(`https://login.microsoftonline.com/${CFG.tenant}/oauth2/v2.0/authorize?${q}`);
+}
+async function tokenRequest(params) {
+  const res = await fetch(`https://login.microsoftonline.com/${CFG.tenant}/oauth2/v2.0/token`, {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: CFG.clientId, scope: CFG.scopes, ...params }) });
+  const b = await res.json().catch(() => ({}));
+  if (!res.ok || !b.access_token) throw new Error(b.error_description ? b.error_description.split("\r\n")[0] : "Sign-in failed (" + res.status + ")");
+  SS.setItem("mc_at", b.access_token); SS.setItem("mc_exp", String(now() + (b.expires_in || 3600) * 1000));
+  if (b.refresh_token) SS.setItem("mc_rt", b.refresh_token);
+  return b.access_token;
+}
+async function handleRedirect() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("error")) { history.replaceState(null, "", REDIRECT); throw new Error(q.get("error_description") || q.get("error")); }
+  if (!q.get("code")) return false;
+  if (q.get("state") !== SS.getItem("mc_state")) { history.replaceState(null, "", REDIRECT); throw new Error("Sign-in expired, please try again."); }
+  await tokenRequest({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIRECT, code_verifier: SS.getItem("mc_verifier") });
+  SS.removeItem("mc_verifier"); SS.removeItem("mc_state");
+  history.replaceState(null, "", REDIRECT);
+  return true;
+}
+async function accessToken(force) {
+  const at = SS.getItem("mc_at"), exp = Number(SS.getItem("mc_exp") || 0);
+  if (!force && at && now() < exp - 120000) return at;
+  const rt = SS.getItem("mc_rt");
+  if (rt) { try { return await tokenRequest({ grant_type: "refresh_token", refresh_token: rt }); } catch (e) { /* fall through */ } }
+  signOutLocal(); throw new Error("Please sign in again.");
+}
+function signOutLocal() { ["mc_at", "mc_exp", "mc_rt"].forEach((k) => SS.removeItem(k)); }
+
+// ======================================================================= Microsoft Graph
+async function graph(method, path, body, retried) {
+  const res = await fetch(path.startsWith("http") ? path : GRAPH + path, {
+    method, headers: { Authorization: "Bearer " + (await accessToken()), "Content-Type": "application/json", Prefer: "HonorNonIndexedQueriesWarningMayFailRandomly" },
+    body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 401 && !retried) { await accessToken(true); return graph(method, path, body, true); }
+  const t = await res.text();
+  if (!res.ok) { const e = new Error(`${res.status} ${t.slice(0, 200)}`); e.status = res.status; throw e; }
+  return t ? JSON.parse(t) : {};
+}
+async function allPages(path, cap = 20) {
+  const out = []; let next = path;
+  for (let i = 0; next && i < cap; i++) { const r = await graph("GET", next); out.push(...(r.value || [])); next = r["@odata.nextLink"] || null; }
+  return out;
+}
+
+// ======================================================================= data
+const DB = { sites: {}, lists: {}, mods: {}, me: null };
+const SYS = new Set(["ContentType", "Attachments", "Edit", "LinkTitle", "LinkTitleNoMenu", "DocIcon", "ItemChildCount", "FolderChildCount", "AppAuthor", "AppEditor", "ComplianceAssetId", "Modified", "Created", "Author", "Editor", "ID", "_UIVersionString", "_ColorTag"]);
+
+async function siteId(key) {
+  if (key === "main") return CFG.mainSite;
+  if (DB.sites[key] !== undefined) return DB.sites[key];
+  DB.sites[key] = null;
+  for (const name of CFG.otherSites[key] || []) {
+    try {
+      const r = await graph("GET", `/sites?search=${encodeURIComponent(name)}`);
+      const hit = (r.value || []).find((s) => norm(s.displayName) === norm(name)) || (r.value || [])[0];
+      if (hit) { DB.sites[key] = hit.id; break; }
+    } catch (e) { console.warn("site search", name, e.message); }
+  }
+  return DB.sites[key];
+}
+async function siteLists(sid) {
+  if (!DB.lists[sid]) DB.lists[sid] = await allPages(`/sites/${sid}/lists?$select=id,displayName,name,webUrl`, 3);
+  return DB.lists[sid];
+}
+function pick(cols, groups) {
+  for (const g of groups) for (const c of g.map ? g : [g]) {
+    const n = norm(c); const hit = cols.find((x) => norm(x.displayName) === n || norm(x.name) === n);
+    if (hit) return hit;
+  }
+  return null;
+}
+const pick1 = (cols, ...names) => pick(cols, [names]);
+
+async function loadModule(key) {
+  const m = MODULES[key];
+  const out = { key, ...m, found: false, items: [], cols: [], showCols: [], statusCol: null };
+  try {
+    const sid = await siteId(m.site);
+    if (!sid) return out;
+    const lists = await siteLists(sid);
+    const list = m.lists.map(norm).map((n) => lists.find((l) => norm(l.displayName) === n || norm(l.name) === n)).find(Boolean);
+    if (!list) return out;
+    const [cols, items] = await Promise.all([
+      graph("GET", `/sites/${sid}/lists/${list.id}/columns`).then((r) => (r.value || []).filter((c) => !c.hidden && !SYS.has(c.name) && !c.name.startsWith("_"))),
+      allPages(`/sites/${sid}/lists/${list.id}/items?$expand=fields&$top=999`),
+    ]);
+    Object.assign(out, { found: true, sid, list, cols, items });
+    out.showCols = m.show.map((g) => pick(cols, [g])).filter(Boolean);
+    if (out.showCols.length < 3) out.showCols = [...new Set([...out.showCols, ...cols.filter((c) => c.text || c.choice || c.number || c.currency).slice(0, 5)])];
+    out.statusCol = m.status.length ? pick(cols, [m.status]) : null;
+    out.showCols = out.showCols.filter((c) => c !== out.statusCol);
+  } catch (e) { out.error = e.message; console.warn(key, e); }
+  return out;
+}
+async function loadAll() {
+  const keys = Object.keys(MODULES);
+  const res = await Promise.all(keys.map(loadModule));
+  res.forEach((m) => (DB.mods[m.key] = m));
+}
+
+// value helpers
+function fieldVal(mod, item, c) {
+  const f = item.fields || {};
+  if (!c) return null;
+  if (c.lookup) {
+    const id = f[c.name + "LookupId"];
+    if (id == null) return null;
+    const tgt = Object.values(DB.mods).find((m) => m.found && m.list && String(m.list.id).toLowerCase() === String(c.lookup.listId || "").toLowerCase());
+    const it = tgt && tgt.items.find((x) => String(x.id) === String(id));
+    return it ? titleOf(tgt, it) : "#" + id;
+  }
+  let v = f[c.name];
+  if (v && typeof v === "object" && !Array.isArray(v)) v = v.Value || v.LookupValue || v.Email || v.Description || JSON.stringify(v);
+  return v;
+}
+function show(mod, item, c) {
+  const v = fieldVal(mod, item, c);
+  if (v == null || v === "") return "";
+  if (Array.isArray(v)) return v.join(", ");
+  if (c.boolean) return v ? "Yes" : "No";
+  if (c.dateTime) return fmtDate(v);
+  if (c.currency || /price|value|amount|commission/i.test(c.name)) return Number.isFinite(Number(v)) ? fmtR(v) : v;
+  if (c.number) return fmtNum(v);
+  return String(v);
+}
+function titleOf(mod, item) {
+  const f = item.fields || {};
+  const lid = mod.cols && pick1(mod.cols, "ListingId", "Ref");
+  const t = f.Title || "";
+  return lid && f[lid.name] && !String(t).includes(f[lid.name]) ? `${f[lid.name]} ${t}`.trim() : t || "(no title)";
+}
+const created = (it) => new Date(it.createdDateTime || (it.fields || {}).Created || 0).getTime();
+const statusOf = (mod, it) => { const v = fieldVal(mod, it, mod.statusCol); return Array.isArray(v) ? v.join(", ") : v; };
+function colBy(mod, ...names) { return mod.found ? pick1(mod.cols, ...names) : null; }
+
+// ======================================================================= writing (create / update)
+function variants(c, value) {
+  if (!c || value == null || value === "" || (Array.isArray(value) && !value.length)) return [];
+  const n = c.name;
+  if (c.lookup) return [{ [n + "LookupId"]: Number(value) }, { [n + "LookupId"]: String(value) }];
+  if (c.boolean) return [{ [n]: !!value }];
+  if (c.number || c.currency) return Number.isFinite(Number(value)) ? [{ [n]: Number(value) }] : [];
+  if (c.dateTime) return [{ [n]: new Date(value).toISOString() }];
+  if (c.choice) {
+    const ch = c.choice.choices || [];
+    const want = (Array.isArray(value) ? value : [value]).map(String);
+    const mapped = [...new Set(want.map((w) => ch.find((x) => norm(x) === norm(w)) || ch.find((x) => norm(x) && norm(w) && (norm(x).includes(norm(w)) || norm(w).includes(norm(x)))) || (c.choice.allowTextEntry ? w : null)).filter(Boolean))];
+    if (!mapped.length) return [];
+    const multi = { [n + "@odata.type"]: "Collection(Edm.String)", [n]: mapped };
+    return Array.isArray(value) ? [multi, { [n]: mapped[0] }] : [{ [n]: mapped[0] }, multi];
+  }
+  return [{ [n]: (Array.isArray(value) ? value.join(", ") : String(value)).slice(0, c.text && c.text.allowMultipleLines ? 4000 : 255) }];
+}
+async function saveItem(mod, title, fieldList, itemId) {
+  const base = `/sites/${mod.sid}/lists/${mod.list.id}/items`;
+  const parts = fieldList.map(([c, v]) => variants(c, v)).filter((v) => v.length);
+  const all = Object.assign(title != null ? { Title: String(title).slice(0, 255) } : {}, ...parts.map((v) => v[0]));
+  try {
+    if (itemId) { await graph("PATCH", `${base}/${itemId}/fields`, all); return itemId; }
+    return (await graph("POST", base, { fields: all })).id;
+  } catch (e) { if (e.status !== 400) throw e; }
+  let id = itemId || (await graph("POST", base, { fields: { Title: String(title || "Captured").slice(0, 255) } })).id;
+  for (const vs of parts) { for (const v of vs) { try { await graph("PATCH", `${base}/${id}/fields`, v); break; } catch (e) { if (e.status !== 400) throw e; } } }
+  return id;
+}
+async function setStatus(modKey, itemId, value, sel) {
+  const mod = DB.mods[modKey];
+  sel.disabled = true;
+  try {
+    const extra = [];
+    if (modKey === "matches" && /^sent$/i.test(value)) extra.push([colBy(mod, "SentDate", "Sent Date"), new Date().toISOString()]);
+    await saveItem(mod, null, [[mod.statusCol, mod.statusCol.boolean ? value === "Yes" : value], ...extra], itemId);
+    const it = mod.items.find((x) => String(x.id) === String(itemId));
+    if (it) { const f = it.fields; f[mod.statusCol.name] = mod.statusCol.boolean ? value === "Yes" : value; extra.forEach(([c, v]) => c && (f[c.name] = v)); }
+    sel.style.borderColor = "#067647";
+  } catch (e) { alert("Couldn't update: " + e.message); sel.style.borderColor = "#b42318"; }
+  sel.disabled = false;
+}
+
+// ======================================================================= rendering
+let TAB = "today";
+const view = () => $("#view");
+function statusCell(mod, it) {
+  const c = mod.statusCol; if (!c) return "";
+  const cur = statusOf(mod, it);
+  const opts = c.boolean ? ["Yes", "No"] : (c.choice && c.choice.choices) || null;
+  const curText = c.boolean ? (cur ? "Yes" : "No") : cur || "";
+  if (!opts) return esc(curText);
+  const all = curText && !opts.includes(curText) ? [curText, ...opts] : opts;
+  return `<select data-mod="${mod.key}" data-id="${it.id}" aria-label="${esc(c.displayName)}">${(curText ? "" : '<option value="">—</option>') + all.map((o) => `<option${o === curText ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+}
+function table(modKey, opts = {}) {
+  const mod = DB.mods[modKey];
+  if (!mod || !mod.found) return `<div class="card"><h2>${esc(MODULES[modKey].title)}</h2><div class="empty">${mod && mod.error ? "Couldn't load: " + esc(mod.error) : "This list wasn't found. Check the list name, or that you have access to that site."}</div></div>`;
+  let items = opts.filter ? mod.items.filter(opts.filter) : mod.items.slice();
+  items.sort(opts.sort || ((a, b) => created(b) - created(a)));
+  const cols = mod.showCols;
+  const id = "t_" + modKey + (opts.suffix || "");
+  const head = `<tr>${cols.map((c) => `<th>${esc(c.displayName)}</th>`).join("")}${mod.statusCol ? `<th>${esc(mod.statusCol.displayName)}</th>` : ""}<th>Added</th></tr>`;
+  const rows = items.map((it) => `<tr class="r" data-mod="${modKey}" data-id="${it.id}" data-s="${esc(cols.map((c) => show(mod, it, c)).join(" ").toLowerCase() + " " + String(statusOf(mod, it) || "").toLowerCase())}">${cols.map((c, i) => `<td>${i === 0 ? `<a href="#" data-open="${modKey}:${it.id}">${esc(show(mod, it, c) || "(open)")}</a>` : esc(show(mod, it, c))}</td>`).join("")}${mod.statusCol ? `<td>${statusCell(mod, it)}</td>` : ""}<td class="muted small">${fmtDate(created(it))}</td></tr>`).join("");
+  return `<div class="card"><h2>${esc(opts.title || mod.title)} <span class="cnt">${items.length}</span><span class="sp"></span>${mod.list.webUrl ? `<a class="btn sm" href="${esc(mod.list.webUrl)}" target="_blank" rel="noopener">Open list</a>` : ""}</h2>
+    <div class="tools"><input type="search" placeholder="Search…" data-filter="${id}" aria-label="Search ${esc(mod.title)}"></div>
+    <div class="tw"><table id="${id}"><thead>${head}</thead><tbody>${rows || `<tr><td colspan="9" class="empty">Nothing here yet.</td></tr>`}</tbody></table></div></div>`;
+}
+function bars(pairs, money) {
+  const max = Math.max(1, ...pairs.map((p) => p[1]));
+  return `<div class="bars">${pairs.length ? pairs.map(([k, v]) => `<div class="b"><span>${esc(k)}</span><div class="t"><i style="width:${Math.round((v / max) * 100)}%"></i></div><span class="v">${money ? fmtR(v) : fmtNum(v)}</span></div>`).join("") : '<div class="empty">No data yet.</div>'}</div>`;
+}
+function countBy(mod, getter, top = 12) {
+  if (!mod || !mod.found) return [];
+  const m = {};
+  mod.items.forEach((it) => { let v = getter(it); (Array.isArray(v) ? v : [v]).forEach((x) => { const k = x == null || x === "" ? "(blank)" : String(x); m[k] = (m[k] || 0) + 1; }); });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, top);
+}
+const isSent = (s) => /^(sent|shown on website)$/i.test(String(s || ""));
+const isClosedDeal = (s) => /sold|registered|closed|won|transfer/i.test(String(s || ""));
+const isLostDeal = (s) => /lost|cancel|fell|withdraw/i.test(String(s || ""));
+
+function kpis() {
+  const M = DB.mods, t30 = now() - 30 * DAY, t7 = now() - 7 * DAY;
+  const n = (k, f) => (M[k] && M[k].found ? (f ? M[k].items.filter(f).length : M[k].items.length) : 0);
+  const sentCol = M.matches && colBy(M.matches, "SentDate", "Sent Date");
+  const sent30 = n("matches", (it) => isSent(statusOf(M.matches, it)) && sentCol && new Date((it.fields || {})[sentCol.name]).getTime() > t30);
+  const activeBuyers = n("buyers", (it) => { const v = statusOf(M.buyers, it); return v === true || v === "Yes" || v == null; });
+  const openDeals = n("deals", (it) => { const s = statusOf(M.deals, it); return !isClosedDeal(s) && !isLostDeal(s); });
+  const forSale = n("props", (it) => !/withdrawn|sold/i.test(String(statusOf(M.props, it) || "")));
+  const subs = n("subs", (it) => { const c = colBy(M.subs, "Unsubscribed"); return !(c && (it.fields || {})[c.name] === true); });
+  const items = [
+    ["leads", n("leads", (it) => created(it) > t7), "New leads (7 days)"],
+    ["leads", n("leads"), "All contacts"],
+    ["buyers", activeBuyers, "Active buyers"],
+    ["sent", sent30, "Properties sent (30 days)"],
+    ["sellers", n("valuations"), "Valuations / sellers"],
+    ["pipeline", openDeals, "Open deals"],
+    ["props", forSale, "Properties for sale"],
+    ["marketing", subs, "Subscribers"],
+  ];
+  return `<div class="kpis">${items.map(([tab, v, l]) => `<div class="kpi" data-go="${tab}" role="button" tabindex="0"><b>${fmtNum(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;
+}
+
+// ---------- Today: things that need her today
+function dueItems() {
+  const out = [];
+  const today = new Date(); today.setHours(23, 59, 59, 999);
+  for (const key of ["leads", "deals", "viewings", "valuations", "farmProps", "farmAreas", "activity"]) {
+    const mod = DB.mods[key]; if (!mod || !mod.found) continue;
+    const c = pick1(mod.cols, "FollowUpDate", "Follow-up Date", "Follow Up Date", "NextActionDate", "Next Action", "Next Visit", "DueDate", "Due Date", "Date", "ViewingDate");
+    if (!c || !c.dateTime) continue;
+    mod.items.forEach((it) => {
+      const d = new Date((it.fields || {})[c.name]);
+      if (!isNaN(d) && d <= today && d > now() - 60 * DAY) out.push({ key, mod, it, d, what: c.displayName });
+    });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+function renderToday() {
+  const M = DB.mods;
+  const due = dueItems();
+  const t7 = now() - 7 * DAY;
+  const whatsapp = M.matches && M.matches.found ? M.matches.items.filter((it) => /no email/i.test(String(statusOf(M.matches, it) || ""))) : [];
+  const newLeads = M.leads && M.leads.found ? M.leads.items.filter((it) => created(it) > t7) : [];
+  return kpis() + `
+  <div class="grid2">
+    <div class="card"><h2>Due today & overdue <span class="cnt">${due.length}</span></h2>
+      ${due.length ? `<div class="tw"><table><tr><th>What</th><th>Item</th><th>Date</th></tr>${due.slice(0, 40).map((x) => `<tr><td>${esc(x.mod.title)}<div class="muted small">${esc(x.what)}</div></td><td><a href="#" data-open="${x.key}:${x.it.id}">${esc(titleOf(x.mod, x.it))}</a></td><td>${fmtDate(x.d)}</td></tr>`).join("")}</table></div>` : '<div class="empty">Nothing due. 🎉</div>'}
+    </div>
+    <div class="card"><h2>Send by WhatsApp <span class="cnt">${whatsapp.length}</span></h2>
+      <p class="muted small" style="margin-top:0">Matches for buyers with no email address. Tap WhatsApp, then <b>Mark sent</b>.</p>
+      ${whatsapp.length ? whatsapp.map((it) => waRow(it)).join("") : '<div class="empty">Nothing waiting.</div>'}
+    </div>
+  </div>
+  <div class="card"><h2>New leads this week <span class="cnt">${newLeads.length}</span></h2>
+    ${newLeads.length ? `<div class="tw"><table>${newLeads.sort((a, b) => created(b) - created(a)).map((it) => `<tr><td><a href="#" data-open="leads:${it.id}">${esc(titleOf(M.leads, it))}</a></td><td>${esc(show(M.leads, it, pick1(M.leads.cols, "ContactType", "Contact Type", "Type", "Category")))}</td><td>${esc(show(M.leads, it, pick1(M.leads.cols, "Source", "LeadSource")))}</td><td>${statusCell(M.leads, it)}</td><td class="muted small">${fmtDate(created(it))}</td></tr>`).join("")}</table></div>` : '<div class="empty">No new leads this week.</div>'}
+  </div>
+  ${quickLinks()}`;
+}
+function contactOf(matchIt) {
+  const M = DB.mods; const mc = M.matches && pick1(M.matches.cols, "Contact");
+  const id = mc && (matchIt.fields || {})[mc.name + "LookupId"];
+  return id && M.leads.found ? M.leads.items.find((x) => String(x.id) === String(id)) : null;
+}
+function propertyOf(matchIt) {
+  const M = DB.mods; const pc = M.matches && pick1(M.matches.cols, "Property");
+  const id = pc && (matchIt.fields || {})[pc.name + "LookupId"];
+  return id && M.props.found ? M.props.items.find((x) => String(x.id) === String(id)) : null;
+}
+function propLink(p) {
+  if (!p) return "";
+  const c = pick1(DB.mods.props.cols, "ListingId", "Ref");
+  const ref = (c && p.fields[c.name]) || (String(p.fields.Title || "").match(/RL\d{3,}/i) || [""])[0];
+  return ref ? `${CFG.website}/homes/property/${String(ref).toLowerCase()}/` : "";
+}
+function waRow(it) {
+  const M = DB.mods, c = contactOf(it), p = propertyOf(it);
+  const mob = c && show(M.leads, c, pick1(M.leads.cols, "Mobile", "MobileNumber", "Cell", "Phone", "WhatsApp"));
+  const name = c ? String(c.fields.Title || "").split(" ")[0] : "";
+  const link = propLink(p);
+  const text = `Hi ${name}, it's ${CFG.whatsappFrom} from Harcourts Cape Agulhas. A property has come up that matches what you're looking for: ${link}`;
+  const wa = phoneKey(mob) ? `https://wa.me/${phoneKey(mob)}?text=${encodeURIComponent(text)}` : "";
+  return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #eef1f6;padding:7px 0">
+    <div style="flex:1;min-width:180px"><b>${esc(c ? titleOf(M.leads, c) : "(contact)")}</b><div class="muted small">${esc(p ? titleOf(M.props, p) : "(property)")}</div></div>
+    ${wa ? `<a class="btn wa sm" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : '<span class="pill warn">No mobile</span>'}
+    <button class="btn sm" type="button" data-marksent="${it.id}">Mark sent</button></div>`;
+}
+
+// ---------- Sent to buyers: one block per buyer
+function renderSent() {
+  const M = DB.mods;
+  if (!M.matches || !M.matches.found) return table("matches");
+  const sentCol = pick1(M.matches.cols, "SentDate", "Sent Date");
+  const groups = {};
+  M.matches.items.filter((it) => isSent(statusOf(M.matches, it))).forEach((it) => {
+    const c = contactOf(it); const k = c ? c.id : "?";
+    (groups[k] = groups[k] || { c, rows: [] }).rows.push(it);
+  });
+  const list = Object.values(groups).map((g) => ({ ...g, last: Math.max(...g.rows.map((r) => new Date((r.fields || {})[sentCol && sentCol.name] || created(r)).getTime())) })).sort((a, b) => b.last - a.last);
+  return `<div class="card"><h2>Properties sent to buyers <span class="cnt">${list.length} buyers</span><span class="sp"></span><input type="search" placeholder="Search buyer…" data-filter-blocks="sentBlocks" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px"></h2>
+    <div id="sentBlocks">${list.map((g) => `<details class="blk" data-s="${esc(String(g.c ? titleOf(M.leads, g.c) : "").toLowerCase())}" style="border-bottom:1px solid #eef1f6;padding:8px 0">
+      <summary style="cursor:pointer"><b>${esc(g.c ? titleOf(M.leads, g.c) : "(unknown contact)")}</b> · <span class="muted">${g.rows.length} propert${g.rows.length === 1 ? "y" : "ies"} · last sent ${fmtDate(g.last)}</span></summary>
+      <div class="tw"><table><tr><th>Property</th><th>How</th><th>Date</th><th></th></tr>${g.rows.sort((a, b) => new Date((b.fields || {})[sentCol && sentCol.name] || 0) - new Date((a.fields || {})[sentCol && sentCol.name] || 0)).map((r) => { const p = propertyOf(r); const l = propLink(p); return `<tr><td>${esc(p ? titleOf(M.props, p) : r.fields.Title || "")}</td><td>${esc(statusOf(M.matches, r))}</td><td>${fmtDate(sentCol && r.fields[sentCol.name])}</td><td>${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">View</a>` : ""}</td></tr>`; }).join("")}</table></div>
+    </details>`).join("") || '<div class="empty">Nothing sent yet.</div>'}</div></div>
+    ${table("matches", { title: "All matches (every status)" })}`;
+}
+
+// ---------- reports
+function renderReports() {
+  const M = DB.mods;
+  const byMonth = (mod, getDate, filter, valCol) => {
+    if (!mod || !mod.found) return [];
+    const m = {};
+    const start = new Date(); start.setMonth(start.getMonth() - 11); start.setDate(1);
+    for (let i = 0; i < 12; i++) { const d = new Date(start); d.setMonth(start.getMonth() + i); m[d.toISOString().slice(0, 7)] = 0; }
+    mod.items.filter(filter || (() => true)).forEach((it) => {
+      const d = new Date(getDate(it)); if (isNaN(d)) return; const k = d.toISOString().slice(0, 7);
+      if (k in m) m[k] += valCol ? Number((it.fields || {})[valCol.name]) || 0 : 1;
+    });
+    return Object.entries(m).map(([k, v]) => [new Date(k + "-01").toLocaleDateString("en-ZA", { month: "short", year: "2-digit" }), v]);
+  };
+  const leadType = M.leads.found && pick1(M.leads.cols, "ContactType", "Contact Type", "Type", "LeadType", "Category");
+  const leadSrc = M.leads.found && pick1(M.leads.cols, "Source", "LeadSource", "Lead Source");
+  const dealVal = M.deals.found && pick(M.deals.cols, [["Value", "DealValue", "SalePrice", "Price", "Amount"]]);
+  const dealDate = M.deals.found && pick(M.deals.cols, [["CloseDate", "RegistrationDate", "SaleDate", "Expected Close"]]);
+  const sentCol = M.matches.found && pick1(M.matches.cols, "SentDate", "Sent Date");
+  const closed = M.deals.found ? M.deals.items.filter((it) => isClosedDeal(statusOf(M.deals, it))) : [];
+  const closedVal = dealVal ? closed.reduce((s, it) => s + (Number(it.fields[dealVal.name]) || 0), 0) : 0;
+  const stageCount = countBy(M.deals, (it) => statusOf(M.deals, it));
+  const stageVal = M.deals.found && dealVal ? Object.entries(M.deals.items.reduce((m, it) => { const k = statusOf(M.deals, it) || "(blank)"; m[k] = (m[k] || 0) + (Number(it.fields[dealVal.name]) || 0); return m; }, {})).sort((a, b) => b[1] - a[1]) : [];
+  const priceCol = M.props.found && pick1(M.props.cols, "Price");
+  const suburbCol = M.props.found && pick1(M.props.cols, "Suburb");
+  const liveProps = M.props.found ? M.props.items.filter((it) => !/withdrawn|sold/i.test(String(statusOf(M.props, it) || ""))) : [];
+  const avg = priceCol && liveProps.length ? liveProps.reduce((s, it) => s + (Number(it.fields[priceCol.name]) || 0), 0) / liveProps.filter((it) => Number(it.fields[priceCol.name])).length : 0;
+  return `
+  <div class="kpis">
+    <div class="kpi"><b>${fmtNum(M.leads.found ? M.leads.items.length : 0)}</b><span>Contacts</span></div>
+    <div class="kpi"><b>${fmtNum(closed.length)}</b><span>Sales closed</span></div>
+    <div class="kpi"><b>${fmtR(closedVal)}</b><span>Sales value</span></div>
+    <div class="kpi"><b>${fmtNum(liveProps.length)}</b><span>Properties for sale</span></div>
+    <div class="kpi"><b>${avg ? fmtR(avg) : "–"}</b><span>Average asking price</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>New contacts per month</h2>${bars(byMonth(M.leads, created))}</div>
+    <div class="card"><h2>Properties sent per month</h2>${bars(byMonth(M.matches, (it) => sentCol ? it.fields[sentCol.name] : null, (it) => isSent(statusOf(M.matches, it))))}</div>
+    <div class="card"><h2>Contacts by type</h2>${bars(countBy(M.leads, (it) => leadType ? show(M.leads, it, leadType) : ""))}</div>
+    <div class="card"><h2>Where leads come from</h2>${bars(countBy(M.leads, (it) => leadSrc ? show(M.leads, it, leadSrc) : ""))}</div>
+    <div class="card"><h2>Pipeline – deals by stage</h2>${M.deals.found ? bars(stageCount) : '<div class="empty">Deals list not found.</div>'}</div>
+    <div class="card"><h2>Pipeline – value by stage</h2>${dealVal ? bars(stageVal, true) : '<div class="empty">Add a value column (e.g. "Value") to the deals list to see this.</div>'}</div>
+    <div class="card"><h2>Sales per month</h2>${dealDate ? bars(byMonth(M.deals, (it) => it.fields[dealDate.name], (it) => isClosedDeal(statusOf(M.deals, it)))) : '<div class="empty">Add a close/registration date column to the deals list to see this.</div>'}</div>
+    <div class="card"><h2>Match results</h2>${bars(countBy(M.matches, (it) => statusOf(M.matches, it)))}</div>
+    <div class="card"><h2>Properties for sale by area</h2>${bars(suburbCol ? countBy({ found: true, items: liveProps }, (it) => it.fields[suburbCol.name]) : [])}</div>
+    <div class="card"><h2>Farming – canvass status</h2>${M.farmProps.found ? bars(countBy(M.farmProps, (it) => statusOf(M.farmProps, it))) : '<div class="empty">Farming Tracker not found.</div>'}</div>
+  </div>`;
+}
+function renderMarketing() {
+  const M = DB.mods;
+  const intCol = M.subs.found && pick1(M.subs.cols, "Interests");
+  const chCol = M.subs.found && pick1(M.subs.cols, "Channel");
+  const unCol = M.subs.found && pick1(M.subs.cols, "Unsubscribed");
+  const live = (it) => !(unCol && it.fields[unCol.name] === true);
+  return `
+  <div class="grid2">
+    <div class="card"><h2>Subscribers by interest</h2>${bars(countBy({ found: M.subs.found, items: M.subs.found ? M.subs.items.filter(live) : [] }, (it) => intCol ? String(it.fields[intCol.name] || "").split(",").map((s) => s.trim()).filter(Boolean) : ""))}</div>
+    <div class="card"><h2>How they want updates</h2>${bars(countBy({ found: M.subs.found, items: M.subs.found ? M.subs.items.filter(live) : [] }, (it) => chCol ? it.fields[chCol.name] : ""))}</div>
+  </div>
+  ${quickLinks()}
+  ${table("subs")}`;
+}
+function quickLinks() {
+  const W = CFG.website;
+  return `<div class="card"><h2>Quick links</h2><div class="links">
+    <a href="#" data-capture="1">+ Capture a lead<span>Buyer, seller / valuation or other</span></a>
+    <a href="${W}/find-property/" target="_blank" rel="noopener">Find my property form<span>Share with buyers</span></a>
+    <a href="${W}/sign-up/" target="_blank" rel="noopener">Updates sign-up form<span>News, listings, Insider Awards</span></a>
+    <a href="${W}/sell-your-house-struisbaai/" target="_blank" rel="noopener">Sell your house page<span>Share with sellers</span></a>
+    <a href="${W}/property-for-sale/" target="_blank" rel="noopener">Properties for sale<span>Your public listings</span></a>
+    <a href="https://tseccie-property-post-generator.netlify.app/" target="_blank" rel="noopener">Property post generator<span>Facebook posts for a listing</span></a>
+  </div></div>`;
+}
+
+function render() {
+  $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === TAB));
+  const v = view();
+  const T = {
+    today: renderToday,
+    leads: () => kpis() + table("leads") + table("activity"),
+    buyers: () => table("buyers") + table("viewings"),
+    sent: renderSent,
+    sellers: () => table("valuations") + table("leads", { title: "Sellers in Leads & contacts", suffix: "s", filter: (it) => /seller|valuation|owner/i.test(show(DB.mods.leads, it, pick1(DB.mods.leads.cols, "ContactType", "Contact Type", "Type", "LeadType", "Category")) || "") }),
+    pipeline: () => table("deals"),
+    props: () => table("props"),
+    farming: () => table("farmProps") + table("farmAreas") + table("farmList"),
+    marketing: renderMarketing,
+    reports: renderReports,
+  };
+  v.innerHTML = (T[TAB] || renderToday)();
+}
+
+// ======================================================================= drawer (details) + capture
+function openDrawer(html) { $("#drawerPn").innerHTML = `<button class="btn sm" type="button" data-close="1" style="float:right">Close ✕</button>` + html; $("#drawer").classList.add("on"); }
+function closeDrawer() { $("#drawer").classList.remove("on"); }
+function details(modKey, id) {
+  const mod = DB.mods[modKey]; const it = mod.items.find((x) => String(x.id) === String(id)); if (!it) return;
+  const rows = mod.cols.map((c) => [c.displayName, show(mod, it, c)]).filter(([, v]) => v !== "");
+  let related = "";
+  if (modKey === "leads") {
+    const M = DB.mods;
+    const rq = M.buyers.found ? M.buyers.items.filter((r) => { const c = pick1(M.buyers.cols, "Contact"); return c && String(r.fields[c.name + "LookupId"]) === String(id); }) : [];
+    const mt = M.matches.found ? M.matches.items.filter((r) => { const c = contactOf(r); return c && String(c.id) === String(id); }) : [];
+    const sentCol = M.matches.found && pick1(M.matches.cols, "SentDate", "Sent Date");
+    related = `<h3 style="font-size:1.05rem;margin-top:18px">Looking for</h3>${rq.length ? rq.map((r) => `<div class="small" style="border-bottom:1px solid #eef1f6;padding:5px 0">${M.buyers.showCols.filter((c) => !c.lookup).map((c) => `${esc(c.displayName)}: <b>${esc(show(M.buyers, r, c)) || "–"}</b>`).join(" · ")} · ${statusCell(M.buyers, r)}</div>`).join("") : '<div class="empty">No requirements captured.</div>'}
+      <h3 style="font-size:1.05rem;margin-top:18px">Properties matched / sent <span class="pill">${mt.length}</span></h3>${mt.length ? `<table>${mt.map((r) => { const p = propertyOf(r); return `<tr><td>${esc(p ? titleOf(M.props, p) : r.fields.Title)}</td><td>${statusCell(M.matches, r)}</td><td class="small muted">${fmtDate(sentCol && r.fields[sentCol.name])}</td></tr>`; }).join("")}</table>` : '<div class="empty">None yet.</div>'}`;
+  }
+  openDrawer(`<h3>${esc(titleOf(mod, it))}</h3><div class="muted small">${esc(mod.title)} · added ${fmtDate(created(it))}</div>
+    ${mod.statusCol ? `<div style="margin-top:10px"><b>${esc(mod.statusCol.displayName)}:</b> ${statusCell(mod, it)}</div>` : ""}
+    <div class="kv">${rows.map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}</div>
+    ${it.webUrl ? `<a class="btn" href="${esc(it.webUrl)}" target="_blank" rel="noopener">Edit all fields in SharePoint</a>` : ""}${related}`);
+}
+function captureForm() {
+  const M = DB.mods;
+  const srcCol = M.leads.found && pick1(M.leads.cols, "Source", "LeadSource", "Lead Source");
+  const srcOpts = srcCol && srcCol.choice ? srcCol.choice.choices : ["Walk-in", "Phone call", "WhatsApp", "Facebook", "Property24", "Private Property", "Show day", "Referral", "Other"];
+  const towns = [...new Set((M.props.found ? M.props.items.map((it) => it.fields[(pick1(M.props.cols, "Suburb") || {}).name]) : []).filter(Boolean))].sort();
+  const areaCol = M.buyers.found && pick1(M.buyers.cols, "Areas", "Area");
+  const areaOpts = areaCol && areaCol.choice ? areaCol.choice.choices : towns.length ? towns : ["Struisbaai", "L'Agulhas", "Suiderstrand"];
+  const typeCol = M.buyers.found && pick1(M.buyers.cols, "PropertyTypes", "Property Types");
+  const typeOpts = typeCol && typeCol.choice ? typeCol.choice.choices : ["house", "vacant-land", "apartment", "townhouse"];
+  openDrawer(`<h3>Capture a lead</h3><p class="muted small">Saved straight into your CRM lists.</p>
+  <form class="cap" id="capForm" novalidate>
+    <label for="cType">What are they?</label>
+    <select id="cType"><option value="Buyer">Buyer – looking for property</option><option value="Seller">Seller – wants a valuation</option><option value="Other">Other contact</option></select>
+    <div class="g">
+      <div><label for="cName">Full name</label><input id="cName" maxlength="80" required></div>
+      <div><label for="cMobile">Mobile / WhatsApp</label><input id="cMobile" type="tel" maxlength="20"></div>
+      <div><label for="cEmail">Email</label><input id="cEmail" type="email" maxlength="120"></div>
+      <div><label for="cSource">Source</label><select id="cSource">${srcOpts.map((o) => `<option>${esc(o)}</option>`).join("")}</select></div>
+    </div>
+    <div id="buyerBox">
+      <label>Areas</label><div>${areaOpts.map((a) => `<label class="tick" style="display:inline-flex;margin-right:12px"><input type="checkbox" name="cArea" value="${esc(a)}"> ${esc(a)}</label>`).join("")}</div>
+      <label>Property types</label><div>${typeOpts.map((a) => `<label class="tick" style="display:inline-flex;margin-right:12px"><input type="checkbox" name="cTypeP" value="${esc(a)}"> ${esc(a)}</label>`).join("")}</div>
+      <div class="g">
+        <div><label for="cMin">Price from (R)</label><input id="cMin" inputmode="numeric" placeholder="e.g. 2000000"></div>
+        <div><label for="cMax">Price up to (R)</label><input id="cMax" inputmode="numeric" placeholder="e.g. 4500000"></div>
+        <div><label for="cBeds">Min bedrooms</label><select id="cBeds"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="cBaths">Min bathrooms</label><select id="cBaths"><option value="">Any</option><option>1</option><option>2</option><option>3</option></select></div>
+      </div>
+    </div>
+    <div id="sellerBox" class="hide">
+      <label for="cAddr">Property address</label><input id="cAddr" maxlength="200">
+      <label for="cWhen">When do they want to sell?</label><select id="cWhen"><option>Now</option><option>Within 3 months</option><option>3–12 months</option><option>Just curious</option></select>
+    </div>
+    <label for="cNotes">Notes</label><textarea id="cNotes" rows="3" maxlength="1000"></textarea>
+    <label class="tick"><input type="checkbox" id="cConsent"> <span>The client agreed that we may keep their details and contact them about this (POPIA)<span id="alertsTxt">, including automatic emails about matching properties</span>.</span></label>
+    <button class="btn p" type="submit" id="cGo" style="width:100%;margin-top:8px">Save</button>
+    <div class="msg" id="cMsg" role="status" aria-live="polite"></div>
+  </form>`);
+  const sync = () => { const t = $("#cType").value; $("#buyerBox").classList.toggle("hide", t !== "Buyer"); $("#sellerBox").classList.toggle("hide", t !== "Seller"); $("#alertsTxt").classList.toggle("hide", t !== "Buyer"); };
+  $("#cType").addEventListener("change", sync); sync();
+  $("#capForm").addEventListener("submit", saveCapture);
+}
+async function saveCapture(e) {
+  e.preventDefault();
+  const M = DB.mods, m = $("#cMsg");
+  const type = $("#cType").value, name = $("#cName").value.trim(), email = $("#cEmail").value.trim(), mobile = $("#cMobile").value.trim();
+  if (!name) return msg(m, "Please enter a name.", "err");
+  if (!email && !mobile) return msg(m, "Please enter a mobile number or email.", "err");
+  if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return msg(m, "Please check the email address.", "err");
+  if (!$("#cConsent").checked) return msg(m, "Please confirm the client agreed (POPIA).", "err");
+  if (!M.leads.found) return msg(m, "Leads & Contacts list not found.", "err");
+  const btn = $("#cGo"); btn.disabled = true; msg(m, "Saving…");
+  try {
+    const L = M.leads.cols, today = new Date().toISOString();
+    const notes = [$("#cNotes").value.trim(), type === "Seller" ? `Address: ${$("#cAddr").value.trim()} · Selling: ${$("#cWhen").value}` : ""].filter(Boolean).join("\n");
+    const contactId = await saveItem(M.leads, name, [
+      [pick1(L, "Email", "EmailAddress", "E-mail"), email], [pick1(L, "Mobile", "MobileNumber", "Cell", "Phone", "WhatsApp"), mobile],
+      [pick1(L, "ContactType", "Contact Type", "Type", "LeadType", "Category"), type], [pick1(L, "Source", "LeadSource", "Lead Source"), $("#cSource").value],
+      [pick1(L, "Status", "LeadStatus", "Lead Status"), "New"], [pick1(L, "POPIAConsent", "POPIA Consent", "MarketingConsent", "Consent"), true],
+      [pick1(L, "ConsentDate", "Consent Date"), today], [pick1(L, "Notes", "Comments"), notes],
+    ]);
+    if (type === "Buyer" && M.buyers.found) {
+      const B = M.buyers.cols;
+      await saveItem(M.buyers, `Captured: ${name}`, [
+        [pick1(B, "Contact"), contactId], [pick1(B, "MinPrice", "Min Price"), Number($("#cMin").value.replace(/\D/g, "")) || null],
+        [pick1(B, "MaxPrice", "Max Price"), Number($("#cMax").value.replace(/\D/g, "")) || null], [pick1(B, "MinBedrooms", "Min Bedrooms"), Number($("#cBeds").value) || null],
+        [pick1(B, "MinBathrooms", "Min Bathrooms"), Number($("#cBaths").value) || null], [pick1(B, "Areas", "Area"), $$("input[name=cArea]:checked").map((i) => i.value)],
+        [pick1(B, "PropertyTypes", "Property Types"), $$("input[name=cTypeP]:checked").map((i) => i.value)], [pick1(B, "ActiveRequirement", "Active Requirement", "Active"), true],
+        [pick1(B, "AlertsOptIn", "Alerts Opt In", "Alerts"), true], [pick1(B, "Notes", "Comments"), notes],
+      ]);
+    }
+    if (type === "Seller" && M.valuations.found) {
+      const V = M.valuations.cols;
+      await saveItem(M.valuations, $("#cAddr").value.trim() || name, [
+        [pick1(V, "Address", "PropertyAddress"), $("#cAddr").value.trim()], [pick1(V, "Owner", "OwnerName", "ClientName", "Client"), name],
+        [pick1(V, "Mobile", "Phone", "Cell"), mobile], [pick1(V, "Email"), email], [pick1(V, "Status", "Stage", "ValuationStatus"), "New"], [pick1(V, "Notes", "Comments"), notes],
+      ]);
+    }
+    msg(m, "Saved ✓ " + (type === "Buyer" ? "Matching runs tonight and new matches are emailed automatically." : ""), "ok");
+    await refresh(true);
+    setTimeout(closeDrawer, 1200);
+  } catch (err) { msg(m, "Couldn't save: " + err.message, "err"); }
+  btn.disabled = false;
+}
+
+// ======================================================================= events + start
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-tab],[data-go],[data-open],[data-close],[data-capture],[data-marksent]");
+  if (!t) { if (e.target.id === "drawer") closeDrawer(); return; }
+  if (t.dataset.tab || t.dataset.go) { TAB = t.dataset.tab || t.dataset.go; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.open) { e.preventDefault(); const [k, id] = t.dataset.open.split(":"); details(k, id); }
+  else if (t.dataset.close) closeDrawer();
+  else if (t.dataset.capture) { e.preventDefault(); captureForm(); }
+  else if (t.dataset.marksent) {
+    const M = DB.mods; const st = M.matches.statusCol; t.disabled = true;
+    try { await saveItem(M.matches, null, [[st, "Sent"], [pick1(M.matches.cols, "SentDate", "Sent Date"), new Date().toISOString()], [pick1(M.matches.cols, "SentVia", "Sent Via"), "WhatsApp"]], t.dataset.marksent);
+      const it = M.matches.items.find((x) => String(x.id) === t.dataset.marksent); if (it) { it.fields[st.name] = "Sent"; const sc = pick1(M.matches.cols, "SentDate", "Sent Date"); if (sc) it.fields[sc.name] = new Date().toISOString(); }
+      render(); } catch (err) { alert("Couldn't update: " + err.message); t.disabled = false; }
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); if (e.key === "Enter" && e.target.dataset && e.target.dataset.go) e.target.click(); });
+document.addEventListener("change", (e) => { const s = e.target; if (s.matches("select[data-mod][data-id]")) setStatus(s.dataset.mod, s.dataset.id, s.value, s); });
+document.addEventListener("input", (e) => {
+  const s = e.target;
+  if (s.dataset.filter) { const q = s.value.toLowerCase(); $$(`#${s.dataset.filter} tbody tr.r`).forEach((r) => (r.style.display = r.dataset.s.includes(q) ? "" : "none")); }
+  if (s.dataset.filterBlocks) { const q = s.value.toLowerCase(); $$(`#${s.dataset.filterBlocks} .blk`).forEach((r) => (r.style.display = r.dataset.s.includes(q) ? "" : "none")); }
+});
+
+async function refresh(quiet) {
+  const am = $("#appMsg");
+  if (!quiet) msg(am, "Loading your CRM…");
+  DB.lists = {}; DB.mods = {};
+  await loadAll();
+  const missing = Object.values(DB.mods).filter((m) => !m.found).map((m) => m.title);
+  msg(am, missing.length ? `Not found (check access or list names): ${missing.join(", ")}` : "", missing.length ? "err" : "");
+  render();
+}
+async function start() {
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-tab="${k}">${esc(l)}</button>`).join("");
+  $("#btnIn").addEventListener("click", login);
+  $("#btnOut").addEventListener("click", () => { signOutLocal(); location.assign(`https://login.microsoftonline.com/${CFG.tenant}/oauth2/v2.0/logout?post_logout_redirect_uri=${encodeURIComponent(REDIRECT)}`); });
+  $("#btnReload").addEventListener("click", () => refresh());
+  $("#btnCapture").addEventListener("click", captureForm);
+  try { await handleRedirect(); } catch (e) { msg($("#loginMsg"), e.message, "err"); return; }
+  if (!SS.getItem("mc_rt") && !SS.getItem("mc_at")) return;
+  try {
+    DB.me = await graph("GET", "/me?$select=displayName,mail,userPrincipalName");
+  } catch (e) { msg($("#loginMsg"), e.message, "err"); return; }
+  $("#login").classList.add("hide"); $("#app").classList.remove("hide");
+  ["#tabs", "#btnReload", "#btnOut", "#btnCapture"].forEach((s) => $(s).classList.remove("hide"));
+  $("#who").textContent = DB.me.displayName || "";
+  await refresh();
+}
+start();
+</script>
+</body>
+</html>
