@@ -1,4 +1,4 @@
-// netlify/functions/crm-seller.mjs - separate seller/valuation intake; does not modify crm-lead.mjs
+// netlify/functions/crm-seller.mjs - separate seller/property assessment intake; does not modify crm-lead.mjs
 const SITE_ID=process.env.CRM_SITE_ID||'southernedgecollective.sharepoint.com,655cabc1-5896-43f4-8032-55aaa500e3d4,ce846677-12c0-41b9-92f5-f31b4bc6ea4d';
 const root=`https://graph.microsoft.com/v1.0/sites/${SITE_ID}`;
 const norm=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -16,7 +16,7 @@ export default async function(request){if(request.method!=='POST')return reply(4
 if(b.company||(+b.elapsed>0&&+b.elapsed<1500))return reply(200,{ok:true,saved:false,error:'Request not accepted'});
 const p={firstName:clean(b.firstName,60),lastName:clean(b.lastName,60),email:clean(b.email,120).toLowerCase(),mobile:clean(b.mobile,20)};
 const kind=clean(b.enquiryType),address=clean(b.address,200),town=clean(b.town,80),propertyType=clean(b.propertyType,80);
-if(!['Seller enquiry','Valuation request','Considering selling'].includes(kind)||!p.firstName||!address||!town||!propertyType||!b.consent||(!p.email&&!p.mobile))return reply(400,{ok:false,error:'Please complete all required fields and consent.'});
+if(!['Seller enquiry','Property assessment request','Considering selling'].includes(kind)||!p.firstName||!address||!town||!propertyType||!b.consent||(!p.email&&!p.mobile))return reply(400,{ok:false,error:'Please complete all required fields and consent.'});
 if(p.email&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(p.email))return reply(400,{ok:false,error:'Invalid email address'});
 if(p.mobile&&phone(p.mobile).length<9)return reply(400,{ok:false,error:'Invalid mobile number'});
 try{const t=await token();const ls=await pages(t,'/lists?$select=id,displayName,name&$top=200');const list=(...names)=>ls.find(l=>names.some(n=>norm(n)===norm(l.displayName)||norm(n)===norm(l.name)));
@@ -26,9 +26,9 @@ const e=column(lc,'Email','EmailAddress'),m=column(lc,'Mobile','MobileNumber','P
 const found=contacts.find(x=>{const f=x.fields||{};return (p.email&&e&&String(f[e.name]||'').toLowerCase().trim()===p.email)||(pk&&m&&phone(f[m.name]).slice(-9)===pk)});
 let contactId=found?.id;
 if(!contactId){const created=await save(t,leads.id,`${p.firstName} ${p.lastName}`,fields(lc,[[['FirstName','First Name'],p.firstName],[['Surname','LastName','Last Name'],p.lastName],[['Email','EmailAddress'],p.email],[['Mobile','MobileNumber'],p.mobile],[['Source'],`Website - ${kind}`],[['Status'],'New']]));contactId=created.id;}
-const details=[`Enquiry: ${kind}`,`Contact: ${p.firstName} ${p.lastName}`,`Email: ${p.email}`,`Mobile: ${p.mobile}`,`Property: ${address}, ${town}`,`Type: ${propertyType}`,`Bedrooms: ${clean(b.beds)}`,`Bathrooms: ${clean(b.baths)}`,`Expected price: ${clean(b.price)}`,`Timeline: ${clean(b.timeline)}`,`Preferred contact: ${clean(b.channel)}`,`Notes: ${clean(b.notes,1000)}`,`Consent: website seller/valuation enquiry, ${new Date().toISOString()}`].join('\n');
+const details=[`Enquiry: ${kind}`,`Contact: ${p.firstName} ${p.lastName}`,`Email: ${p.email}`,`Mobile: ${p.mobile}`,`Property: ${address}, ${town}`,`Type: ${propertyType}`,`Bedrooms: ${clean(b.beds)}`,`Bathrooms: ${clean(b.baths)}`,`Expected price: ${clean(b.price)}`,`Timeline: ${clean(b.timeline)}`,`Preferred contact: ${clean(b.channel)}`,`Notes: ${clean(b.notes,1000)}`,`Consent: website seller/property assessment enquiry, ${new Date().toISOString()}`].join('\n');
 const lookup=ac.find(c=>c.lookup&&String(c.lookup.listId).toLowerCase()===String(leads.id).toLowerCase());
-const data=fields(ac,[[['Notes','Description','Details','Comments'],details],[['Source'],'Website - Seller / Valuation'],[['Type','ActivityType','Category'],kind],[['Date','ActivityDate'],new Date().toISOString()]]);
+const data=fields(ac,[[['Notes','Description','Details','Comments'],details],[['Source'],'Website - Seller / Property Assessment'],[['Type','ActivityType','Category'],kind],[['Date','ActivityDate'],new Date().toISOString()]]);
 if(lookup)Object.assign(data,field(lookup,contactId));
 await save(t,activity.id,`${kind}: ${p.firstName} ${p.lastName} - ${town}`,data);
 return reply(200,{ok:true,saved:true});
