@@ -104,7 +104,7 @@ input::placeholder{color:#7f9cc2}
 .prop .loc{font-size:.82rem;color:var(--muted);margin-top:4px}
 .specs{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;font-weight:700;margin-top:8px}
 .hp{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hp::-webkit-scrollbar{display:none}
-.hp .prop{flex:0 0 220px}.hp .prop .pb{padding:9px 10px}.hp .prop h3{font-size:.88rem}
+.hp .prop{flex:0 0 250px}.hp .prop .pb{padding:9px 10px}.hp .prop h3{font-size:.88rem}
 .wxnow{display:flex;align-items:center;gap:14px}
 .wxnow .ic{font-size:2.8rem;line-height:1}.wxnow .tp{font-size:2.2rem;font-weight:800;line-height:1}.wxnow .ds{font-weight:700}.wxnow .hl{font-size:.85rem;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -193,7 +193,10 @@ footer a{color:var(--cyan);font-weight:700;text-decoration:none;margin:0 6px}
 </div>
 <main>
 <div id="v-home">
- <section class="hero"><div class="kick">SOUTHERN TIP INSIDER</div><h1 data-t="h1"></h1><p data-t="tag"></p></section>
+ <section class="hero"><div class="kick" data-t="hk"></div><h1 data-t="hh1"></h1><p data-t="htag"></p></section>
+ <section class="card" id="homeFeatured" aria-labelledby="hpH"><h2><span id="hpH" data-t="hpH"></span><small id="hpCount"></small></h2><div class="hp" id="homeProps"></div><a class="more" href="#eiendom" data-t="allProps"></a></section>
+ <section class="card contact" aria-labelledby="ctH"><h2 id="ctH" data-t="ctH"></h2><p data-t="ctP"></p>
+  <div class="btns"><a class="a1" href="/find-property/" data-t="ctFind"></a><a class="a2" href="/sign-up/" data-t="ctUpd"></a><a class="a2" target="_blank" rel="noopener" id="lnkWAhero" data-t="ctWA"></a><a class="a2" href="tel:0846083407" data-t="callD"></a></div></section>
  <section class="card" aria-labelledby="askH">
   <h2 id="askH" data-t="askH"></h2>
   <form class="search" id="askForm" role="search"><input id="askIn" type="search" autocomplete="off" enterkeyhint="search" data-p="askPh" aria-label="Search"><button type="submit" data-t="askGo"></button></form>
@@ -202,7 +205,6 @@ footer a{color:var(--cyan);font-weight:700;text-decoration:none;margin:0 6px}
  </section>
  <section class="card" aria-labelledby="wxH"><h2><span id="wxH" data-t="wxH"></span><small id="wxUpd"></small></h2><div id="wxBody" aria-live="polite"><div class="empty" data-t="wxLoad"></div></div></section>
  <section class="card" aria-labelledby="upH"><h2 id="upH" data-t="upH"></h2><div class="list" id="homeEv"></div><a class="more" href="#gebeure" data-t="allEv"></a></section>
- <section class="card" aria-labelledby="hpH"><h2><span id="hpH" data-t="hpH"></span><small id="hpCount"></small></h2><div class="hp" id="homeProps"></div><a class="more" href="#eiendom" data-t="allProps"></a></section>
  <section class="card row"><img src="share-qr.png" alt="QR"><div><b data-t="shH"></b><span class="small muted" data-t="shP"></span></div><button type="button" id="shareCard" data-t="shB"></button></section>
  <section class="card row hidden" id="installCard"><div class="ic">📲</div><div><b data-t="instH"></b><span class="small muted" data-t="instP"></span></div><button type="button" id="installBtn" data-t="instB"></button></section>
  <section class="card contact"><div class="who"><div class="av">DL</div><div><h2>Deaudette Louw</h2><div class="small" style="opacity:.85">Harcourts Cape Agulhas</div></div></div>
@@ -367,7 +369,7 @@ const EVENTS=[
 ];
 const T={
 af:{h1:'Southern Tip Insider-gids',tag:'Alles wat jy in Struisbaai, L’Agulhas &amp; Suiderstrand nodig het.',
-tHome:'Tuis',tPlaces:'Plekke',tProps:'Eiendom',tEvents:'Gebeure',tMap:'Kaart',nPlaces:'Plekke',nEvents:'Gebeure',nProps:'Eiendomme te koop',
+hk:'HARCOURTS CAPE AGULHAS · DEAUDETTE LOUW',hh1:'Eiendom te koop by die Suidpunt',htag:'Struisbaai, L’Agulhas &amp; Suiderstrand — plus ’n plaaslike gids vir weer, getye en gebeure.',ctH:'Praat met Deaudette',ctP:'Op soek na ’n huis, of wil jy verkoop? Vertel ons wat jy soek — jy sien dadelik passende eiendomme.',ctFind:'🔎 Vind my eiendom',ctUpd:'📬 Kry opdaterings',ctWA:'💬 WhatsApp',tHome:'Tuis',tPlaces:'Plekke',tProps:'Eiendom',tEvents:'Gebeure',tMap:'Kaart',nPlaces:'Plekke',nEvents:'Gebeure',nProps:'Eiendomme te koop',
 askH:'Waarmee kan ons help?',askPh:'bv. petrol, apteek, huis te koop…',askGo:'Soek',clear:'✕ Maak skoon',
 near:'📍 Naaste eerste',nearOn:'📍 Gesorteer volgens afstand',nearNo:'Kon nie jou ligging kry nie.',
 aEv:'Gebeure',aWx:'Weer vandag',aTide:'Getye',aSos:'Noodnommers',aProps:'Eiendomme te koop',aNone:'Ons het nie iets gekry nie. Probeer ’n ander woord — of vra Deaudette.',aAskDea:'💬 Vra Deaudette',aNoEv:'niks op daardie dag nie — wat volgende kom:',aSwim:'Swem net waar lewensredders aan diens is en let op die vlae.',
@@ -376,7 +378,7 @@ sos1:'Polisie',sos2:'Ambulans',sos3:'Selfoon-nood',
 wxH:'Vandag by die Suidpunt',wxLoad:'Laai die weer…',wxErr:'Kon nie die weer laai nie.',wxOld:'· laaste bekende data',wxUpd:x=>`Bygewerk ${x}`,wxMore:'Meer weer &amp; getye',wxSrc:'Open-Meteo-voorspelling vir Struisbaai, ververs elke oggend. Getye is benaderd — nie vir navigasie nie.',
 wxFeels:'Voel soos',wxWind:'Wind',wxGust:'Rukwinde',wxRain:'Reën',wxUV:'UV',wxSunr:'Sonop',wxSuns:'Sononder',wxSea:'See',wxWave:'Golwe',wxTides:'Getye',hi:'Hoog',lo:'Laag',today:'Vandag',tom:'Môre',wdays:['So','Ma','Di','Wo','Do','Vr','Sa'],
 upH:'Wat gebeur',allEv:'Alle gebeure ›',noUp:'Nog niks gelys nie.',
-hpH:'Nuut op die mark',allProps:'Alle eiendomme ›',
+hpH:'Eiendomme te koop',allProps:'Sien alle eiendomme ›',
 pqPh:'Soek ’n plek…',evAt:n=>`📅 ${n} gebeure`,none:'Niks gevind nie.',mapNote:'Sommige spelde is benaderd — “Aanwysings” gee altyd die regte roete.',
 monF:['Januarie','Februarie','Maart','April','Mei','Junie','Julie','Augustus','September','Oktober','November','Desember'],noMonth:'Nog geen gebeure vir hierdie maand nie.',nextEv:m=>`Volgende: ${m} ›`,showAll:'Terug na vandag',
 dow:['Ma','Di','Wo','Do','Vr','Sa','So'],mon:['Jan','Feb','Mrt','Apr','Mei','Jun','Jul','Aug','Sep','Okt','Nov','Des'],wd:['SO','MA','DI','WO','DO','VR','SA'],
@@ -405,7 +407,7 @@ foot:'Southern Tip Insider · aangebied deur Deaudette @ Harcourts Cape Agulhas'
 cats:{"All":"Alles","Fin":"🏆 Finaliste","Eat & Drink":"Eet & drink","Shop":"Winkels","Services":"Dienste","Landmark":"Bakens","Community":"Gemeenskap","Experience":"Doen","Stay":"Oorbly"},
 ecats:{"All":"Alles","Community":"Gemeenskap","Heritage":"Erfenis","Church":"Kerk","Market":"Mark","Family":"Gesin","Live music":"Musiek","Sport":"Sport","On the water":"Op die water"}},
 en:{h1:'Southern Tip Insider Guide',tag:'Everything you need in Struisbaai, L’Agulhas &amp; Suiderstrand.',
-tHome:'Home',tPlaces:'Places',tProps:'Property',tEvents:'Events',tMap:'Map',nPlaces:'Places',nEvents:'Events',nProps:'Property for sale',
+hk:'HARCOURTS CAPE AGULHAS · DEAUDETTE LOUW',hh1:'Property for sale at the southern tip',htag:'Struisbaai, L’Agulhas &amp; Suiderstrand — plus a local guide to weather, tides and events.',ctH:'Talk to Deaudette',ctP:'Looking for a home, or thinking of selling? Tell us what you want — you’ll see matching properties straight away.',ctFind:'🔎 Find my property',ctUpd:'📬 Get updates',ctWA:'💬 WhatsApp',tHome:'Home',tPlaces:'Places',tProps:'Property',tEvents:'Events',tMap:'Map',nPlaces:'Places',nEvents:'Events',nProps:'Property for sale',
 askH:'What are you looking for?',askPh:'e.g. fuel, pharmacy, house for sale…',askGo:'Search',clear:'✕ Clear',
 near:'📍 Nearest first',nearOn:'📍 Sorted by distance',nearNo:'Couldn’t get your location.',
 aEv:'Events',aWx:'Weather today',aTide:'Tides',aSos:'Emergency numbers',aProps:'Property for sale',aNone:'We couldn’t find that. Try another word — or ask Deaudette.',aAskDea:'💬 Ask Deaudette',aNoEv:'nothing on that day — coming up next:',aSwim:'Only swim where lifeguards are on duty and watch the flags.',
@@ -414,7 +416,7 @@ sos1:'Police',sos2:'Ambulance',sos3:'Cellphone',
 wxH:'Today at the southern tip',wxLoad:'Loading weather…',wxErr:'Couldn’t load the weather.',wxOld:'· last known data',wxUpd:x=>`Updated ${x}`,wxMore:'More weather &amp; tides',wxSrc:'Open-Meteo forecast for Struisbaai, refreshed every morning. Tides are approximate — not for navigation.',
 wxFeels:'Feels like',wxWind:'Wind',wxGust:'Gusts',wxRain:'Rain',wxUV:'UV',wxSunr:'Sunrise',wxSuns:'Sunset',wxSea:'Sea',wxWave:'Waves',wxTides:'Tides',hi:'High',lo:'Low',today:'Today',tom:'Tomorrow',wdays:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
 upH:'What’s on',allEv:'All events ›',noUp:'Nothing listed yet.',
-hpH:'New on the market',allProps:'All property ›',
+hpH:'Property for sale',allProps:'See all property ›',
 pqPh:'Search a place…',evAt:n=>`📅 ${n} event${n>1?'s':''}`,none:'Nothing found.',mapNote:'Some pins are approximate — “Directions” always gives the right route.',
 monF:['January','February','March','April','May','June','July','August','September','October','November','December'],noMonth:'No events listed for this month yet.',nextEv:m=>`Next: ${m} ›`,showAll:'Back to today',
 dow:['Mo','Tu','We','Th','Fr','Sa','Su'],mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],wd:['SUN','MON','TUE','WED','THU','FRI','SAT'],
@@ -522,7 +524,7 @@ function renderProps(){if(!PROPS){$("prList").innerHTML=`<div class="empty">…<
  const l=prFiltered();$("prCount").textContent=t().prCount(l.length);
  $("prList").innerHTML=l.length?l.map(p=>propCard(p,false)).join(""):`<div class="empty">${t().none}</div>`}
 function renderHomeProps(){const sec=$("homeProps").closest("section");if(!PROPS||!PROPS.listings.length){sec.classList.add("hidden");return}
- sec.classList.remove("hidden");const l=[...PROPS.listings].sort((a,b)=>(b.listed||"").localeCompare(a.listed||"")).slice(0,6);
+ sec.classList.remove("hidden");const l=[...PROPS.listings].sort((a,b)=>(b.listed||"").localeCompare(a.listed||"")).slice(0,8);
  $("hpCount").textContent=t().prCount(PROPS.listings.length);$("homeProps").innerHTML=l.map(p=>propCard(p,true)).join("")}
 $("prTowns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;prTown=b.dataset.c;renderProps()});
 $("prTypes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;prType=b.dataset.c;renderProps()});
@@ -590,7 +592,7 @@ function ask(raw){lastAsk=raw;const n=norm(raw);if(!n.trim()){$("answer").innerH
   if(list.length)evOut=`<div class="grp"><h3>${hdr}</h3><div class="list">${list.map(e=>evCard(e,false)).join("")}</div></div>`}
  if(!places.length&&!out&&!evOut){const words=n.trim().split(" ").filter(w=>w.length>2);
   places=DIR.filter(d=>{const h=norm(dname(d)+" "+d.addr+" "+(d.desc?d.desc.en+" "+d.desc.af:"")+" "+(d.award?d.award.en+" "+d.award.af:""));return words.some(w=>h.includes(w))})}
- if(places.length){places=places.map(d=>({d,k:distKm(d)}));places.sort((a,b)=>ME?((a.k??1e9)-(b.k??1e9)):(b.d.isFin-a.d.isFin));
+ if(places.length){places=places.map(d=>({d,k:distKm(d)}));places.sort((a,b)=>ME?((a.k??1e9)-(b.k??1e9)):dname(a.d).localeCompare(dname(b.d)));
   out+=`<div class="grp"><h3>${t().places(places.length)}</h3><div class="list">${places.slice(0,12).map(x=>riHTML(x.d)).join("")}</div></div>`}
  out+=evOut;
  if(!out)out=`<div class="grp"><p>${t().aNone}</p><div class="acts"><a class="pri" target="_blank" rel="noopener" href="${LINKS.waAsk+encodeURIComponent((L_==="af"?"Hi Deaudette, ek soek: ":"Hi Deaudette, I'm looking for: ")+raw)}">${t().aAskDea}</a></div></div>`;
@@ -612,7 +614,7 @@ function itemClicks(e){const b=e.target.closest("[data-map],[data-rem],[data-ev]
 ["answer","homeEv","plist","elist"].forEach(id=>$(id).addEventListener("click",itemClicks));
 
 /* ===== PLACES ===== */
-const PCATS=["All","Fin","Eat & Drink","Shop","Services","Experience","Stay","Landmark","Community"];
+const PCATS=["All","Eat & Drink","Shop","Services","Experience","Stay","Landmark","Community","Fin"];
 function renderPlaces(){chips($("pchips"),PCATS,pCat,t().cats,ICON);
  const qq=norm(pq).trim(),words=qq?qq.split(" "):[];
  let list=DIR.filter(d=>pCat==="All"||(pCat==="Fin"?d.isFin:d.cat===pCat));
@@ -763,7 +765,7 @@ function setLang(l){L_=l;localStorage.setItem("sti_lang",l);document.documentEle
  renderTiles();renderPlaces();renderMapChips();renderEvents();renderRemBar();renderHomeEv();renderProps();renderHomeProps();syncRem();if(WX)renderWx();if(lastAsk)doAsk(lastAsk);if(openSheet&&openSheet.id==="shareSheet")renderShare();
  markers.forEach(m=>m.setPopupContent(popup(m.d)))}
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
-[["lnkHost","deaudetteFB"],["lnkDeaFB","deaudetteFB"],["lnkInsWeb","insiderWeb"],["lnkWAprop","waProperty"],["lnkWAagent","waProperty"]].forEach(([i,k])=>$(i).href=LINKS[k]);
+[["lnkHost","deaudetteFB"],["lnkDeaFB","deaudetteFB"],["lnkInsWeb","insiderWeb"],["lnkWAprop","waProperty"],["lnkWAhero","waProperty"],["lnkWAagent","waProperty"]].forEach(([i,k])=>$(i).href=LINKS[k]);
 const qs=new URLSearchParams(location.search),ql=qs.get("lang");if(ql==="en"||ql==="af")L_=ql;
 setLang(L_);route();getWx(false);scheduleMorning();loadProps();
 const qa=qs.get("q");if(qa){$("askIn").value=qa;doAsk(qa)}
