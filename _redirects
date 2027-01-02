@@ -14,3 +14,7 @@
 /history /things-to-do-struisbaai/ 301
 /whats-on.html / 301
 /whats-on / 301
+/community.html / 301
+/community / 301
+/items/* /property-for-sale/ 301
+/label/* /property-for-sale/ 301
