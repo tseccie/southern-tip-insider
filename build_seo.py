@@ -7,7 +7,7 @@ Standard library only (no pip installs).  Run from the repo root after listings.
 
 What it writes (all as /folder/index.html so the URLs are clean):
   Property hubs (EN + AF):  all areas, Struisbaai, L'Agulhas, Suiderstrand, vacant land, no transfer duty
-  Seller pages  (EN + AF):  sell your house / free valuation
+  Seller pages  (EN + AF):  sell your house / free property assessment
   sitemap.xml:              home + guide pages + hubs + seller pages + every /homes/property/<ref>/ page found
 
 Safety rules built in:
@@ -96,14 +96,14 @@ TOWN_NAME = {"struisbaai": "Struisbaai", "lagulhas": "L'Agulhas", "suiderstrand"
 UI = {
  "en": dict(lang="en", home="Home", guide="Local guide", count=lambda n: f"{n} propert{'y' if n == 1 else 'ies'} for sale",
     uo="Under offer", ntd="No transfer duty", poa="Price on application", enq="WhatsApp about this property",
-    wa="WhatsApp Deaudette", call="Call", mail="Email", val="Free valuation", other="Afrikaans",
+    wa="WhatsApp Deaudette", call="Call", mail="Email", val="free property assessment", other="Afrikaans",
     upd=lambda d: f"Updated {d}. Refreshed automatically every night.",
     note="Prices and availability can change. Please confirm with Deaudette before you decide.",
     empty="There are no listings in this category right now. See all current property, or ask Deaudette to let you know when something comes up.",
     seeall="See all property for sale", yourAgent="Your agent", areas="Explore the area", sellh="Thinking of selling?",
-    sellp="Get a free, no-obligation valuation from Deaudette.", waGreet="Hi Deaudette, I'm interested in this property: ",
+    sellp="Get a free, no-obligation property assessment from Deaudette.", waGreet="Hi Deaudette, I'm interested in this property: ",
     waGeneral="Hi Deaudette, I saw your property pages and would like to chat.",
-    waVal="Hi Deaudette, I'd like a free valuation of my property in ",
+    waVal="Hi Deaudette, I'd like a free property assessment of my property in ",
     bed="Bedrooms", bath="Bathrooms", gar="Garages", flr="Floor area", lnd="Erf size",
     foot="Southern Tip Insider · presented by Deaudette at Harcourts Cape Agulhas", props="Property for sale",
     sell_nav="Sell your house", viewlist="View property", faq="Good to know"),
@@ -190,13 +190,13 @@ HUBS = {
 HUB_ORDER = ["all", "struisbaai", "lagulhas", "suiderstrand", "land", "ntd"]
 
 SELL = dict(slug=("sell-your-house-struisbaai", "verkoop-jou-huis-struisbaai"),
-    title=("Sell Your House in Struisbaai | Free Valuation | Deaudette Louw", "Verkoop Jou Huis in Struisbaai | Gratis Waardasie | Deaudette Louw"),
-    desc=("Selling property in Struisbaai, L'Agulhas or Suiderstrand? Get a free, no-obligation valuation from Deaudette Louw at Harcourts Cape Agulhas.",
+    title=("Sell Your House in Struisbaai | free property assessment | Deaudette Louw", "Verkoop Jou Huis in Struisbaai | Gratis Waardasie | Deaudette Louw"),
+    desc=("Selling property in Struisbaai, L'Agulhas or Suiderstrand? Get a free, no-obligation property assessment from Deaudette Louw at Harcourts Cape Agulhas.",
           "Verkoop eiendom in Struisbaai, L'Agulhas of Suiderstrand? Kry 'n gratis waardasie sonder verpligting by Deaudette Louw, Harcourts Cape Agulhas."),
     h1=("Sell your house in Struisbaai, L'Agulhas & Suiderstrand", "Verkoop jou huis in Struisbaai, L'Agulhas & Suiderstrand"),
-    lead=("Thinking of selling at the southern tip? Deaudette Louw at Harcourts Cape Agulhas offers a free, no-obligation valuation of your property.",
+    lead=("Thinking of selling at the southern tip? Deaudette Louw at Harcourts Cape Agulhas offers a free, no-obligation property assessment of your property.",
           "Dink jy daaraan om by die suidpunt te verkoop? Deaudette Louw by Harcourts Cape Agulhas bied 'n gratis waardasie van jou eiendom sonder verpligting."),
-    steps=(("How it works", [("1. Ask for a valuation", "Message or call Deaudette with the address of your property. The valuation is free and carries no obligation."),
+    steps=(("How it works", [("1. Ask for a property assessment", "Message or call Deaudette with the address of your property. The property assessment is free and carries no obligation."),
                               ("2. Agree a plan", "Talk through pricing and how your property will be marketed, including on this site and through the Harcourts Cape Agulhas listings."),
                               ("3. Sell with local support", "Deaudette handles enquiries and viewings and keeps you updated until the sale is concluded.")]),
            ("Hoe dit werk", [("1. Vra vir 'n waardasie", "Stuur 'n boodskap of bel Deaudette met die adres van jou eiendom. Die waardasie is gratis en sonder verpligting."),
