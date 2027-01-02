@@ -18,3 +18,6 @@
 /community / 301
 /items/* /property-for-sale/ 301
 /label/* /property-for-sale/ 301
+/agulhas.html /property-for-sale/ 301
+/listings.html /property-for-sale/ 301
+/contact.html / 301
