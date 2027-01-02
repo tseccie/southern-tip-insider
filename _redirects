@@ -5,3 +5,12 @@
 /property-for-sale-suiderstrand.html  /property-for-sale-suiderstrand/  301
 /crm.config.json      /404.html   404!
 /scripts/crm/*        /404.html   404!
+/live.html /property-for-sale/ 301
+/directory.html /where-to-eat-struisbaai/ 301
+/directory /where-to-eat-struisbaai/ 301
+/struisbaai.html /struisbaai-essentials/ 301
+/struisbaai /struisbaai-essentials/ 301
+/history.html /things-to-do-struisbaai/ 301
+/history /things-to-do-struisbaai/ 301
+/whats-on.html / 301
+/whats-on / 301
